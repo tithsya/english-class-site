@@ -1,0 +1,19 @@
+/* ============================================================
+   SITE SETTINGS  ·  the only file you need to edit after setup
+   ============================================================ */
+window.SITE = {
+  // 1) Paste the Web app URL from Google Apps Script here (see SETUP-GUIDE.html, Step 2).
+  //    While this is empty the site still works, but nothing is saved to your sheet.
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwnyfkOWdF_wie_h6bHRvml2026nj0fr-tmmj8DDMiyu1X2X58j9DMfUL-NPv_86Ypw/exec",
+
+  // 2) A secret word. It must be EXACTLY the same as KEY at the top of Code.gs.
+  KEY: "english-classes",
+
+  // Shown on the home page
+  // 3) How the monthly points are earned. Only used to show the rules on the home page.
+  //    Keep the numbers the same as the yellow cells on the Monthly sheet.
+  RULES: { total: 10, timePts: 4, timeMin: 60, practicePts: 4, practiceN: 3, habitPts: 2, habitDays: 6, habitMin: 3 },
+
+  TEACHER: "Your name · គ្រូ",
+  SCHOOL: "Your school"
+};
