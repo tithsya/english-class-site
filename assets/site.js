@@ -202,13 +202,13 @@
           return;
         }
         var t = r.targets || {};
-        function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:9px"><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + ' · ' + km + '</b><span>' + line + ' · <b>' + v + '/' + mx + '</b></span></div>' + bar_(bv, bm) + '</div>'; }
+        function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:10px"><div style="white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + '</b> · <span>' + km + '</span></div><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:14px;color:#46506a"><span>' + line + '</span><span><b style="color:#1d2433">' + v + ' / ' + mx + '</b> points</span></div>' + bar_(bv, bm) + '</div>'; }
         body.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
             '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
             '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + r.rounded + '<span style="font-size:16px;color:#46506a"> / ' + t.totalMax + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">Total · សរុប (' + r.total + ')</div></div></div>' +
-          row('⏱', 'Study', 'ពេលរៀន', r.minutes + '/' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
-          row('✍', 'Practice', 'លំហាត់', r.done + ' done', r.practicePts, t.practiceMax, r.credit, t.practiceN) +
-          row('📅', 'Days', 'ថ្ងៃ', r.days + '/' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
+          row('⏱', 'Study Duration', 'រយៈពេលរៀន', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
+          row('✍', 'Completed Practices', 'បានធ្វើលំហាត់', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
+          row('📅', 'Days Visited', 'ចំនួនថ្ងៃប្រើ/ខែ', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
           '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour · ធ្វើថ្មីរាល់ម៉ោង</p>';
       }).catch(function () { go.disabled = false; go.textContent = 'Try again · ម្ដងទៀត'; err.style.color = ''; err.textContent = 'Slow or offline · សូមព្យាយាមម្ដងទៀត'; });
     };
