@@ -171,7 +171,7 @@
       }
     });
     due.sort(function (a, b) { return a.at - b.at; }); next.sort(function (a, b) { return a.at - b.at; });
-    return { due: due.slice(0, 4), more: Math.max(0, due.length - 4), next: next.slice(0, 4) };
+    return { due: due.slice(0, 4), more: Math.max(0, due.length - 4), next: next.slice(0, 3) };
   }
   function revLabel(it) { return 'Unit ' + it.u + ' · Practice ' + it.n; }
   function myGrades(last) {
@@ -202,9 +202,9 @@
     });
     if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks</li>';
     else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test: ' + periodText(nxt) + '</li>';
-    var dw = (O.days && O.days[g]) || [], cls = dw.length ? ' (' + dw.map(function (x) { return WK[x]; }).join(' · ') + ')' : '';
-    return '<div class="olb"><h3>📅 Grade ' + g.slice(1) + ' lessons · ' + periodText(cur) + '</h3>' +
-      '<p class="hint">Your teacher teaches these in class' + cls + '. Study ahead or review here.</p><ul>' + li + '</ul></div>';
+    var dw = (O.days && O.days[g]) || [], cls = dw.length ? ' · ' + dw.map(function (x) { return WK[x]; }).join(' · ') : '';
+    return '<section class="pn cls"><h3><span>📅 In class · ' + periodText(cur) + '</span><small>Grade ' + g.slice(1) + cls + '</small></h3><div class="pb">' +
+      '<p class="hint">Your teacher teaches these in class. Study ahead or review here.</p><ul>' + li + '</ul></div></section>';
   }
   function loadOutline(cb) {
     if (window.OUTLINE) return cb();
@@ -218,7 +218,7 @@
     if (last && last.p && last.p !== page && last.p.indexOf(g + '/') === 0)
       html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off<small>' + esc(last.t || last.p) + '</small></a></div>';
     if (rv.due.length || rv.next.length) {
-      html += '<div class="sec"><h3>🔔 Review time<small>Practice 1 · 2 · 3 on Day 3 · 10 · 30 after each unit</small></h3><ul>';
+      html += '<section class="pn rev"><h3><span>🔔 Review time</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb"><ul>';
       rv.due.forEach(function (it) {
         html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
           (it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + (it.dn ? ' · ' + it.dn + ' of ' + PG.length + ' done' : '') + '</small></span><span>▸</span></a></li>';
@@ -226,19 +226,19 @@
       if (rv.more) html += '<li class="nt">+ ' + rv.more + ' more</li>';
       if (!rv.due.length) html += '<li class="nt">✅ Nothing to review today.</li>';
       if (rv.next.length) {
-        html += '<li class="nt"><b>Coming up</b></li>';
+        html += '<li class="sub">Coming up</li>';
         rv.next.forEach(function (it) {
           var dd = it.at - dayNum(today());
           html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' + fmtDay(it.at) + ' · in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</small></span><span>▸</span></a></li>';
         });
       }
-      html += '</ul></div>';
+      html += '</ul></div></section>';
     }
     var ol = outlineHtml(g);
-    if (ol) html += '<div class="sec">' + ol + '</div>';
+    if (ol) html += ol;
     if (!html) return;
     var anchor = document.querySelector('header.top'); if (!anchor) return;
-    anchor.insertAdjacentHTML('afterend', '<div class="card" id="ec-cont">' + html + '</div>');
+    anchor.insertAdjacentHTML('afterend', '<div id="ec-cont">' + html + '</div>');
   }
   function decorate() {
     var m = doneMap();
@@ -373,7 +373,7 @@
   var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
     'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
-    '#ec-cont .sec{margin-top:12px;padding-top:10px;border-top:1px solid #e3e8f1}#ec-cont h3{margin:0 0 6px;font-size:16px;color:#1F4E8C}#ec-cont h3 small{display:block;font-weight:400;color:#46506a;font-size:13px;margin-top:2px}#ec-cont .hint{margin:0 0 6px;font-size:13px;color:#46506a}#ec-cont ul{margin:4px 0;padding:0;list-style:none}#ec-cont li{margin:5px 0}' +
+    '#ec-cont .pn{background:#fff;border:1px solid #d0d7e2;border-radius:12px;margin:12px 0;overflow:hidden}#ec-cont .pn h3{margin:0;padding:8px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;font-size:16px;line-height:1.3}#ec-cont .pn h3 small{font-weight:400;font-size:13px}#ec-cont .pn.rev h3{background:#fff4d6;color:#6f5200;border-bottom:1px solid #f0dc9a}#ec-cont .pn.cls h3{background:#e4f5ea;color:#1d6b35;border-bottom:1px solid #b8e0c4}#ec-cont .pb{padding:6px 12px 10px}#ec-cont .hint{margin:2px 0 4px;font-size:13px;color:#46506a}#ec-cont ul{margin:2px 0;padding:0;list-style:none}#ec-cont li{margin:4px 0}#ec-cont li.sub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6f5200;font-weight:700;margin-top:10px}' +
     '#ec-cont li a,#ec-cont li.soon{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;color:#1d2433;background:#f3f7fd;border:1px solid #cfdcf0;border-radius:9px;padding:7px 10px;font-size:15px}#ec-cont li a span:last-child{color:#1F4E8C;font-weight:700}#ec-cont li.soon{background:#f7f7f7;border-color:#e2e2e2;color:#6b7280}#ec-cont li.soon em{font-size:12px;white-space:nowrap}' +
     '#ec-cont li.ch{font-weight:700;color:#1F4E8C;margin-top:8px}#ec-cont li.nt{font-size:14px;color:#46506a}#ec-cont .tx{flex:1}#ec-cont .tx small{display:block;color:#46506a;font-size:13px}#ec-cont .dy{background:#fff3a0;color:#5a4a00;border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}' +
     '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:1px 8px;text-decoration:none!important;margin-left:4px;font-weight:700;font-size:13px}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +

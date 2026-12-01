@@ -143,12 +143,15 @@ html.mini body::before{display:none}
 html.mini .bar{top:0}
 .ed{border:1px solid var(--navy);background:var(--surface);color:var(--navy);border-radius:8px;cursor:pointer;font-size:.85rem;padding:3px 9px;margin-top:6px}
 .prow .ed{margin:0 0 0 8px;padding:0 7px}
-#edlg{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px}
-#edlg form{background:var(--surface);color:var(--ink);border-radius:14px;max-width:520px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-#edlg h2{margin:0 0 8px;font-size:1.15rem;color:var(--navy)}
+#edlg{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px 14px 64px}
+#edlg form{background:var(--surface);color:var(--ink);border-radius:14px;max-width:640px;width:100%;max-height:calc(100vh - 90px);overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#edlg h2{margin:0 0 6px;font-size:1.15rem;color:var(--ink)}
+#edlg .h{font-weight:400;font-size:.8rem;color:var(--muted,#6b7488);margin:2px 0 0}#edlg select{width:100%;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#edlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){#edlg .two{grid-template-columns:1fr}}
+.adm{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}#ednew{display:block;margin:8px 0}
 #edlg label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 3px}
 #edlg input,#edlg textarea{width:100%;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-#edlg textarea{min-height:76px}
+#edlg textarea{min-height:76px;font-family:inherit;line-height:1.35}
 #rd{padding:14px 0 30px}
 #rd textarea{width:100%;box-sizing:border-box;min-height:84px;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;resize:vertical}
 #rd .rb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
@@ -162,7 +165,7 @@ html.mini .bar{top:0}
 #rout span.w{padding:1px 0;border-radius:4px;cursor:pointer}
 #rout span.cur{background:#ffe066;color:#1a1a1a;border-radius:5px;box-shadow:0 0 0 2px #ffe066}
 #rd .tip{font-size:.8rem;color:var(--muted);margin-top:8px}
-#edlg .r{display:flex;gap:10px;margin-top:14px;align-items:center}
+#edlg .r{display:flex;gap:10px;margin-top:10px;align-items:center;position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 6px;border-top:1px solid var(--line)}
 #edlg button{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--navy);color:#fff;cursor:pointer}
 #edlg button.x{background:none;color:var(--muted);text-decoration:underline}
 #edlg .m{min-height:20px;font-size:.88rem;margin-top:8px;color:var(--muted)}#edlg .m.err{color:#B3261E}#edlg .m.ok{color:var(--ok);font-weight:700}
@@ -276,13 +279,14 @@ function ppHTML(e,km){
   return '<div><div class="lab">Phrases with “'+esc(e.w)+'” from this dictionary</div><ul class="pp">'+e.pp.map(i=>{const p=D.P[i];
     return '<li>'+mkq(p.e,e.w.split(/[ –\/]/)[0])+(km?'<span class="pk">'+esc(p.k)+'</span>':'')+'</li>'}).join('')+'</ul></div>';
 }
+function adminBar(e){return '<div class="adm"><button type="button" class="ed" data-editentry="'+e.i+'">✎ Notes &amp; other forms</button><button type="button" class="ed" data-addsense="'+e.i+'">＋ Add a meaning</button>'+(e.custom?'<button type="button" class="ed" data-delentry="'+e.i+'">🗑 Remove this word</button>':'')+'</div>'}
 function entryHTML(e,km,open){
   const ipa=e.s[0].ipa;
   let g=e.s.map((s,i)=>'<div class="sense"><span class="pos">'+esc(s.pos)+'</span>'+
     (km?'<span class="km">'+esc(s.km)+'</span> <span class="def">· '+esc(s.d)+'</span>':esc(s.d))+'</div>').join('');
   let more=e.s.map((s,i)=>(e.s.length>1?'<div class="lab" style="margin-top:4px">Meaning '+(i+1)+(km?' · <span class="km" style="text-transform:none;letter-spacing:0">'+esc(s.km)+'</span>':'')+'</div>':'')+senseMore(s,km,e)+(ADMIN?'<div><button type="button" class="ed" data-edit="'+e.i+':'+i+'">✎ Edit this meaning</button></div>':'')).join('');
   return '<details class="entry"'+(open?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span><span class="ipa">/'+esc(ipa)+'/</span></div>'+tools(e.w)+
-    '<div class="gloss">'+g+'</div></summary><div class="more">'+more+ppHTML(e,km)+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+'</div></details>';
+    '<div class="gloss">'+g+'</div></summary><div class="more">'+more+ppHTML(e,km)+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
 }
 function khHTML(k,open){
   const g=k.e.map(([ei,si])=>{const e=D.E[ei],s=e.s[si];return '<div class="sense"><b>'+esc(e.w)+'</b> <span class="ipa" style="margin-left:2px">/'+esc(s.ipa)+'/</span> <span class="pos">'+esc(s.pos)+'</span><span class="def">'+esc(s.d)+'</span></div>'}).join('');
@@ -317,7 +321,8 @@ function rank(items,q,fields){ // fields: [fn,...] lower index = better
 function filtered(){
   const q=norm(S.q),g=S.grade,m=S.mode;let items;
   if(m==='english'||m==='english-khmer'){
-    items=D.E.filter(e=>(!g||e.g.has(g))&&(!S.saved||saved.has(e.w.toLowerCase()))&&(!S.letter||q||e.l===S.letter));
+    items=D.E.filter(e=>!e.hidden&&(!g||e.g.has(g))&&(!S.saved||saved.has(e.w.toLowerCase()))&&(!S.letter||q||e.l===S.letter));
+    if(!q&&D.custom)items.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
     if(q){const qs=stems(q);items=rank(items,q,[e=>e.n,e=>e.aln,e=>qs.includes(e.n)?q:'',e=>m==='english-khmer'?e.kt:'',e=>e.txt]);}
   }else if(m==='khmer-english'){
     items=D.K.filter(k=>(!g||k.g.has(g))&&(!S.letter||q||k.l===S.letter));
@@ -448,14 +453,41 @@ const MINI=document.documentElement.classList.contains('mini');
     if(kw>3){$('rin').value=q;if(!location.hash)S.mode='read'}
     else{S.q=q;$('q').value=q;if(/[ក-៿]/.test(q)&&!location.hash)S.mode='khmer-english'}}})();
 // the teacher's own corrections (small file dict-edits.json next to this page)
+function newSense(){return {ipa:'',pos:'',d:'',km:'',r:[],ph:[],ex:[]}}
+function indexEntry(e){e.n=norm(e.w);e.l=(e.n.match(/[a-z]/)||['#'])[0].toUpperCase();
+  e.g=new Set((e.gr||[]).map(Number));e.s.forEach(s=>s.r.forEach(r=>e.g.add(D.L[r].g)));
+  e.txt=e.s.map(s=>norm(s.d)).join(' | ');e.kt=e.s.map(s=>s.km).join(' | ');e.aln=(e.al||[]).map(norm).join(' | ')}
+function reindexK(list){                                     // keep the Khmer → English list in step with edited / new meanings
+  if(!list.length)return;
+  const kmap=new Map(D.K.map(k=>[k.k,k]));
+  for(const [ei,si] of list){
+    D.K.forEach(k=>{if(k.e.some(x=>x[0]===ei&&x[1]===si))k.e=k.e.filter(x=>!(x[0]===ei&&x[1]===si))});
+    const km=(D.E[ei].s[si]||{}).km||'';
+    km.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean).forEach(v=>{let k=kmap.get(v);
+      if(!k){k={k:v,e:[],l:(v.match(/[ក-អឣ-ឳ]/)||['#'])[0],g:new Set(),en:''};D.K.push(k);kmap.set(v,k)}k.e.push([ei,si])})}
+  D.K=D.K.filter(k=>k.e.length);D.K.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+  D.K.forEach(k=>{k.g=new Set();k.e.forEach(([ei])=>D.E[ei].g.forEach(g=>k.g.add(g)));k.en=k.e.map(([ei])=>D.E[ei].n).join(' | ')});
+}
 function applyEdits(ed){
   if(!ed)return;
   const ix=applyEdits.ix||(applyEdits.ix=new Map(D.E.map(e=>[e.w,e])));
+  const touched=[];
+  for(const w in (ed.n||{})){const o=ed.n[w];let e=ix.get(w);                       // words added by the teacher
+    if(o===null){if(e&&e.custom){e.hidden=true;reindexK(e.s.map((_,si)=>[e.i,si]).map(x=>{e.s[x[1]].km='';return x}))}continue}
+    if(!e){e={w,s:[],pp:[],custom:true};D.E.push(e);e.i=D.E.length-1;ix.set(w,e);D.custom=true}
+    e.hidden=false;e.s=(o.s||[]).map(s=>Object.assign(newSense(),s,{r:[]}));e.al=o.al||[];e.note=o.note||[];e.gr=o.gr||[];
+    indexEntry(e);e.s.forEach((_,si)=>touched.push([e.i,si]))}
   for(const w in (ed.e||{})){const e=ix.get(w);if(!e)continue;
-    for(const si in ed.e[w]){const s=e.s[+si],f=ed.e[w][si];if(!s)continue;if(f.km!=null)s.km=f.km;if(f.d!=null)s.d=f.d;if(f.ipa!=null)s.ipa=f.ipa}
-    e.txt=e.s.map(s=>norm(s.d)).join(' | ');e.kt=e.s.map(s=>s.km).join(' | ')}
+    for(const si in ed.e[w]){const f=ed.e[w][si];
+      if(si==='*'){if(f.al!=null)e.al=f.al;if(f.note!=null)e.note=f.note;continue}
+      let s=e.s[+si];if(!s){if(+si!==e.s.length)continue;s=newSense();e.s.push(s)}
+      for(const k of ['km','d','ipa','pos'])if(f[k]!=null)s[k]=f[k];
+      if(f.ex!=null)s.ex=f.ex;if(f.ph!=null)s.ph=f.ph;if(f.dx!=null){if(f.dx)s.dx=f.dx;else delete s.dx}
+      touched.push([e.i,+si])}
+    indexEntry(e)}
   const pm=applyEdits.pm||(applyEdits.pm=new Map(D.P.map(p=>[p.e,p])));
   for(const k in (ed.p||{})){const p=pm.get(k);if(p&&ed.p[k].k!=null)p.k=ed.p[k].k}
+  reindexK(touched);
 }
 // the lesson page tells the small pop-up which word was highlighted
 window.addEventListener('message',ev=>{
@@ -472,8 +504,8 @@ window.addEventListener('message',ev=>{
   else if(!kh&&S.mode==='khmer-english')setMode('english-khmer');
   else render();
   window.scrollTo(0,0)});
-window.ECDict={D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()}};
-fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
+window.ECDict={D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='english'||S.mode==='english-khmer')render();else setMode('english-khmer')}};
+fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 $('dback').addEventListener('click',ev=>{
   ev.preventDefault();
