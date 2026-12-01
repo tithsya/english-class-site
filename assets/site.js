@@ -130,23 +130,95 @@
     lsSet(doneKey(), JSON.stringify(m));
   }
   function keyOf(href) { try { return new URL(href, location.href).href.slice(ROOT.length).split(/[?#]/)[0]; } catch (e) { return ''; } }
+  /* ---------- home page: continue, review reminders (day 3 / 10 / 30) and what is in class now ---------- */
+  var OFF = [3, 10, 30], MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function firstKey() { return 'ec_first_' + (profile && !profile.guest ? profile.id : 'guest'); }
+  function firstMap() { try { return JSON.parse(lsGet(firstKey()) || '{}'); } catch (e) { return {}; } }
+  function dayNum(t) { var p = String(t).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
+  function recordFirst() {                                          // the day a student first opens a lesson starts the 3 / 10 / 30 day reminders
+    if (!/^g\d+\/unit-\d+[a-z]+\.html$/.test(page)) return;
+    var m = firstMap(); if (!m[page]) { m[page] = today(); lsSet(firstKey(), JSON.stringify(m)); }
+  }
+  function reviews() {
+    var f = firstMap(), done = doneMap(), t = dayNum(today()), due = [], soon = null;
+    Object.keys(f).forEach(function (lp) {
+      for (var n = 1; n <= 3; n++) {                                // only the next practice of each lesson
+        var pp = lp.replace(/\/unit-(\d+[a-z]+)\.html$/, '/practice' + n + '-unit$1.html');
+        if (done[pp]) continue;
+        var at = dayNum(f[lp]) + OFF[n - 1], it = { p: pp, lp: lp, n: n, at: at, late: t - at };
+        if (it.late >= 0) due.push(it); else if (!soon || at < soon.at) soon = it;
+        break;
+      }
+    });
+    due.sort(function (a, b) { return a.at - b.at; });
+    return { due: due.slice(0, 4), more: Math.max(0, due.length - 4), soon: soon };
+  }
+  function revLabel(it) { var m = it.lp.match(/^g(\d+)\/unit-(\d+)([a-z]+)\.html$/); return 'Grade ' + m[1] + ' · Unit ' + m[2] + m[3].toUpperCase() + ' · Practice ' + it.n; }
+  function myGrades(last) {
+    var g = null, pg = page.match(/^(g\d+)\/index\.html$/);
+    if (pg) return [pg[1]];                                           // a grade page shows its own grade
+
+    try { var cs = JSON.parse(lsGet('ec_classes') || '[]'); if (profile && profile.cls) cs.forEach(function (c) { if (c.cls === profile.cls && c.grade) g = 'g' + c.grade; }); } catch (e) {}
+    if (!g && last && last.p) { var m = last.p.match(/^(g\d+)\//); if (m) g = m[1]; }
+    return g ? [g] : ['g7', 'g9'];
+  }
+  function periodText(p) { var end = p.h === 1 ? 14 : new Date(p.y, p.m, 0).getDate(); return (p.h === 1 ? 1 : 15) + '–' + end + ' ' + MON[p.m]; }
+  function outlineHtml(g) {
+    var O = window.OUTLINE; if (!O || !O[g]) return '';
+    var d = today().split('-'), y = +d[0], m = +d[1], h = +d[2] <= 14 ? 1 : 2, L = O[g], cur = null, nxt = null, i;
+    for (i = 0; i < L.length; i++) if (L[i].y === y && L[i].m === m && L[i].h === h) { cur = L[i]; nxt = L[i + 1] || null; }
+    if (!cur) return '';
+    var have = (O.have && O.have[g]) || [], li = '';
+    cur.i.forEach(function (x) {
+      if (x.k === 'ch') li += '<li class="ch">Chapter ' + x.n + ' · ' + esc(x.t) + '</li>';
+      else if (x.k === 'note') li += '<li class="nt">' + esc(x.t) + '</li>';
+      else {
+        var t = 'Unit ' + x.n + ' · Lesson' + (x.l.indexOf('-') > 0 ? 's ' : ' ') + x.l.replace('-', '–') + ' · ' + esc(x.t);
+        li += have.indexOf(x.n) >= 0 ? '<li><a href="' + ROOT + g + '/index.html#u' + x.n + '">' + t + ' <span>▸</span></a></li>'
+          : '<li class="soon"><span>' + t + '</span><em>coming soon · ឆាប់ៗនេះ</em></li>';
+      }
+    });
+    if (cur.t) li += '<li class="nt">📝 Review and monthly test in this period · ត្រៀមប្រឡងប្រចាំខែ</li>';
+    else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test is next: ' + periodText(nxt) + ' · ប្រឡងប្រចាំខែ</li>';
+    return '<div class="olb"><h3>Grade ' + g.slice(1) + ' · In class now · កំពុងរៀនក្នុងថ្នាក់ <small>' + periodText(cur) + '</small></h3><ul>' + li + '</ul></div>';
+  }
+  function loadOutline(cb) {
+    if (window.OUTLINE) return cb();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/outline.js'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+  }
+  function homeCard() {
+    var old = document.getElementById('ec-cont'); if (old) old.remove();
+    var last = null; try { last = JSON.parse(lsGet('ec_last') || 'null'); } catch (e) {}
+    var rv = reviews(), html = '';
+    if (last && last.p && last.p !== page)
+      html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off · បន្តរៀន<small>' + esc(last.t || last.p) + '</small></a></div>';
+    if (rv.due.length || rv.soon) {
+      html += '<div class="sec"><h3>🔔 Review time · ដល់ពេលរំលឹក <small>Day 3 · 10 · 30</small></h3><ul>';
+      rv.due.forEach(function (it) {
+        html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
+          (it.late === 0 ? 'due today · ដល់ពេលថ្ងៃនេះ' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late · យឺត ' + it.late + ' ថ្ងៃ') + '</small></span><span>▸</span></a></li>';
+      });
+      if (rv.more) html += '<li class="nt">+ ' + rv.more + ' more · នៅមានទៀត</li>';
+      if (!rv.due.length && rv.soon) { var dd = rv.soon.at - dayNum(today()); html += '<li class="nt">All up to date. Next: ' + esc(revLabel(rv.soon)) + ' in ' + dd + ' day' + (dd > 1 ? 's' : '') + ' · ក្នុង ' + dd + ' ថ្ងៃទៀត</li>'; }
+      html += '</ul></div>';
+    }
+    var ol = ''; myGrades(last).forEach(function (g) { ol += outlineHtml(g); });
+    if (ol) html += '<div class="sec">' + ol + '</div>';
+    if (!html) return;
+    var anchor = document.querySelector('header.top'); if (!anchor) return;
+    anchor.insertAdjacentHTML('afterend', '<div class="card" id="ec-cont">' + html + '</div>');
+  }
   function decorate() {
     var m = doneMap();
     [].forEach.call(document.querySelectorAll('a[href*="practice"]'), function (a) {
       var d = m[keyOf(a.getAttribute('href'))];
       if (d && !a.querySelector('.ec-tick')) a.insertAdjacentHTML('beforeend', ' <span class="ec-tick" title="Best score · ពិន្ទុល្អបំផុត">✓ ' + d.s + '/' + d.m + '</span>');
     });
-    if (/(^|\/)index\.html$/.test(page) && !document.getElementById('ec-cont')) {
-      var last = null; try { last = JSON.parse(lsGet('ec_last') || 'null'); } catch (e) {}
-      var anchor = document.querySelector('.pts');
-      if (last && last.p && last.p !== page && anchor) {
-        anchor.insertAdjacentHTML('afterend', '<div class="card" id="ec-cont"><div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off · បន្តរៀន<small>' + esc(last.t || last.p) + '</small></a></div></div>');
-      }
-    }
+    if (/^(g\d+\/)?index\.html$/.test(page)) { homeCard(); if (!window.OUTLINE) loadOutline(homeCard); }   // home and grade pages
     if (page === 'index.html' && !document.getElementById('ec-install') && !window.matchMedia('(display-mode: standalone)').matches) {
-      var an = document.querySelector('.pts'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var an = document.querySelector('.pts') || document.querySelector('footer'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (an) {
-        an.insertAdjacentHTML('afterend', '<div class="card" id="ec-install"><b>📲 Add to home screen · ដាក់លើអេក្រង់ដើម</b><div style="color:#46506a;font-size:15px;margin-top:4px" id="ec-ihint">' +
+        an.insertAdjacentHTML('beforebegin', '<div class="card" id="ec-install"><b>📲 Add to home screen · ដាក់លើអេក្រង់ដើម</b><div style="color:#46506a;font-size:15px;margin-top:4px" id="ec-ihint">' +
           (ios ? 'iPhone: tap the Share button, then “Add to Home Screen”.' : 'Android: open the ⋮ menu, then “Add to Home screen” (or “Install app”).') + '</div><div class="grid" id="ec-ibtn" style="display:none;margin-top:8px"><button type="button" class="btn main" id="ec-idoit">📲 Install the app<small>ដំឡើងកម្មវិធី</small></button></div></div>');
         if (window.__ecInstall) showInstall();
       }
@@ -160,6 +232,7 @@
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__ecInstall = e; showInstall(); });
   function recordLast() {
+    recordFirst();
     if (/^g\d+\/(unit|homework|practice)/.test(page)) lsSet('ec_last', JSON.stringify({ p: page, t: (document.title || '').slice(0, 90) }));
   }
   function addHead() {
@@ -268,6 +341,9 @@
   var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
     'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
+    '#ec-cont .sec{margin-top:12px;padding-top:10px;border-top:1px solid #e3e8f1}#ec-cont h3{margin:0 0 6px;font-size:16px;color:#1F4E8C}#ec-cont h3 small{font-weight:400;color:#46506a;font-size:13px;margin-left:6px}#ec-cont ul{margin:4px 0;padding:0;list-style:none}#ec-cont li{margin:5px 0}' +
+    '#ec-cont li a,#ec-cont li.soon{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;color:#1d2433;background:#f3f7fd;border:1px solid #cfdcf0;border-radius:9px;padding:7px 10px;font-size:15px}#ec-cont li a span:last-child{color:#1F4E8C;font-weight:700}#ec-cont li.soon{background:#f7f7f7;border-color:#e2e2e2;color:#6b7280}#ec-cont li.soon em{font-size:12px;white-space:nowrap}' +
+    '#ec-cont li.ch{font-weight:700;color:#1F4E8C;margin-top:8px}#ec-cont li.nt{font-size:14px;color:#46506a}#ec-cont .tx{flex:1}#ec-cont .tx small{display:block;color:#46506a;font-size:13px}#ec-cont .dy{background:#fff3a0;color:#5a4a00;border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}' +
     '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:1px 8px;text-decoration:none!important;margin-left:4px;font-weight:700;font-size:13px}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
     '#ec-bar{position:sticky;top:0;z-index:2147483000;font:13px/1.35 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:5px 10px}' +
     '#ec-bar .r1,#ec-bar .r2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px}#ec-bar .r2{margin-top:4px;color:#46506a}#ec-bar .nv{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px}#ec-bar .r2 .z{margin-left:6px}' +
@@ -384,7 +460,7 @@
       else who_.style.display = 'none';
     }
     sel.onchange = sync;
-    function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); decorate(); loadEditor(); }
+    function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); recordFirst(); decorate(); loadEditor(); }
     if (allowCancel) m.querySelector('#ec-cancel').onclick = function () { m.remove(); };
     f.onsubmit = function (e) {
       e.preventDefault();

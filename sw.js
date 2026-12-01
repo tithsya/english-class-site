@@ -1,9 +1,9 @@
 /* Offline cache: pages try the network first (so your updates show), everything else is
    served from the phone's cache first. The dictionary is downloaded only once. */
-var CACHE = 'ec-v11';
+var CACHE = 'ec-v12';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(['./', 'index.html', 'dictionary.html', 'assets/site.js', 'assets/config.js', 'assets/site.css', 'assets/dictedit.js', 'assets/fonts/siemreap-khmer-400-normal.woff2'].map(function (u) { return new Request(u, { cache: 'reload' }); })).catch(function () {});
+    return c.addAll(['./', 'index.html', 'dictionary.html', 'assets/site.js', 'assets/config.js', 'assets/site.css', 'assets/dictedit.js', 'assets/outline.js', 'assets/fonts/siemreap-khmer-400-normal.woff2'].map(function (u) { return new Request(u, { cache: 'reload' }); })).catch(function () {});
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', function (e) {
   var sameOrFont = u.origin === location.origin || /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname);
   if (!sameOrFont) return;
   var isDict = /\/dictionary\.html$/.test(u.pathname);                // big page (2.5 MB): show the saved copy at once, refresh it in the background
-  var isPage = !isDict && (r.mode === 'navigate' || /\.html$/.test(u.pathname)) || /\/assets\/(config|site|edit|dictedit)\.(js|css)$/.test(u.pathname) || /\/dict-edits\.json$/.test(u.pathname);
+  var isPage = !isDict && (r.mode === 'navigate' || /\.html$/.test(u.pathname)) || /\/assets\/(config|site|edit|dictedit|outline)\.(js|css)$/.test(u.pathname) || /\/dict-edits\.json$/.test(u.pathname);
   if (isDict) {
     var key = new Request(u.origin + u.pathname);                      // one saved copy, whatever the ?q= / ?mini= part is
     e.respondWith(caches.match(key).then(function (m) {
