@@ -139,22 +139,38 @@
     if (!/^g\d+\/unit-\d+[a-z]+\.html$/.test(page)) return;
     var m = firstMap(); if (!m[page]) { m[page] = today(); lsSet(firstKey(), JSON.stringify(m)); }
   }
-  function reviews(g) {
-    var f = firstMap(), done = doneMap(), t = dayNum(today()), due = [], soon = null;
-    Object.keys(f).forEach(function (lp) {
-      if (lp.indexOf(g + '/') !== 0) return;                         // each grade page shows only its own lessons
-      for (var n = 1; n <= 3; n++) {                                // only the next practice of each lesson
-        var pp = lp.replace(/\/unit-(\d+[a-z]+)\.html$/, '/practice' + n + '-unit$1.html');
-        if (done[pp]) continue;
-        var at = dayNum(f[lp]) + OFF[n - 1], it = { p: pp, lp: lp, n: n, at: at, late: t - at };
-        if (it.late >= 0) due.push(it); else if (!soon || at < soon.at) soon = it;
-        break;
+  var PG = ['a', 'ab', 'b', 'bc', 'c'], WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDay(d) { var x = new Date(d * 864e5); return WK[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() + 1]; }
+  function unitAnchors(g) {                                         // the day each unit was first taught: the start of its period in the course outline (or the day the student opened it, if earlier)
+    var O = window.OUTLINE, a = {};
+    if (O && O[g]) O[g].forEach(function (P) {
+      var d = dayNum(P.y + '-' + pad2(P.m) + '-' + (P.h === 1 ? '01' : '15'));
+      P.i.forEach(function (x) { if (x.k === 'u' && !(x.n in a)) a[x.n] = d; });
+    });
+    var f = firstMap(); Object.keys(f).forEach(function (lp) {
+      var m = lp.match(/^(g\d+)\/unit-(\d+)/); if (!m || m[1] !== g) return;
+      var d = dayNum(f[lp]), n = +m[2]; if (!(n in a) || d < a[n]) a[n] = d;
+    });
+    return a;
+  }
+  function reviews(g) {                                             // Practice 1 / 2 / 3 of every unit on the site, due 3 / 10 / 30 days after the unit was taught
+    var O = window.OUTLINE, have = (O && O.have && O.have[g]) || [], anc = unitAnchors(g), done = doneMap(), t = dayNum(today()), due = [], next = [];
+    have.forEach(function (u) {
+      if (!(u in anc)) return;
+      var first = true;
+      for (var n = 1; n <= 3; n++) {
+        var dn = 0; PG.forEach(function (x) { if (done[g + '/practice' + n + '-unit' + u + x + '.html']) dn++; });
+        if (dn === PG.length) continue;                              // this practice is finished
+        var at = anc[u] + OFF[n - 1], it = { g: g, u: u, n: n, at: at, late: t - at, dn: dn, p: g + '/index.html#u' + u };
+        if (it.late >= 0) { if (first) due.push(it); } else next.push(it);
+        first = false;
       }
     });
-    due.sort(function (a, b) { return a.at - b.at; });
-    return { due: due.slice(0, 4), more: Math.max(0, due.length - 4), soon: soon };
+    due.sort(function (a, b) { return a.at - b.at; }); next.sort(function (a, b) { return a.at - b.at; });
+    return { due: due.slice(0, 4), more: Math.max(0, due.length - 4), next: next.slice(0, 4) };
   }
-  function revLabel(it) { var m = it.lp.match(/^g(\d+)\/unit-(\d+)([a-z]+)\.html$/); return 'Grade ' + m[1] + ' · Unit ' + m[2] + m[3].toUpperCase() + ' · Practice ' + it.n; }
+  function revLabel(it) { return 'Unit ' + it.u + ' · Practice ' + it.n; }
   function myGrades(last) {
     var g = null, pg = page.match(/^(g\d+)\/index\.html$/);
     if (pg) return [pg[1]];                                           // a grade page shows its own grade
@@ -197,14 +213,21 @@
     var rv = reviews(g), html = '';
     if (last && last.p && last.p !== page && last.p.indexOf(g + '/') === 0)
       html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off<small>' + esc(last.t || last.p) + '</small></a></div>';
-    if (rv.due.length || rv.soon) {
-      html += '<div class="sec"><h3>🔔 Review time<small>Day 3 · 10 · 30</small></h3><ul>';
+    if (rv.due.length || rv.next.length) {
+      html += '<div class="sec"><h3>🔔 Review time<small>Practice 1 · 2 · 3 on Day 3 · 10 · 30 after each unit</small></h3><ul>';
       rv.due.forEach(function (it) {
         html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
-          (it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + '</small></span><span>▸</span></a></li>';
+          (it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + (it.dn ? ' · ' + it.dn + ' of ' + PG.length + ' done' : '') + '</small></span><span>▸</span></a></li>';
       });
       if (rv.more) html += '<li class="nt">+ ' + rv.more + ' more</li>';
-      if (!rv.due.length && rv.soon) { var dd = rv.soon.at - dayNum(today()); html += '<li class="nt">All up to date. Next: ' + esc(revLabel(rv.soon)) + ' in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</li>'; }
+      if (!rv.due.length) html += '<li class="nt">✅ Nothing to review today.</li>';
+      if (rv.next.length) {
+        html += '<li class="nt"><b>Coming up</b></li>';
+        rv.next.forEach(function (it) {
+          var dd = it.at - dayNum(today());
+          html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' + fmtDay(it.at) + ' · in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</small></span><span>▸</span></a></li>';
+        });
+      }
       html += '</ul></div>';
     }
     var ol = outlineHtml(g);
