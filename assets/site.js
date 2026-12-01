@@ -162,7 +162,12 @@
     if (!g && last && last.p) { var m = last.p.match(/^(g\d+)\//); if (m) g = m[1]; }
     return g ? [g] : ['g7', 'g9'];
   }
-  function periodText(p) { var end = p.h === 1 ? 14 : new Date(p.y, p.m, 0).getDate(); return (p.h === 1 ? 1 : 15) + '–' + end + ' ' + MON[p.m]; }
+  var MONL = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONK = ['', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  function kn(n) { return String(n).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'.charAt(d); }); }
+  function span(p) { var end = p.h === 1 ? 14 : new Date(p.y, p.m, 0).getDate(); return [p.h === 1 ? 1 : 15, end]; }
+  function periodText(p) { var r = span(p); return r[0] + '–' + r[1] + ' ' + MONL[p.m]; }
+  function periodKh(p) { var r = span(p); return 'ថ្ងៃទី ' + kn(r[0]) + '–' + kn(r[1]) + ' ខែ' + MONK[p.m]; }
   function outlineHtml(g) {
     var O = window.OUTLINE; if (!O || !O[g]) return '';
     var d = today().split('-'), y = +d[0], m = +d[1], h = +d[2] <= 14 ? 1 : 2, L = O[g], cur = null, nxt = null, i;
@@ -175,12 +180,13 @@
       else {
         var t = 'Unit ' + x.n + ' · Lesson' + (x.l.indexOf('-') > 0 ? 's ' : ' ') + x.l.replace('-', '–') + ' · ' + esc(x.t);
         li += have.indexOf(x.n) >= 0 ? '<li><a href="' + ROOT + g + '/index.html#u' + x.n + '">' + t + ' <span>▸</span></a></li>'
-          : '<li class="soon"><span>' + t + '</span><em>coming soon · ឆាប់ៗនេះ</em></li>';
+          : '<li class="soon"><span>' + t + '</span><em>not on this site yet · មិនទាន់មាន</em></li>';
       }
     });
-    if (cur.t) li += '<li class="nt">📝 Review and monthly test in this period · ត្រៀមប្រឡងប្រចាំខែ</li>';
-    else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test is next: ' + periodText(nxt) + ' · ប្រឡងប្រចាំខែ</li>';
-    return '<div class="olb"><h3>Grade ' + g.slice(1) + ' · In class now · កំពុងរៀនក្នុងថ្នាក់ <small>' + periodText(cur) + '</small></h3><ul>' + li + '</ul></div>';
+    if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks · ត្រៀមប្រឡងប្រចាំខែ</li>';
+    else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test: ' + periodText(nxt) + ' · ប្រឡងប្រចាំខែ</li>';
+    return '<div class="olb"><h3>📅 Grade ' + g.slice(1) + ' lessons · ' + periodText(cur) + ' <small>មេរៀនថ្នាក់ទី' + kn(g.slice(1)) + ' · ' + periodKh(cur) + '</small></h3>' +
+      '<p class="hint">Your teacher teaches these in class. Study ahead or review here. · គ្រូបង្រៀនក្នុងថ្នាក់។ សិក្សាមុន ឬរំលឹកនៅទីនេះ។</p><ul>' + li + '</ul></div>';
   }
   function loadOutline(cb) {
     if (window.OUTLINE) return cb();
@@ -341,7 +347,7 @@
   var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
     'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
-    '#ec-cont .sec{margin-top:12px;padding-top:10px;border-top:1px solid #e3e8f1}#ec-cont h3{margin:0 0 6px;font-size:16px;color:#1F4E8C}#ec-cont h3 small{font-weight:400;color:#46506a;font-size:13px;margin-left:6px}#ec-cont ul{margin:4px 0;padding:0;list-style:none}#ec-cont li{margin:5px 0}' +
+    '#ec-cont .sec{margin-top:12px;padding-top:10px;border-top:1px solid #e3e8f1}#ec-cont h3{margin:0 0 6px;font-size:16px;color:#1F4E8C}#ec-cont h3 small{display:block;font-weight:400;color:#46506a;font-size:13px;margin-top:2px}#ec-cont .hint{margin:0 0 6px;font-size:13px;color:#46506a}#ec-cont ul{margin:4px 0;padding:0;list-style:none}#ec-cont li{margin:5px 0}' +
     '#ec-cont li a,#ec-cont li.soon{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;color:#1d2433;background:#f3f7fd;border:1px solid #cfdcf0;border-radius:9px;padding:7px 10px;font-size:15px}#ec-cont li a span:last-child{color:#1F4E8C;font-weight:700}#ec-cont li.soon{background:#f7f7f7;border-color:#e2e2e2;color:#6b7280}#ec-cont li.soon em{font-size:12px;white-space:nowrap}' +
     '#ec-cont li.ch{font-weight:700;color:#1F4E8C;margin-top:8px}#ec-cont li.nt{font-size:14px;color:#46506a}#ec-cont .tx{flex:1}#ec-cont .tx small{display:block;color:#46506a;font-size:13px}#ec-cont .dy{background:#fff3a0;color:#5a4a00;border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}' +
     '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:1px 8px;text-decoration:none!important;margin-left:4px;font-weight:700;font-size:13px}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
