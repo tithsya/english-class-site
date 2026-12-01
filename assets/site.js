@@ -116,8 +116,109 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushTime(); });
   window.addEventListener('pagehide', flushTime);
 
+  /* ---------- small conveniences: text size, finished practices, "continue", install ---------- */
+  var zoom = parseFloat(lsGet('ec_zoom') || '1') || 1;
+  function applyZoom() { document.documentElement.style.zoom = zoom === 1 ? '' : String(zoom); }
+  function bumpZoom(d) { zoom = Math.max(0.9, Math.min(1.6, Math.round((zoom + d) * 10) / 10)); lsSet('ec_zoom', String(zoom)); applyZoom(); }
+  applyZoom();
+  function doneKey() { return 'ec_done_' + (profile && !profile.guest ? profile.id : 'guest'); }
+  function doneMap() { try { return JSON.parse(lsGet(doneKey()) || '{}'); } catch (e) { return {}; } }
+  function recordDone(sc, mx) {
+    var m = doneMap(), f = mx > 0 ? sc / mx : 0;
+    if (!m[page] || f > m[page].f) m[page] = { s: sc, m: mx, f: f, d: today() };
+    lsSet(doneKey(), JSON.stringify(m));
+  }
+  function keyOf(href) { try { return new URL(href, location.href).href.slice(ROOT.length).split(/[?#]/)[0]; } catch (e) { return ''; } }
+  function decorate() {
+    var m = doneMap();
+    [].forEach.call(document.querySelectorAll('a[href*="practice"]'), function (a) {
+      var d = m[keyOf(a.getAttribute('href'))];
+      if (d && !a.querySelector('.ec-tick')) a.insertAdjacentHTML('beforeend', ' <span class="ec-tick" title="Best score · ពិន្ទុល្អបំផុត">✓ ' + d.s + '/' + d.m + '</span>');
+    });
+    if (/(^|\/)index\.html$/.test(page) && !document.getElementById('ec-cont')) {
+      var last = null; try { last = JSON.parse(lsGet('ec_last') || 'null'); } catch (e) {}
+      var anchor = document.querySelector('.pts');
+      if (last && last.p && last.p !== page && anchor) {
+        anchor.insertAdjacentHTML('afterend', '<div class="card" id="ec-cont"><div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off · បន្តរៀន<small>' + esc(last.t || last.p) + '</small></a></div></div>');
+      }
+    }
+    if (page === 'index.html' && !document.getElementById('ec-install') && !window.matchMedia('(display-mode: standalone)').matches) {
+      var an = document.querySelector('.pts'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (an) {
+        an.insertAdjacentHTML('afterend', '<div class="card" id="ec-install"><b>📲 Add to home screen · ដាក់លើអេក្រង់ដើម</b><div style="color:#46506a;font-size:15px;margin-top:4px" id="ec-ihint">' +
+          (ios ? 'iPhone: tap the Share button, then “Add to Home Screen”.' : 'Android: open the ⋮ menu, then “Add to Home screen” (or “Install app”).') + '</div><div class="grid" id="ec-ibtn" style="display:none;margin-top:8px"><button type="button" class="btn main" id="ec-idoit">📲 Install the app<small>ដំឡើងកម្មវិធី</small></button></div></div>');
+        if (window.__ecInstall) showInstall();
+      }
+    }
+  }
+  function showInstall() {
+    var b = document.getElementById('ec-ibtn'), h = document.getElementById('ec-ihint');
+    if (!b || !window.__ecInstall) return;
+    b.style.display = ''; if (h) h.style.display = 'none';
+    document.getElementById('ec-idoit').onclick = function () { var e = window.__ecInstall; window.__ecInstall = null; e.prompt(); b.style.display = 'none'; };
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__ecInstall = e; showInstall(); });
+  function recordLast() {
+    if (/^g\d+\/(unit|homework|practice)/.test(page)) lsSet('ec_last', JSON.stringify({ p: page, t: (document.title || '').slice(0, 90) }));
+  }
+  function addHead() {
+    var h = document.head;
+    function add(tag, attrs) { var el = document.createElement(tag); for (var k in attrs) el.setAttribute(k, attrs[k]); h.appendChild(el); }
+    if (!document.querySelector('link[rel="manifest"]')) add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' });
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icon-192.png' });
+    if (!document.querySelector('meta[name="theme-color"]')) add('meta', { name: 'theme-color', content: '#1F4E8C' });
+  }
+
+  /* ---------- "My points": the student sees their own online points this month (PIN asked again, never stored) ---------- */
+  function bar_(v, mx) { var p = mx > 0 ? Math.max(0, Math.min(100, Math.round(v / mx * 100))) : 0; return '<div style="height:8px;background:#e3e9f4;border-radius:6px;margin:3px 0 8px"><div style="height:8px;width:' + p + '%;background:#1F4E8C;border-radius:6px"></div></div>'; }
+  function openPoints() {
+    if (document.getElementById('ec-modal') || !tracked()) return;
+    var m = document.createElement('div'); m.id = 'ec-modal';
+    m.innerHTML = '<form autocomplete="off"><h2>My points · ពិន្ទុរបស់ខ្ញុំ</h2><div id="ec-pb"><p>Type your 4-digit PIN to see your online points this month. · វាយលេខសម្ងាត់ ៤ខ្ទង់ ដើម្បីមើលពិន្ទុខែនេះ។</p>' +
+      '<label for="ec-pp">PIN · លេខសម្ងាត់</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+      '<div class="err" id="ec-pe"></div><div class="row"><button type="submit" id="ec-pg">Show · បង្ហាញ</button><button type="button" class="x" id="ec-px">Close · បិទ</button></div></form>';
+    document.body.appendChild(m);
+    var f = m.querySelector('form'), pin = f.querySelector('#ec-pp'), body = f.querySelector('#ec-pb'), err = f.querySelector('#ec-pe'), go = f.querySelector('#ec-pg');
+    f.querySelector('#ec-px').onclick = function () { m.remove(); };
+    f.onsubmit = function (e) {
+      e.preventDefault(); err.textContent = '';
+      var p = pin.value.replace(/\s+/g, '');
+      if (!/^\d{4}$/.test(p)) { err.textContent = 'Please type your 4-digit PIN. · សូមវាយលេខសម្ងាត់ ៤ខ្ទង់។'; return; }
+      go.disabled = true; go.textContent = '… ';
+      jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 12000).then(function (r) {
+        go.disabled = false; go.textContent = 'Refresh · ធ្វើឱ្យទាន់សម័យ';
+        if (!r || !r.ok) {
+          err.textContent = (r && r.error === 'locked') ? 'Too many wrong tries. Wait 15 minutes. · ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំ ១៥នាទី។'
+            : (r && r.error === 'unknown action') ? 'This feature is not ready yet. · មុខងារនេះមិនទាន់ដំណើរការទេ។' : 'PIN is not correct. · លេខសម្ងាត់មិនត្រឹមត្រូវ។';
+          return;
+        }
+        var t = r.targets || {};
+        body.innerHTML = '<p style="margin-bottom:6px">' + esc(r.name) + ' · ' + esc(profile.cls) + ' · ' + esc(r.month) + '</p>' +
+          '<div style="font-size:30px;font-weight:700;color:#1F4E8C;line-height:1.1">' + r.total + ' <span style="font-size:17px;color:#46506a">/ ' + t.totalMax + ' · ' + r.rounded + '</span></div>' + bar_(r.total, t.totalMax) +
+          '<div>⏱ <b>Study time · ពេលរៀន</b>: ' + r.minutes + ' / ' + t.timeMin + ' min → ' + r.timePts + ' / ' + t.timeMax + '</div>' + bar_(r.minutes, t.timeMin) +
+          '<div>✍ <b>Practice · លំហាត់</b>: ' + r.done + ' done, credit ' + r.credit + ' / ' + t.practiceN + ' → ' + r.practicePts + ' / ' + t.practiceMax + '</div>' + bar_(r.credit, t.practiceN) +
+          '<div>📅 <b>Regular days · ថ្ងៃរៀន</b>: ' + r.days + ' / ' + t.habitDays + ' days → ' + r.daysPts + ' / ' + t.habitMax + '</div>' + bar_(r.days, t.habitDays) +
+          '<p style="font-size:13px;color:#46506a;margin:6px 0 0">Updated each hour. Final marks are decided by your teacher. · ធ្វើបច្ចុប្បន្នភាពរាល់ម៉ោង។</p>';
+      }).catch(function () { go.disabled = false; go.textContent = 'Try again'; err.textContent = 'Cannot reach the server. · មិនអាចភ្ជាប់បានទេ។'; });
+    };
+    setTimeout(function () { pin.focus(); }, 50);
+  }
+
+  /* ---------- teacher edit mode (only for the admin check-in, see config.js ADMIN) ---------- */
+  function loadEditor() {
+    var A = S.ADMIN;
+    if (!A || !profile || profile.guest || String(profile.id) !== String(A.id) || String(profile.cls) !== String(A.cls)) return;
+    if (!document.querySelector('[data-editable]')) return;
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/edit.js'; sc.setAttribute('data-page', page);
+    document.head.appendChild(sc);
+  }
+
   /* ---------- look and feel ---------- */
-  var css = '#ec-bar{position:sticky;top:0;z-index:2147483000;font:14px/1.4 Helvetica,Arial,sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}' +
+  var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
+  var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
+    'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
+    '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:0 7px;text-decoration:none!important;margin-left:4px;font-weight:700}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
+    '#ec-bar{position:sticky;top:0;z-index:2147483000;font:14px/1.4 Helvetica,Arial,sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}' +
     '#ec-bar a{color:#1F4E8C;text-decoration:none;font-weight:600}#ec-bar button{font:inherit;border:0;background:none;color:#1F4E8C;text-decoration:underline;cursor:pointer;padding:0}' +
     '#ec-bar .ok{color:#1B7F4B;font-weight:600}#ec-bar .warn{color:#8a5a00}' +
     '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Helvetica,Arial,sans-serif}' +
@@ -133,6 +234,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var bar = null, pill = null;
+  function zoomBtns() { var a = document.getElementById('ec-zm'), b = document.getElementById('ec-zp'); if (a) a.onclick = function () { bumpZoom(-0.1); }; if (b) b.onclick = function () { bumpZoom(0.1); }; }
   function who() { return profile.name ? profile.name : 'ID ' + profile.id; }
   function setStatus(ok, state) {
     var html;
@@ -140,9 +242,10 @@
     if (profile.guest) {
       if (soft) return;                                              // the dictionary stays quiet for guests
       if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-      bar.innerHTML = '<span><a href="' + ROOT + 'index.html">🏠 Home</a> &nbsp;·&nbsp; <a href="' + ROOT + 'dictionary.html">📖 Dictionary</a></span>' +
+      bar.innerHTML = '<span><a href="' + ROOT + 'index.html">🏠 Home</a> &nbsp;·&nbsp; <a href="' + ROOT + 'dictionary.html">📖 Dictionary</a> <button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span>' +
         '<span>Guest · ភ្ញៀវ &nbsp;<span class="warn">(your activity is not recorded)</span> &nbsp; <button type="button" id="ec-change">Check in · ចូលប្រើ</button></span>';
       document.getElementById('ec-change').onclick = function () { openModal(true); };
+      zoomBtns();
       return;
     }
     var note = !configured ? '<span class="warn">Demo mode · not saved yet</span>'
@@ -154,10 +257,12 @@
       return;
     }
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-    html = '<span><a href="' + ROOT + 'index.html">🏠 Home</a> &nbsp;·&nbsp; <a href="' + ROOT + 'dictionary.html">📖 Dictionary</a></span>' +
-      '<span>' + esc(who()) + ' · ' + esc(profile.cls) + ' · ID ' + esc(profile.id) + ' &nbsp; ' + note + ' &nbsp; <b id="ec-time"></b> &nbsp; <button type="button" id="ec-change">Change · ប្តូរ</button></span>';
+    html = '<span><a href="' + ROOT + 'index.html">🏠 Home</a> &nbsp;·&nbsp; <a href="' + ROOT + 'dictionary.html">📖 Dictionary</a> <button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span>' +
+      '<span>' + esc(who()) + ' · ' + esc(profile.cls) + ' · ID ' + esc(profile.id) + ' &nbsp; ' + note + ' &nbsp; <b id="ec-time"></b> &nbsp; <button type="button" id="ec-pts">My points · ពិន្ទុខ្ញុំ</button> &nbsp; <button type="button" id="ec-change">Change · ប្តូរ</button></span>';
     bar.innerHTML = html; showTime();
     document.getElementById('ec-change').onclick = function () { openModal(true); };
+    document.getElementById('ec-pts').onclick = openPoints;
+    zoomBtns();
   }
 
   /* ---------- check-in: class + school ID. The name comes from the teacher's class list. ---------- */
@@ -196,7 +301,7 @@
       else who_.style.display = 'none';
     }
     sel.onchange = sync;
-    function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); }
+    function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); decorate(); loadEditor(); }
     if (allowCancel) m.querySelector('#ec-cancel').onclick = function () { m.remove(); };
     f.onsubmit = function (e) {
       e.preventDefault();
@@ -246,6 +351,7 @@
         var s = document.getElementById('score').textContent || '';
         var m = s.match(/(\d+)\s*\/\s*(\d+)\s*$/);
         if (!m) return;
+        recordDone(+m[1], +m[2]);
         var d = (document.getElementById('scd') || {}).textContent || '';
         var box = document.getElementById('ec-sent');
         if (!box) { box = document.createElement('div'); box.id = 'ec-sent'; document.getElementById('scd').parentNode.appendChild(box); }
@@ -262,7 +368,7 @@
 
   /* ---------- start ---------- */
   function start() {
-    prefill(); hookPractice(); flush();
+    addHead(); prefill(); hookPractice(); flush(); recordLast(); decorate(); loadEditor();
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
       pill = document.createElement('div'); pill.id = 'ec-pill';

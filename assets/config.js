@@ -21,5 +21,9 @@ window.SITE = {
   SCHOOL: "វិទ្យាល័យទឹកល្អក់",
 
   // Sessions per week shown first on the grade pages (students can switch; 2 or 3)
-  DEFAULT_SESSIONS: 2
+  DEFAULT_SESSIONS: 2,
+
+  // Teacher edit mode: the ✎ Edit button appears only when this student is checked in (the test student of class 7Z1).
+  // Saving needs your GitHub token, so the check-in alone cannot change anything.
+  ADMIN: { cls: "7Z1", id: "90001", repo: "tithsya/english-class-site", branch: "main" }
 };
