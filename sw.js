@@ -1,6 +1,6 @@
 /* Offline cache: pages try the network first (so your updates show), everything else is
    served from the phone's cache first. The dictionary is downloaded only once. */
-var CACHE = 'ec-v6';
+var CACHE = 'ec-v7';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(['./', 'index.html', 'dictionary.html', 'assets/site.js', 'assets/config.js', 'assets/site.css', 'assets/dictedit.js', 'assets/fonts/siemreap-khmer-400-normal.woff2'].map(function (u) { return new Request(u, { cache: 'reload' }); })).catch(function () {});
@@ -28,7 +28,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (isPage) {
-    e.respondWith(fetch(r).then(function (res) {
+    e.respondWith(fetch(r, { cache: 'no-cache' }).then(function (res) {   // always ask the server first, so updates show at once
       var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copy); }); return res;
     }).catch(function () { return caches.match(r).then(function (m) { return m || caches.match('index.html'); }); }));
   } else {
