@@ -81,7 +81,7 @@ button.rec.on::before{content:"\23F9"}
 <div class="rem"><b>Remember:</b> Present simple: I / you / we / they + verb  ·  he / she + verb + s  ·  at + time</div>
 <div id="app"></div>
 <div class="actions"><div class="mark"><div class="score" id="score"></div><div class="sc" id="scd"></div></div>
-<div class="abar"><button type="button" class="act check" id="check"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.6l3 3 5.6-6.4"/></svg><span>Check answers</span></button><button type="button" class="act show" id="show"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Show answers</span></button><button type="button" class="act again" id="again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.5v5h-5"/></svg><span>Try again</span></button><button type="button" class="act print" id="printq"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9V3.5h11V9"/><rect x="3" y="9" width="18" height="8.5" rx="2"/><rect x="7" y="14" width="10" height="6.5" rx="1" fill="#fff"/></svg><span>Print Practice 1</span></button></div></div>
+<div class="abar two"><button type="button" class="act check" id="check"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.6l3 3 5.6-6.4"/></svg><span>Check answers</span></button><button type="button" class="act again" id="again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.5v5h-5"/></svg><span>Try again</span></button><button type="button" class="act print" id="printq"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9V3.5h11V9"/><rect x="3" y="9" width="18" height="8.5" rx="2"/><rect x="7" y="14" width="10" height="6.5" rx="1" fill="#fff"/></svg><span>Print Practice 1</span></button></div></div>
 </div>
 <div id="qsheet"></div>
 <script>
@@ -144,7 +144,7 @@ function check(show){
 }
 document.addEventListener('change',function(e){if(e.target.className=='ptk'&&window.marked)check(false)});
 document.getElementById('check').onclick=function(){check(false)};
-document.getElementById('show').onclick=function(){check(true)};
+var shw=document.getElementById('show');if(shw)shw.onclick=function(){check(true)};
 document.getElementById('again').onclick=function(){location.reload()};
 document.getElementById('printq').onclick=function(){document.body.className='printq';window.print();document.body.className='';};
 function tickp(cs){return '<div><b>Partner ticks</b></div>'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('');}
