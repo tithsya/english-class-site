@@ -150,18 +150,17 @@ html.mini .bar{top:0}
 #edlg input,#edlg textarea{width:100%;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #edlg textarea{min-height:76px}
 #rd{padding:14px 0 30px}
-#rd label.l{display:block;font-size:.88rem;color:var(--muted);margin-bottom:6px}
 #rd textarea{width:100%;box-sizing:border-box;min-height:84px;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;resize:vertical}
 #rd .rb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
 #rd #rgo{flex:1 1 180px;font-size:1.1rem;font-weight:700;padding:14px 18px;border-radius:12px;border:0;background:var(--navy);color:var(--navy-ink);cursor:pointer}
 #rd #rgo.on{background:var(--key)}
 #rd .rb label{font-size:.92rem;display:flex;gap:6px;align-items:center;cursor:pointer}
 #rd .rx{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.9rem}
-#rd .rv{font-size:.8rem;color:var(--muted);margin-bottom:10px}
-#rout{white-space:pre-wrap;line-height:1.8;font-size:1.12rem;padding:12px 14px;border:1px solid var(--line);border-radius:10px;min-height:48px}
+#rd .rv{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+#rout{white-space:pre-wrap;line-height:1.85;font-size:1.15rem;padding:12px 14px;border:1px solid var(--line);border-radius:10px;min-height:64px}
+#rout .ph{color:var(--muted);font-size:.95rem}
 #rout span.w{padding:1px 0;border-radius:4px;cursor:pointer}
-#rout span.s{background:var(--chip)}
-#rout span.cur{background:var(--key-bg);color:var(--key);outline:2px solid var(--key);font-weight:700}
+#rout span.cur{background:#ffe066;color:#1a1a1a;border-radius:5px;box-shadow:0 0 0 2px #ffe066}
 #rd .tip{font-size:.8rem;color:var(--muted);margin-top:8px}
 #edlg .r{display:flex;gap:10px;margin-top:14px;align-items:center}
 #edlg button{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--navy);color:#fff;cursor:pointer}
@@ -201,11 +200,10 @@ html.mini .bar{top:0}
 <main>
   <div class="wrap">
     <section id="rd" hidden>
-      <label class="l" for="rin">Highlight text on the lesson page, or type / paste it here · <span class="km">ជ្រើសអត្ថបទក្នុងមេរៀន ឬវាយនៅទីនេះ</span></label>
-      <textarea id="rin" maxlength="1500" spellcheck="false" placeholder="English or ខ្មែរ…"></textarea>
-      <div class="rb"><button type="button" id="rgo">🔊 Read · អាន</button><label><input type="checkbox" id="rslow"> Slow · យឺត</label><button type="button" class="rx" id="rclr">Clear</button></div>
-      <div class="rv" id="rv"></div>
+      <div class="rb"><button type="button" id="rgo">🔊 Read · អាន</button><label><input type="checkbox" id="rslow"> Slow · យឺត</label><button type="button" class="rx" id="red">✎ Edit</button><button type="button" class="rx" id="rclr">Clear</button></div>
       <div id="rout" aria-live="off"></div>
+      <textarea id="rin" maxlength="1500" spellcheck="false" placeholder="Type or paste text · វាយ ឬបិទភ្ជាប់អត្ថបទ" hidden></textarea>
+      <div class="rv" id="rv"></div>
       <div class="tip">Tap a word to look it up. · ចុចលើពាក្យដើម្បីមើលអត្ថន័យ</div>
     </section>
     <div class="count" id="count" aria-live="polite"></div>
@@ -406,31 +404,33 @@ $('list').addEventListener('click',e=>{
 // ---- Read tab: reads the text aloud and highlights the sentence and the word ----
 let reading=false;
 function readText(){return $('rin').value.slice(0,1500)}
-function paintRead(a,b,wa,wb){
+function paintRead(wa){
   const t=readText();let h='',last=0;const re=/\S+/g;let m;
+  if(!t.trim()){$('rout').innerHTML='<span class="ph">Highlight text on the lesson page and it appears here. · ជ្រើសអត្ថបទក្នុងមេរៀន នោះវាមកនៅទីនេះ</span>';return}
   while((m=re.exec(t))){const s=m.index,e=s+m[0].length;
     h+=esc(t.slice(last,s));
-    const cls='w'+(a!=null&&e>a&&s<b?' s':'')+(wa!=null&&s<=wa&&wa<e?' cur':'');
-    h+='<span class="'+cls+'" data-a="'+s+'">'+esc(m[0])+'</span>';last=e}
+    h+='<span class="w'+(wa!=null&&s<=wa&&wa<e?' cur':'')+'" data-a="'+s+'">'+esc(m[0])+'</span>';last=e}
   $('rout').innerHTML=h+esc(t.slice(last));
-  const c=$('rout').querySelector('.cur')||$('rout').querySelector('.s');if(c&&reading)c.scrollIntoView({block:'nearest'})
+  const c=$('rout').querySelector('.cur');if(c&&reading)c.scrollIntoView({block:'nearest'})
 }
 function readVoices(){
   const sp=window.ECSpeak;if(!sp){$('rv').textContent='';return}
   const en=sp.voice(false),km=sp.voice(true);
-  $('rv').textContent='English voice: '+(en||'device default')+' · Khmer voice: '+(km||'not on this device · គ្មាន')}
+  $('rv').textContent='English voice: '+(en||'device default')+' · Khmer voice: '+(km||'none on this device · គ្មានសំឡេងខ្មែរ')+(km?'':' — Android: Settings ▸ Text-to-speech ▸ Google ▸ install Khmer. Computer: use Microsoft Edge.')}
 function readStop(){reading=false;if(window.ECSpeak)ECSpeak.stop();$('rgo').classList.remove('on');$('rgo').innerHTML='🔊 Read · អាន';paintRead()}
 function showRead(){paintRead();readVoices()}
 function readGo(){
   if(reading){readStop();return}
   const t=readText();if(!t.trim()||!window.ECSpeak)return;
   reading=true;$('rgo').classList.add('on');$('rgo').innerHTML='⏹ Stop · ឈប់';
-  S.ra=S.rb=null;ECSpeak.run(t,{chunk:(a,b)=>{S.ra=a;S.rb=b;paintRead(a,b)},word:(a,b)=>paintRead(S.ra,S.rb,a,b),done:()=>{reading=false;S.ra=S.rb=null;$('rgo').classList.remove('on');$('rgo').innerHTML='🔊 Read · អាន';paintRead()}},$('rslow').checked?0.75:1);
+  if(!$('rin').hidden)toggleEdit(false);ECSpeak.run(t,{chunk:()=>{},word:(a,b)=>paintRead(a),done:()=>{reading=false;$('rgo').classList.remove('on');$('rgo').innerHTML='🔊 Read · អាន';paintRead()}},$('rslow').checked?0.75:1);
   setTimeout(readVoices,600)}
 function setReadText(t){if(reading)readStop();$('rin').value=String(t||'').slice(0,1500);if(S.mode==='read')paintRead()}
-$('rin').addEventListener('input',()=>{if(reading)readStop();else paintRead()});
+function toggleEdit(on){$('rin').hidden=!on;$('rout').hidden=on;$('red').textContent=on?'✔ Done':'✎ Edit';if(on){if(reading)readStop();$('rin').focus()}else paintRead()}
+$('red').onclick=()=>toggleEdit($('rin').hidden);
+$('rin').addEventListener('input',()=>{if(reading)readStop()});
 $('rgo').onclick=readGo;
-$('rclr').onclick=()=>{setReadText('');$('rin').focus()};
+$('rclr').onclick=()=>{setReadText('');toggleEdit(true)};
 $('rout').addEventListener('click',e=>{const w=e.target.closest('.w');if(!w)return;
   const word=w.textContent.replace(/^[^\wក-៿]+|[^\wក-៿]+$/g,'');if(!word)return;
   if(reading)readStop();S.q=word;$('q').value=word;S.limit=60;S.letter='';setMode(/[ក-៿]/.test(word)?'khmer-english':'english-khmer',true)});

@@ -226,6 +226,7 @@
     d.innerHTML = '<div class="mh"><b>📖 Dictionary · វចនានុក្រម</b><span><a href="' + ROOT + 'dictionary.html' + (q ? '?q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
       '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
     document.body.appendChild(d);
+    var fb = document.getElementById('ec-dbtn'); if (fb) fb.style.display = 'none';
     var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false;
     if (q && q.length > 200) fr.addEventListener('load', function () { try { fr.contentWindow.postMessage({ ecq: q.slice(0, 60), ect: q.slice(0, 1500) }, location.origin); } catch (e) {} });
     function onAck(ev) { if (ev.origin === location.origin && ev.data && ev.data.ecack) acked = true; }
@@ -244,7 +245,14 @@
       }, 450);
     }
     document.addEventListener('selectionchange', follow);
-    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); selWord = ''; };
+    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
+  }
+
+  function miniButton() {
+    if (MINI || !/^g\d+\/(unit|homework|practice)/.test(page) || document.getElementById('ec-dbtn')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud · វចនានុក្រម'; b.innerHTML = '📖';
+    b.onclick = openMini; document.body.appendChild(b);
+    document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
   }
 
   /* ---------- teacher edit mode (only for the admin check-in, see config.js ADMIN) ---------- */
@@ -275,10 +283,11 @@
     '#ec-pill{position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;max-width:460px;margin:0 auto;background:#1b3a8c;color:#fff;border-radius:12px;padding:10px 14px;font:15px/1.4 Helvetica,Arial,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.3)}' +
     '#ec-pill button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1b3a8c;cursor:pointer;white-space:nowrap}' +
     '#ec-sent{margin:8px 0;padding:8px 12px;border-radius:10px;background:#e6f5ec;color:#1B7F4B;font-weight:700;font-size:15px}' +
+    '#ec-dbtn{position:fixed;right:12px;bottom:76px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1F4E8C;color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
     '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b3a8c;color:#fff;font:15px/1.3 Helvetica,Arial,sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
-    '@media print{#ec-mini{display:none!important}}' +
+    '@media print{#ec-dbtn,#ec-mini{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1b3a8c;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -476,6 +485,13 @@
     var t = document.getElementById('ec-toast'); if (!t) { t = document.createElement('div'); t.id = 'ec-toast'; document.body.appendChild(t); }
     t.textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(function () { if (t.parentNode) t.remove(); }, 3500);
   }
+  function wpsGet(kh) { try { var v = parseFloat(localStorage.getItem('ec_wps_' + (kh ? 'kh' : 'en'))); if (v > 2 && v < 80) return v; } catch (e) {} return kh ? 10 : 14; }   // reading speed (letters per second), learned from this device's voice
+  function wpsSet(kh, v) { try { localStorage.setItem('ec_wps_' + (kh ? 'kh' : 'en'), String(Math.round((wpsGet(kh) + v) / 2 * 10) / 10)); } catch (e) {} }
+  function wordsOf(text, c) {
+    var out = [], re = /\S+/g, m, seg = text.slice(c.a, c.b), tot = 0;
+    while ((m = re.exec(seg))) { var w = m[0].length + 1 + (/[.!?។៕]$/.test(m[0]) ? 5 : /[,;:]$/.test(m[0]) ? 3 : 0); out.push({ a: c.a + m.index, b: c.a + m.index + m[0].length, w: w, from: tot }); tot += w; }
+    out.total = tot; return out;
+  }
   function stopRun() { runId++; try { speechSynthesis.cancel(); } catch (e) {} }
   function run(text, cb, rate) {                                          // cb: chunk(a,b) word(a,b) done()
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') { cb.done && cb.done(); return; }
@@ -488,15 +504,32 @@
       if (c.kh && !v) { if (!warned) { warned = true; toast('No Khmer voice here · គ្មានសំឡេងខ្មែរ'); } next(i + 1); return; }
       var u = new SpeechSynthesisUtterance(text.slice(c.a, c.b));
       u.lang = c.kh ? 'km-KH' : 'en-GB'; u.rate = (c.kh ? 0.95 : 0.9) * (rate || 1); if (v) { u.voice = v; u.lang = v.lang || u.lang; }
-      u.onstart = function () { if (id === runId && cb.chunk) cb.chunk(c.a, c.b); };
+      var real = false, t0 = 0, iv = null, ws = wordsOf(text, c), last = -1;
+      function endEst() { clearInterval(iv); iv = null; }
+      u.onstart = function () {
+        if (id !== runId) return;
+        if (cb.chunk) cb.chunk(c.a, c.b);
+        t0 = Date.now();
+        if (cb.word && ws.length) setTimeout(function () {                 // voices that do not report word positions (Google online voices): follow the words by timing
+          if (id !== runId || real || !t0) return;
+          var wps = wpsGet(c.kh) * u.rate;
+          iv = setInterval(function () {
+            if (id !== runId || real) { endEst(); return; }
+            var el = (Date.now() - t0) / 1000 * wps, k = 0;
+            while (k + 1 < ws.length && ws[k + 1].from <= el) k++;
+            if (k !== last) { last = k; cb.word(ws[k].a, ws[k].b); }
+          }, 50);
+        }, 400);
+      };
       u.onboundary = function (ev) {
+        real = true; endEst();
         if (id !== runId || !cb.word || (ev.name && ev.name !== 'word')) return;
         var ci = c.a + (ev.charIndex || 0), len = ev.charLength;
         if (!len) { var m = /^\S+/.exec(text.slice(ci)); len = m ? m[0].length : 1; }
         cb.word(ci, Math.min(ci + len, c.b));
       };
-      u.onend = function () { next(i + 1); };
-      u.onerror = function (ev) { if (id !== runId) return; if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return; next(i + 1); };
+      u.onend = function () { endEst(); if (!real && t0 && ws.length) { var d = (Date.now() - t0) / 1000; if (d > 0.8) wpsSet(c.kh, ws.total / d / u.rate); } next(i + 1); };
+      u.onerror = function (ev) { endEst(); if (id !== runId) return; if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return; next(i + 1); };
       try { speechSynthesis.speak(u); } catch (e) { next(i + 1); }
     }
     next(0);
@@ -507,6 +540,7 @@
   function start() {
     if (MINI) { addHead(); return; }
     addHead(); prefill(); hookPractice(); flush(); recordLast(); decorate(); loadEditor();
+    miniButton();
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
       pill = document.createElement('div'); pill.id = 'ec-pill';
