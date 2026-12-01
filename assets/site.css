@@ -1,6 +1,6 @@
 :root{--blue:#1F4E8C;--soft:#EAF1FB;--line:#d0d7e2;--ink:#1d2433;--muted:#46506a}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6fa;color:var(--ink);font-family:Helvetica,Arial,"Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif;font-size:17px;line-height:1.55}
+body{margin:0;background:#f4f6fa;color:var(--ink);font-family:Helvetica,Arial,"Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif;font-size:17px;line-height:1.45}
 .wrap{max-width:900px;margin:0 auto;padding:14px}
 header.top{background:var(--blue);color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:12px}
 header.top h1{margin:0 0 4px;font-size:24px}header.top p{margin:0;opacity:.92;font-size:15px}
@@ -16,21 +16,29 @@ table.plan{border-collapse:collapse;width:100%;font-size:16px}
 table.plan th,table.plan td{border:1px solid var(--line);padding:7px 9px;text-align:left}
 table.plan th{background:var(--soft);color:var(--blue)}
 footer{color:var(--muted);font-size:14px;text-align:center;padding:16px 0 30px}
-/* lesson pages */
-.lesson{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.lesson .kicker{margin:0 0 2px;font-size:15px}
-.lesson h1{font-size:22px;margin:0 0 10px;line-height:1.3}
-.lesson h2{font-size:19px;margin:22px 0 6px;color:var(--blue)}
-.lesson h3{font-size:17px;margin:16px 0 6px}
+/* lesson pages: compact, readable on phones and big screens */
+.lesson{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:16px;line-height:1.4}
+.lesson .kicker{margin:0 0 2px;font-size:14px}
+.lesson h1{font-size:21px;margin:0 0 8px;line-height:1.25}
+.lesson h2{font-size:18px;margin:14px 0 4px;color:var(--blue);line-height:1.3}
+.lesson h3{font-size:16.5px;margin:10px 0 4px;line-height:1.3}
 .lesson .lb{display:inline-block;min-width:1.6em;font-weight:700}
-.lesson .li{display:flex;gap:6px;margin:3px 0}.lesson .li.l1{margin-left:26px}.lesson .li.l2{margin-left:52px}
+.lesson .li{display:flex;gap:6px;margin:1px 0}.lesson .li.l1{margin-left:22px}.lesson .li.l2{margin-left:44px}
 .lesson .li .lb{flex:none;min-width:1.2em}
-.lesson p{margin:6px 0}.lesson p.note{margin-left:14px;font-size:15px;color:#595959}
-.tw{overflow-x:auto;margin:8px 0}
-.lesson table{border-collapse:collapse;width:100%;min-width:480px}
-.lesson td{border:1px solid #cfd8e6;padding:5px 8px;vertical-align:middle}
+.lesson p{margin:4px 0}.lesson p.note{margin-left:12px;font-size:14.5px;color:#595959}
+.tw{overflow-x:auto;margin:6px 0}
+.lesson table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.3}
+.lesson td{border:1px solid #cfd8e6;padding:3px 7px;vertical-align:middle;overflow-wrap:break-word}
+.lesson tr:nth-child(even) td{background-color:#f7f9fd}
 .next{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-@media (max-width:560px){body{font-size:16px}.lesson{padding:12px}}
+@media (max-width:560px){body{font-size:16px}.lesson{padding:10px 10px;font-size:15.5px}.lesson h1{font-size:19px}.lesson h2{font-size:17px}.lesson table{font-size:14px}.lesson td{padding:3px 4px}.lesson .li.l1{margin-left:16px}.lesson .li.l2{margin-left:32px}}
+/* word lists (5 columns) become compact cards on phones: word, sound, type, Khmer on line 1; meaning on line 2 */
+@media (max-width:560px){.lesson table:has(col:nth-child(5)),.lesson table:has(col:nth-child(5)) tbody{display:block}.lesson table:has(col:nth-child(5)) colgroup{display:none}
+.lesson table:has(col:nth-child(5)) tr{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:baseline;border:1px solid #cfd8e6;border-radius:6px;margin:0 0 4px;padding:3px 7px}
+.lesson table:has(col:nth-child(5)) td{border:0;padding:0;background:none!important}.lesson table:has(col:nth-child(5)) tr:nth-child(even){background:#f7f9fd}
+.lesson table:has(col:nth-child(5)) td:nth-child(2),.lesson table:has(col:nth-child(5)) td:nth-child(3){white-space:nowrap}
+.lesson table:has(col:nth-child(5)) td:nth-child(4){grid-column:1/-1;grid-row:2}.lesson table:has(col:nth-child(5)) td:nth-child(5){grid-column:4;grid-row:1;text-align:right}}
+@media (min-width:900px){.lesson{padding:16px 24px}.lesson table{font-size:15.5px}}
 @media print{#ec-bar,.next,header.top{display:none}body{background:#fff;font-size:12px}.lesson{border:0;padding:0}.lesson table{min-width:0}}
 
 /* worksheets (homework) */
@@ -47,9 +55,23 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 
 /* collapsible units */
 .unit{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
-.uh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 16px;background:#fff;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
-.uh b{color:var(--blue);font-size:20px;display:block}.uh small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.uh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 14px;background:#fff;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.uh b{color:var(--blue);font-size:19px;display:block;line-height:1.25}.uh small{display:block;color:var(--muted);font-size:13px;margin-top:1px;line-height:1.3}
 .unit.open .uh{background:var(--soft)}.chev{font-size:20px;color:var(--blue);transition:transform .15s}.unit.open .chev{transform:rotate(90deg)}
-.ub{display:none;padding:4px 16px 14px}.unit.open .ub{display:block}
-.ub h3{margin:12px 0 6px;font-size:16px}
+.ub{display:none;padding:6px 12px 10px}.unit.open .ub{display:block}
+.ub h3{margin:10px 0 4px;font-size:16px}
+/* one flow per lesson: 1 Lesson > 2 Practice > 3 Homework */
+.lrow{border:1px solid #c5d3ea;border-radius:10px;margin:7px 0;overflow:hidden;background:#fff}
+.lh{background:var(--soft);padding:5px 12px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;line-height:1.3}
+.lh b{color:var(--blue);font-size:16px}.lh span{color:var(--muted);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;padding:7px 10px;align-items:stretch}
+.st{display:flex;align-items:center;gap:6px;text-decoration:none;border:1px solid #b7cdee;border-radius:8px;padding:4px 10px;font-weight:700;font-size:15px;line-height:1.2;color:var(--blue);background:#fff;min-height:36px}
+.st:hover{background:#dbe8fa}.st small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.2}
+.st i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;background:currentColor;display:inline-grid;place-items:center}
+.st i{font-size:12px}
+.st.s1{background:var(--blue);color:#fff;border-color:var(--blue)}
+.st.s1 i{background:#fff;color:var(--blue)}.st.s2 i{background:var(--blue);color:#fff}
+.st.s3{background:#eaf7ee;border-color:#9fd3ad;color:#1d6b35}.st.s3 i{background:#1d6b35;color:#fff}
+.st.s1:hover{background:#17407a}.st.s3:hover{background:#d8f0df}
+@media (max-width:560px){.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.st{font-size:14.5px;padding:4px 8px}.st.s1,.st.s3{grid-column:1/-1}.st.s2 i{display:none}.st.s2{flex-direction:column;align-items:flex-start;gap:0}}
 @media print{.unit .uh{display:none}.ub{display:block}}

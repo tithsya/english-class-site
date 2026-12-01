@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice 3 · Unit 4A: What time do you have class?</title>
+<style>
+:root{--blue:#1F4E8C;--soft:#EAF1FB;--ok:#1B7F4B;--bad:#B3261E;--line:#d0d7e2;--ink:#1d2433}
+*{box-sizing:border-box}
+body{font-family:Helvetica,Arial,sans-serif;color:var(--ink);margin:0;background:#f4f6fa;line-height:1.5;font-size:17px}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+header{background:var(--blue);color:#fff;border-radius:12px;padding:14px 18px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:0;font-size:15px;opacity:.9}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.bar input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:16px;min-width:215px}
+.rem{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px;margin-bottom:12px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+h2{font-size:18px;margin:0 0 8px;color:var(--blue);display:flex;gap:10px;align-items:center}
+h2 .n{background:#cfe3ff;border:1.5px solid #000;color:#000;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:none}
+h2 small{font-weight:400;color:#46506a;font-size:15px}
+.box{border:1px solid #9DB7DD;border-radius:8px;text-align:center;padding:6px;margin:4px 0 10px;font-weight:700;color:var(--blue)}
+.text{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.it{margin:9px 0;padding:6px 8px;border-radius:8px}
+.it.ok{background:#e6f5ec}.it.bad{background:#fdecea}
+.q{margin-right:8px}
+select,input[type=text],textarea{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
+input[type=text]{min-width:170px}
+textarea{width:100%;min-height:96px}
+label.opt{margin-right:14px;white-space:nowrap}
+.tok{display:inline-block;margin:3px;padding:5px 10px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:16px;cursor:pointer;font-size:16px}
+.tok.used{opacity:.3;pointer-events:none}
+.built{min-height:34px;border-bottom:2px solid #999;margin:6px 0;padding:2px 4px}
+button{font-family:inherit;font-size:16px;padding:8px 14px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+.fb{font-size:15px;margin-top:3px}.fb.bad{color:var(--bad)}.fb.ok{color:var(--ok)}
+.score{font-size:22px;font-weight:700;margin:6px 0}
+details{margin-top:6px}summary{cursor:pointer;color:var(--blue)}
+.say{color:#46506a;font-style:italic}
+.chk label{display:block}
+.km{color:#46506a;font-size:15px;display:block;font-weight:400}
+.pt label{display:block;margin:3px 0}
+.pt{background:#f3f8f2;border:1px dashed #7fae8f;border-radius:8px;padding:6px 10px;margin-top:8px}
+.mark{background:#fff;border:2px solid var(--blue);border-radius:12px;padding:10px 14px;margin:12px 0}
+.mark .sc{font-size:15px;color:#46506a}
+@media print{body{background:#fff;font-size:12px}.bar,.actions,button,.noprint{display:none!important}header{background:#fff;color:#000;border:2px solid #000}
+ section{break-inside:avoid;border:1px solid #999}}
+#qsheet{display:none}
+@page{size:A4;margin:9mm}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.printq .wrap{display:none}body.printq #qsheet{display:block}body.printq{background:#fff;font-size:12px;font-family:Helvetica,Arial,sans-serif;color:#000}
+ #qsheet .bn{background:#1f4e8c;color:#fff;display:flex;justify-content:space-between;align-items:baseline;padding:6px 9px;margin:0 0 6px}#qsheet .bn b{font-size:15px}#qsheet .bn span{font-size:11px}
+ #qsheet .who{margin:0 0 3px;font-size:12px}#qsheet .rm{background:#eaf1fb;padding:3px 6px;margin:0 0 6px;font-size:12px}#qsheet .rm b{color:#1f4e8c}
+ #qsheet .cols{column-count:2;column-gap:20px}#qsheet .sc{break-inside:avoid;margin:0 0 9px}
+ #qsheet h3{font-size:13.5px;margin:0 0 3px;color:#1f4e8c;display:flex;gap:6px;align-items:flex-start;font-weight:700}#qsheet h3 .mn{flex:none;background:#cfe3ff;border:1px solid #000;border-radius:50%;width:16px;height:16px;line-height:14px;text-align:center;font-size:10px;color:#000;margin-top:1px}#qsheet h3 small{font-weight:400;font-size:12.5px}
+ #qsheet .km{display:block;font-size:10.5px;color:#555;font-weight:400}#qsheet .qi{font-size:12.5px;margin:4px 0;line-height:1.45;break-inside:avoid}#qsheet .bx{border-top:1px solid #7f9fcb;border-bottom:1px solid #7f9fcb;padding:2px 4px;text-align:center;font-weight:700;color:#1f4e8c;margin:2px 0 4px}
+ #qsheet .bl{display:inline-block;border-bottom:1px solid #000;min-width:80px}#qsheet .tx{background:#eaf1fb;padding:4px 6px;margin:3px 0;font-size:12.5px}#qsheet .sy{font-style:italic;color:#444}#qsheet .ln{border-bottom:1px solid #777;height:24px}#qsheet .tf{font-weight:700;white-space:nowrap}
+ #qsheet .pt{font-size:11.5px;margin:3px 0 0}#qsheet .pt b{color:#1f4e8c}#qsheet .pt div{margin:1px 0}
+ #qsheet table.mk{border-collapse:collapse;width:100%;margin-top:8px}#qsheet .mk td{border:1px solid #7f9fcb;padding:3px 4px;font-size:10px;height:38px;vertical-align:top;background:#fff}#qsheet .mk td.h{background:#eaf1fb}#qsheet .mk b{color:#1f4e8c}
+ #qsheet .mk .mn{display:inline-block;background:#cfe3ff;border:1px solid #000;border-radius:50%;width:13px;height:13px;line-height:11px;text-align:center;font-size:8.5px;margin-right:2px}}
+</style></head><body>
+<div class="wrap">
+<header><h1>Practice 3 · Unit 4A: What time do you have class?</h1><p>Grade 7 · Chapter 2: Good students · do this 30 days after the lesson · Mixed practice. Use the language.</p></header>
+<div class="bar"><input id="name" type="text" placeholder="Your name · ឈ្មោះរបស់អ្នក"><input id="cls" type="text" placeholder="Class · ថ្នាក់"><input id="pname" type="text" placeholder="Partner’s name · ឈ្មោះដៃគូ"></div>
+<p class="noprint" style="font-size:15px;margin:0 0 8px">Answer every question, then press “Check answers”. Your partner (a classmate, a brother, a sister or a parent) ticks the Writing and Speaking boxes.</p>
+<div class="rem"><b>Remember:</b> When do you have English class? On Monday. · What time do you study maths? I study maths at 9.30. · on + day · at + time</div>
+<div id="app"></div>
+<div class="actions"><div class="mark"><div class="score" id="score"></div><div class="sc" id="scd"></div></div>
+<button class="main" id="check">Check answers · ពិនិត្យចម្លើយ</button> <button id="show">Show answers · បង្ហាញចម្លើយ</button> <button id="again">Try again · ព្យាយាមម្តងទៀត</button>
+ <button id="printq"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><rect x="7" y="14" width="10" height="7" fill="#fff"/></svg>Print questions · បោះពុម្ពសំណួរ</button></div>
+</div>
+<div id="qsheet"></div>
+<script>
+var DATA={"title": "Practice 3 · Unit 4A: What time do you have class?", "sections": [{"id": "words", "name": "Words", "how": "Write the word that matches the meaning.", "box": null, "items": [{"t": "type", "q": "with a lot of sound   (l…)", "ans": ["loud"], "opts": null}, {"t": "type", "q": "the study of light, heat, movement and electricity   (p…)", "ans": ["physics"], "opts": null}, {"t": "type", "q": "learn about a subject   (s…)", "ans": ["study"], "opts": null}, {"t": "type", "q": "the lesson time when a teacher teaches a subject   (c…)", "ans": ["class"], "opts": null}], "pts": 4, "name_km": "ពាក្យ", "how_km": "សរសេរពាក្យដែលត្រូវនឹងអត្ថន័យ។"}, {"id": "phrases", "name": "Phrases", "how": "Write the missing word.", "box": null, "items": [{"t": "type", "q": "a ______   (t…)", "ans": ["timetable"], "opts": null}, {"t": "type", "q": "______ to a friend   (w…)", "ans": ["whisper"], "opts": null}, {"t": "type", "q": "______ class   (E…)", "ans": ["English", "Khmer", "geography", "physics"], "opts": null}, {"t": "type", "q": "my ______ day   (f…)", "ans": ["favourite"], "opts": null}], "pts": 4, "name_km": "ឃ្លា", "how_km": "សរសេរពាក្យដែលបាត់។"}, {"id": "sentences", "name": "Sentences", "how": "Put the words in order to make a sentence.", "items": [{"t": "order", "q": "in / Say / days / the / voice / loud / a", "toks": ["in", "Say", "days", "the", "voice", "loud", "a"], "ans": ["Say the days in a loud voice."], "end": "."}, {"t": "order", "q": "the / days / week / Whisper / of / the", "toks": ["the", "days", "week", "Whisper", "of", "the"], "ans": ["Whisper the days of the week."], "end": "."}, {"t": "order", "q": "I / English / 8 / physics / at / 10.30 / study / at / o'clock / and", "toks": ["I", "English", "8", "physics", "at", "10.30", "study", "at", "o'clock", "and"], "ans": ["I study English at 8 o'clock and physics at 10.30."], "end": "."}], "pts": 3, "name_km": "ប្រយោគ", "how_km": "ដាក់ពាក្យតាមលំដាប់ ដើម្បីបង្កើតជាប្រយោគ។"}, {"id": "grammar", "name": "Grammar", "how": "Write the correct word.", "remember": "When do you have English class? On Monday. · What time do you study maths? I study maths at 9.30. · on + day · at + time", "items": [{"t": "type", "q": "I study English ___ 8 o’clock.", "ans": ["at"], "opts": null}, {"t": "type", "q": "I ___ maths at 9.30.", "ans": ["study"], "opts": null}, {"t": "type", "q": "___ do you have English class? — On Monday.", "ans": ["When"], "opts": null}, {"t": "type", "q": "I have English ___ Monday.", "ans": ["on"], "opts": null}], "pts": 4, "name_km": "វេយ្យាករណ៍", "how_km": "សរសេរពាក្យត្រឹមត្រូវ។"}, {"id": "reading", "name": "Reading", "how": "Read the text. Choose True or False.", "text": "On Wednesday, I study science at 9.30. On Thursday, I have science and maths classes. I have an English class on Friday at 8.00. On Saturday and Sunday I play with my friends. They are my favourite days!", "who": "Dara’s school week (2)", "items": [{"t": "tf", "q": "Dara plays with his friends on Saturday and Sunday.", "ans": ["True"]}, {"t": "tf", "q": "Dara has a physics class on Friday.", "ans": ["False"]}, {"t": "tf", "q": "Dara studies maths on Sunday.", "ans": ["False"]}, {"t": "tf", "q": "Dara studies science at 9.30 on Wednesday.", "ans": ["True"]}], "pts": 4, "name_km": "ការអាន", "how_km": "អានអត្ថបទ រួចជ្រើសរើស True (ពិត) ឬ False (មិនពិត)។"}, {"id": "writing", "name": "Writing", "how": "Write 3 sentences about your timetable.", "items": [{"t": "write", "q": "", "model": "On Monday I study English at 8 o’clock. On Tuesday I study maths at 9.00. On Wednesday I study science at 9.30.", "checks": ["on + day and at + time used correctly", "I wrote 3 sentences", "Capital letter and full stop"]}], "pts": 3, "name_km": "ការសរសេរ", "how_km": "សរសេរ ៣ ប្រយោគអំពីកាលវិភាគរបស់អ្នក។"}, {"id": "speaking", "name": "Speaking", "how": "Ask your partner about their timetable.", "items": [{"t": "speak", "q": "", "checks": ["I asked When do you …?", "I asked What time do you …?", "I answered with on + day or at + time"]}], "pts": 3, "name_km": "ការនិយាយ", "how_km": "សួរដៃគូអំពីកាលវិភាគរបស់គេ។"}], "chapter": "Grade 7 · Chapter 2: Good students", "remember": "When do you have English class? On Monday. · What time do you study maths? I study maths at 9.30. · on + day · at + time"};
+function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim();}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var app=document.getElementById('app'), items=[], uid=0;
+function ptick(cs){return '<div class="pt"><b>Partner ticks</b> (1 point each):'+cs.map(function(c){return '<label><input type="checkbox" class="ptk"> '+esc(c)+'</label>'}).join('')+'</div>';}
+function blankQ(q,inner){ if(/_{3,}/.test(q)) return esc(q).replace(/_{3,}/,inner); return esc(q)+' '+inner; }
+DATA.sections.forEach(function(sec,si){
+  var s=document.createElement('section'); var h='<h2><span class="n">'+(si+1)+'</span><span>'+esc(sec.name)+' <small>'+esc(sec.how)+'</small>'+'</span></h2>';
+  if(sec.box) h+='<div class="box">'+shuffle(sec.box).map(esc).join(' &nbsp;·&nbsp; ')+'</div>';
+  if(sec.text) h+='<div class="text">'+esc(sec.text)+'</div>';
+  s.innerHTML=h;
+  sec.items.forEach(function(it,ii){
+    var d=document.createElement('div'); d.className='it'; var id='i'+(uid++); it.id=id; it.sec=sec.id; it.no=ii+1; it.el=d;
+    var html='';
+    if(it.t=='choose'){var o=shuffle(it.opts); html='<span class="q">('+it.no+') '+blankQ(it.q,'<select id="'+id+'"><option value="">…</option>'+o.map(function(x){return '<option>'+esc(x)+'</option>'}).join('')+'</select>')+'</span>';}
+    else if(it.t=='type'){html='<span class="q">('+it.no+') '+blankQ(it.q,'<input type="text" id="'+id+'" autocomplete="off">')+'</span>';}
+    else if(it.t=='tf'){html='<span class="q">('+it.no+') '+esc(it.q)+'</span> <label class="opt"><input type="radio" name="'+id+'" value="True"> True</label><label class="opt"><input type="radio" name="'+id+'" value="False"> False</label>';}
+    else if(it.t=='order'){html='<span class="q">('+it.no+') Put in order:</span><div id="'+id+'t"></div><div class="built" id="'+id+'b"></div><button type="button" id="'+id+'c">Clear</button>';}
+    else if(it.t=='write'){html=(it.q?'<div class="say">Frame: '+esc(it.q)+'</div>':'')+'<textarea id="'+id+'" placeholder="Write here"></textarea><details><summary>Show a model answer · មើលចម្លើយគំរូ</summary><div class="say">'+esc(it.model)+'</div></details>'+ptick(it.checks);}
+    else if(it.t=='speak'){html=(it.q?'<div class="say">Say: '+esc(it.q)+'</div>':'')+'<div class="noprint"><button type="button" id="'+id+'r">Record myself · ថតសំឡេងខ្ញុំ</button> <audio controls id="'+id+'a" style="display:none"></audio></div>'+ptick(it.checks);}
+    d.innerHTML=html+'<div class="fb" id="'+id+'f"></div>'; s.appendChild(d); items.push(it);
+    if(it.t=='order'){
+      it.built=[]; var tk=shuffle(it.toks);
+      var box=d.querySelector('#'+id+'t'); var bl=d.querySelector('#'+id+'b');
+      tk.forEach(function(w){var b=document.createElement('span'); b.className='tok'; b.textContent=w; b.onclick=function(){it.built.push(w); b.className+=' used'; bl.textContent=it.built.join(' ')+it.end;}; box.appendChild(b);});
+      d.querySelector('#'+id+'c').onclick=function(){it.built=[]; bl.textContent=''; [].forEach.call(box.children,function(c){c.className='tok'});};
+    }
+    if(it.t=='speak'&&navigator.mediaDevices&&window.MediaRecorder){
+      var rb=d.querySelector('#'+id+'r'), au=d.querySelector('#'+id+'a'), rec=null, ch=[];
+      rb.onclick=function(){ if(rec&&rec.state=='recording'){rec.stop();rb.textContent='Record myself · ថតសំឡេងខ្ញុំ';return;}
+        navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){ch=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){ch.push(e.data)};rec.onstop=function(){au.src=URL.createObjectURL(new Blob(ch));au.style.display='inline-block';st.getTracks().forEach(function(t){t.stop()})};rec.start();rb.textContent='Stop · ឈប់';}).catch(function(){rb.textContent='Microphone not allowed';});};
+    } else if(it.t=='speak'){var x=d.querySelector('#'+id+'r'); if(x) x.style.display='none';}
+  });
+  app.appendChild(s);
+});
+function value(it){
+  if(it.t=='choose'||it.t=='type'){return document.getElementById(it.id).value;}
+  if(it.t=='tf'){var r=document.querySelector('input[name="'+it.id+'"]:checked');return r?r.value:'';}
+  if(it.t=='order'){return it.built.length?it.built.join(' ')+it.end:'';}
+  return null;
+}
+function auto(it){return ['choose','type','tf','order'].indexOf(it.t)>=0;}
+function check(show){
+  var ok=0,tot=0;
+  items.forEach(function(it){ if(!auto(it)) return; tot++; var v=value(it), f=document.getElementById(it.id+'f'), good=false;
+    if(show&&!v){f.className='fb';f.innerHTML='Answer: <b>'+esc(it.ans[0])+'</b>';return;}
+    good=it.ans.some(function(a){return norm(a)==norm(v)});
+    it.el.className='it '+(good?'ok':'bad'); if(good)ok++;
+    f.className='fb '+(good?'ok':'bad'); f.innerHTML=good?'Correct':(v?'Not yet. ':'Write an answer. ')+(show||!good?'Answer: <b>'+esc(it.ans[0])+'</b>':'');
+    if(!show&&!good) f.innerHTML=v?'Not yet — try again.':'Write an answer.';
+    if(show) f.innerHTML=(good?'Correct. ':'')+'Answer: <b>'+esc(it.ans[0])+'</b>';
+  });
+  var pk=document.querySelectorAll('.ptk'), pc=document.querySelectorAll('.ptk:checked').length;
+  window.marked=true; document.getElementById('score').textContent='Score · ពិន្ទុ: '+(ok+pc)+' / '+(tot+pk.length);
+  document.getElementById('scd').textContent='Auto-marked: '+ok+' / '+tot+'  ·  Partner ticks (Writing + Speaking): '+pc+' / '+pk.length+(document.getElementById('pname').value?'  ·  Partner: '+document.getElementById('pname').value:'');
+}
+document.addEventListener('change',function(e){if(e.target.className=='ptk'&&window.marked)check(false)});
+document.getElementById('check').onclick=function(){check(false)};
+document.getElementById('show').onclick=function(){check(true)};
+document.getElementById('again').onclick=function(){location.reload()};
+document.getElementById('printq').onclick=function(){document.body.className='printq';window.print();document.body.className='';};
+function tickp(cs){return '<div><b>Partner ticks</b></div>'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('');}
+
+(function(){var q=document.getElementById('qsheet'),tot=0,cells='',h='<div class="bn"><b>'+esc(DATA.title)+'</b><span>'+esc(DATA.chapter||'')+'</span></div><div class="who">Name: ____________________________ &nbsp;&nbsp; Class: ______________ &nbsp;&nbsp; Date: ____________</div><div class="rm"><b>Remember:</b> '+esc(DATA.remember||'')+'</div><div class="cols">';
+ function bl(t){return /_{3,}/.test(t)?esc(t).replace(/_{3,}/,'<span class="bl"></span>'):esc(t)+' <span class="bl"></span>';}
+ function tk(cs){return '<div class="pt"><b>Partner ticks</b> (1 point each):'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('')+'</div>';}
+ DATA.sections.forEach(function(sec,i){tot+=sec.pts;cells+='<td><span class="mn">'+(i+1)+'</span><b>'+esc(sec.name)+'</b><br>____ / '+sec.pts+'</td>';
+  h+='<div class="sc"><h3><span class="mn">'+(i+1)+'</span><span>'+esc(sec.name)+' <small>— '+esc(sec.how)+'</small>'+'</span></h3>';
+  if(sec.box) h+='<div class="bx">'+sec.box.map(esc).join(' &nbsp;·&nbsp; ')+'</div>';
+  if(sec.text) h+='<div class="tx">'+esc(sec.text)+'</div>';
+  sec.items.forEach(function(it,k){var n='<b>('+(k+1)+')</b> ';
+   if(it.t=='choose'){h+='<div class="qi">'+n+bl(it.q)+(sec.box?'':' &nbsp;<i>('+it.opts.map(esc).join(' / ')+')</i>')+'</div>';}
+   else if(it.t=='type'){h+='<div class="qi">'+n+bl(it.q)+'</div>';}
+   else if(it.t=='tf'){h+='<div class="qi">'+n+esc(it.q)+' &nbsp;<span class="tf">True / False</span></div>';}
+   else if(it.t=='order'){h+='<div class="qi">'+n+it.toks.map(esc).join(' / ')+'</div><div class="ln"></div>';}
+   else if(it.t=='write'){h+=(it.q?'<div class="qi sy">'+esc(it.q)+'</div>':'')+'<div class="ln"></div><div class="ln"></div><div class="ln"></div>'+tk(it.checks);}
+   else if(it.t=='speak'){h+=(it.q?'<div class="qi sy">'+esc(it.q)+'</div>':'')+tk(it.checks);}
+  });
+  h+='</div>';});
+ q.innerHTML=h+'</div><table class="mk"><tr><td class="h"><b>Partner marks</b></td>'+cells+'<td><b>Total</b><br>____ / '+tot+'</td><td class="h"><b>Marked by (partner)</b></td></tr></table>';})();
+</script><script src="../assets/config.js"></script><script src="../assets/site.js"></script>
+</body></html>
