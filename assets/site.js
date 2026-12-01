@@ -209,7 +209,7 @@
           row('⏱', 'Study Duration', 'រយៈពេលរៀន', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
           row('✍', 'Completed Practices', 'បានធ្វើលំហាត់', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
           row('📅', 'Days Visited', 'ចំនួនថ្ងៃប្រើ/ខែ', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
-          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour · ធ្វើថ្មីរាល់ម៉ោង</p>';
+          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour · ធ្វើបច្ចុប្បន្នភាពរាល់ម៉ោង</p>';
       }).catch(function () { go.disabled = false; go.textContent = 'Try again · ម្ដងទៀត'; err.style.color = ''; err.textContent = 'Slow or offline · សូមព្យាយាមម្ដងទៀត'; });
     };
     if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
