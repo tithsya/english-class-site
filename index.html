@@ -1,27 +1,26 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>English · Grade 7</title><link rel="stylesheet" href="assets/site.css"></head><body>
+<title>English class</title><link rel="stylesheet" href="assets/site.css"></head><body>
 <div class="wrap">
-<header class="top"><h1>English · Grade 7</h1><p><span id="who"></span></p></header>
-<div class="pts"><b id="rt">Earn your 10 points by studying on this website · ទទួលបាន ១០ ពិន្ទុដោយរៀនលើគេហទំព័រ</b>
-<ul id="rl" style="margin:6px 0 4px;padding-left:20px"></ul>
+<header class="top"><h1>English · អង់គ្លេស</h1><p><span id="who"></span></p></header>
+<div class="pts"><b id="rt"></b><ul id="rl" style="margin:6px 0 4px;padding-left:20px"></ul>
 <small>Study time counts only while you are using the page (tap, type or scroll). Check in once: choose your class, type your school ID and the 4-digit PIN your teacher gave you. Students from other classes can choose “Other class / guest” and use everything (not recorded).</small></div>
-<div class="card"><h2>Chapter 1 · At a new school</h2>
+<div class="card"><h2>Choose your grade · ជ្រើសរើសថ្នាក់</h2>
 <div class="grid">
-<a class="btn" href="g7/unit-1a.html">Unit 1A<small>How are you today?</small></a>
-<a class="btn" href="g7/unit-1b.html">Unit 1B<small>My new friends</small></a>
-<a class="btn" href="g7/unit-1c.html">Unit 1C<small>More friends</small></a>
-<a class="btn" href="g7/unit-1ab.html">Unit 1AB<small>1A + 1B together</small></a>
-<a class="btn" href="g7/unit-1bc.html">Unit 1BC<small>1B + 1C together</small></a>
-</div></div>
-<div class="card"><h2>Practice · លំហាត់</h2>
-<table class="plan"><tr><th>When</th><th>Unit 1AB</th><th>Unit 1BC</th></tr><tr><td><b>Practice 1</b><br><small>3 days after the lesson · ៣ ថ្ងៃក្រោយមេរៀន</small></td><td><a href="g7/practice1-unit1ab.html">Unit 1AB</a></td><td><a href="g7/practice1-unit1bc.html">Unit 1BC</a></td></tr><tr><td><b>Practice 2</b><br><small>10 days after the lesson · ១០ ថ្ងៃក្រោយមេរៀន</small></td><td><a href="g7/practice2-unit1ab.html">Unit 1AB</a></td><td><a href="g7/practice2-unit1bc.html">Unit 1BC</a></td></tr><tr><td><b>Practice 3</b><br><small>30 days after the lesson · ៣០ ថ្ងៃក្រោយមេរៀន</small></td><td><a href="g7/practice3-unit1ab.html">Unit 1AB</a></td><td><a href="g7/practice3-unit1bc.html">Unit 1BC</a></td></tr></table></div>
+<a class="btn main" id="g7" href="g7/index.html">Grade 7<small>ថ្នាក់ទី៧ · Unit 1</small></a>
+<a class="btn main" id="g9" href="g9/index.html">Grade 9<small>ថ្នាក់ទី៩ · Units 1–2</small></a>
+</div><p style="margin:10px 0 0;color:#46506a;font-size:14px">More grades and units will be added during the year. · នឹងបន្ថែមថ្នាក់និងមេរៀនទៀត។</p></div>
 <div class="card"><h2>Dictionary · វចនានុក្រម</h2>
 <div class="grid"><a class="btn main" href="dictionary.html">📖 Open the dictionary<small>Grades 7–12 · works offline after the first visit</small></a></div></div>
 <footer><span id="by"></span></footer>
 </div>
 <script src="assets/config.js"></script>
-<script>(function(){var S=window.SITE||{};document.getElementById('who').textContent=(S.SCHOOL||'')+' · '+(S.TEACHER||'');document.getElementById('by').textContent=(S.SCHOOL||'');
+<script>(function(){
+var S=window.SITE||{};document.getElementById('who').textContent=(S.SCHOOL||'')+' · '+(S.TEACHER||'');document.getElementById('by').textContent=(S.SCHOOL||'');
 var R=S.RULES;if(R){document.getElementById('rt').textContent='Earn your '+R.total+' points by studying on this website · ទទួលបាន '+R.total+' ពិន្ទុដោយរៀនលើគេហទំព័រ';
-document.getElementById('rl').innerHTML='<li><b>'+R.timePts+' points</b> · ⏱ Study time: '+R.timeMin+' active minutes in the month · ពេលរៀន</li><li><b>'+R.practicePts+' points</b> · ✍ Practice: do about '+R.practiceN+' practices well (your best score counts) · លំហាត់</li><li><b>'+R.habitPts+' points</b> · 📅 Regular study: '+R.habitDays+' different days, at least '+R.habitMin+' minutes each · ថ្ងៃរៀន</li>'}})();</script>
+document.getElementById('rl').innerHTML='<li><b>'+R.timePts+' points</b> · ⏱ Study time: '+R.timeMin+' active minutes in the month · ពេលរៀន</li><li><b>'+R.practicePts+' points</b> · ✍ Practice: do about '+R.practiceN+' practices well (your best score counts) · លំហាត់</li><li><b>'+R.habitPts+' points</b> · 📅 Regular study: '+R.habitDays+' different days, at least '+R.habitMin+' minutes each · ថ្ងៃរៀន</li>'}
+
+try{var p=JSON.parse(localStorage.getItem('ec_profile')||'null');
+ if(p&&p.cls){var cs=JSON.parse(localStorage.getItem('ec_classes')||'[]');cs.forEach(function(c){if(c.cls===p.cls&&c.grade){var a=document.getElementById('g'+c.grade);if(a){a.insertAdjacentHTML('beforeend','<span class="badge">Your class · '+c.cls+'</span>')}}})}}catch(e){}
+})();</script>
 <script src="assets/site.js"></script></body></html>

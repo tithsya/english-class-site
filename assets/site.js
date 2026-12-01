@@ -5,7 +5,8 @@
   var me = document.currentScript;
   var soft = me && me.hasAttribute('data-soft');          // dictionary: no blocking pop-up
   var ROOT = new URL('../', me.src).href;                 // site root (this file lives in /assets/)
-  var page = (location.pathname.replace(/^.*\//, '') || 'index.html');
+  var page = location.href.slice(ROOT.length).split(/[?#]/)[0];    // e.g. g9/practice1-unit1a.html (folder included, so grades never clash)
+  if (!page || /\/$/.test(page)) page += 'index.html';
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
