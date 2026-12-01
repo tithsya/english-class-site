@@ -4,6 +4,7 @@
   var S = window.SITE || {};
   var me = document.currentScript;
   var soft = me && me.hasAttribute('data-soft');          // dictionary: no blocking pop-up
+  var MINI = /[?&]mini=1/.test(location.search);          // the dictionary inside the small pop-up: no tracking, no bar
   var ROOT = new URL('../', me.src).href;                 // site root (this file lives in /assets/)
   var page = location.href.slice(ROOT.length).split(/[?#]/)[0];    // e.g. g9/practice1-unit1a.html (folder included, so grades never clash)
   if (!page || /\/$/.test(page)) page += 'index.html';
@@ -99,7 +100,7 @@
   function todaySecs() { return parseInt(lsGet(todayKey()) || '0', 10) || 0; }
   function showTime() {
     var el = document.getElementById('ec-time');
-    if (el) el.textContent = '⏱ ' + Math.floor(todaySecs() / 60) + ' min today · ថ្ងៃនេះ';
+    if (el) el.textContent = '⏱ ' + Math.floor(todaySecs() / 60) + ' min';
   }
   function flushTime() {
     if (!tracked() || acc < 10) return;
@@ -185,7 +186,15 @@
       var p = pin.value.replace(/\s+/g, '');
       if (!/^\d{4}$/.test(p)) { err.textContent = 'Please type your 4-digit PIN. · សូមវាយលេខសម្ងាត់ ៤ខ្ទង់។'; return; }
       go.disabled = true; go.textContent = '… ';
-      jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 12000).then(function (r) {
+      err.style.color = '#46506a'; err.textContent = 'Loading… this can take up to 10 seconds. · កំពុងផ្ទុក… អាចចំណាយពេលដល់ ១០វិនាទី។';
+      function ask(tries) {
+        return jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 20000).catch(function (e) {
+          if (tries > 0) return ask(tries - 1);                          // one automatic second try (the first call can be a slow "cold start")
+          throw e;
+        });
+      }
+      ask(1).then(function (r) {
+        err.style.color = ''; err.textContent = '';
         go.disabled = false; go.textContent = 'Refresh · ធ្វើឱ្យទាន់សម័យ';
         if (!r || !r.ok) {
           err.textContent = (r && r.error === 'locked') ? 'Too many wrong tries. Wait 15 minutes. · ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំ ១៥នាទី។'
@@ -199,9 +208,30 @@
           '<div>✍ <b>Practice · លំហាត់</b>: ' + r.done + ' done, credit ' + r.credit + ' / ' + t.practiceN + ' → ' + r.practicePts + ' / ' + t.practiceMax + '</div>' + bar_(r.credit, t.practiceN) +
           '<div>📅 <b>Regular days · ថ្ងៃរៀន</b>: ' + r.days + ' / ' + t.habitDays + ' days → ' + r.daysPts + ' / ' + t.habitMax + '</div>' + bar_(r.days, t.habitDays) +
           '<p style="font-size:13px;color:#46506a;margin:6px 0 0">Updated each hour. Final marks are decided by your teacher. · ធ្វើបច្ចុប្បន្នភាពរាល់ម៉ោង។</p>';
-      }).catch(function () { go.disabled = false; go.textContent = 'Try again'; err.textContent = 'Cannot reach the server. · មិនអាចភ្ជាប់បានទេ។'; });
+      }).catch(function () { go.disabled = false; go.textContent = 'Try again · ព្យាយាមម្ដងទៀត'; err.style.color = ''; err.textContent = 'The server is slow or offline. Please tap Try again. · ម៉ាស៊ីនបម្រើយឺត ឬមិនដំណើរការ។ សូមចុចព្យាយាមម្ដងទៀត។'; });
     };
+    if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
     setTimeout(function () { pin.focus(); }, 50);
+  }
+
+  /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
+  var selWord = '';
+  function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 40 ? t : ''; }
+  function openMini() {
+    if (document.getElementById('ec-mini')) return;
+    var q = curSel() || selWord, qs = q ? '&q=' + encodeURIComponent(q) : '';
+    var d = document.createElement('div'); d.id = 'ec-mini';
+    d.innerHTML = '<div class="mh"><b>📖 Dictionary · វចនានុក្រម</b><span><a href="' + ROOT + 'dictionary.html' + (q ? '?q=' + encodeURIComponent(q) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
+      '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
+    document.body.appendChild(d);
+    var fb = document.getElementById('ec-dbtn'); if (fb) fb.style.display = 'none';
+    d.querySelector('#ec-mx').onclick = function () { d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
+  }
+  function miniButton() {
+    if (MINI || !/^g\d+\/(unit|homework|practice)/.test(page) || document.getElementById('ec-dbtn')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary · វចនានុក្រម'; b.innerHTML = '📖';
+    b.onclick = openMini; document.body.appendChild(b);
+    document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
   }
 
   /* ---------- teacher edit mode (only for the admin check-in, see config.js ADMIN) ---------- */
@@ -217,8 +247,10 @@
   var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
     'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
-    '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:0 7px;text-decoration:none!important;margin-left:4px;font-weight:700}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
-    '#ec-bar{position:sticky;top:0;z-index:2147483000;font:14px/1.4 Helvetica,Arial,sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}' +
+    '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:1px 8px;text-decoration:none!important;margin-left:4px;font-weight:700;font-size:13px}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
+    '#ec-bar{position:sticky;top:0;z-index:2147483000;font:13px/1.35 Helvetica,Arial,sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:5px 10px}' +
+    '#ec-bar .r1,#ec-bar .r2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px}#ec-bar .r2{margin-top:4px;color:#46506a}#ec-bar .nv{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px}#ec-bar .r2 .z{margin-left:6px}' +
+    '@media(max-width:560px){#ec-bar .t{display:none}}' +
     '#ec-bar a{color:#1F4E8C;text-decoration:none;font-weight:600}#ec-bar button{font:inherit;border:0;background:none;color:#1F4E8C;text-decoration:underline;cursor:pointer;padding:0}' +
     '#ec-bar .ok{color:#1B7F4B;font-weight:600}#ec-bar .warn{color:#8a5a00}' +
     '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Helvetica,Arial,sans-serif}' +
@@ -230,11 +262,35 @@
     '#ec-pill{position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;max-width:460px;margin:0 auto;background:#1b3a8c;color:#fff;border-radius:12px;padding:10px 14px;font:15px/1.4 Helvetica,Arial,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.3)}' +
     '#ec-pill button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1b3a8c;cursor:pointer;white-space:nowrap}' +
     '#ec-sent{margin:8px 0;padding:8px 12px;border-radius:10px;background:#e6f5ec;color:#1B7F4B;font-weight:700;font-size:15px}' +
+    '#ec-dbtn{position:fixed;right:12px;bottom:76px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1F4E8C;color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
+    '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
+    '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b3a8c;color:#fff;font:15px/1.3 Helvetica,Arial,sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
+    '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
+    '@media print{#ec-dbtn,#ec-mini{display:none!important}}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  /* ---------- Back button (an installed app has no browser Back) ---------- */
+  function backUrl() { var m = page.match(/^(g\d+)\//); return ROOT + (m ? m[1] + '/' : '') + 'index.html'; }
+  function goBack() {
+    var same = document.referrer && document.referrer.indexOf(ROOT) === 0, app = false;
+    try { app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+    if (history.length > 1 && (same || app)) history.back(); else location.href = backUrl();
+  }
+  function lessonUrl() {                                              // practice / homework page -> its lesson page
+    var m = page.match(/^(g\d+)\/(?:practice\d+-|homework-)unit(\d+)([a-c]{1,2})\.html$/);
+    return m ? ROOT + m[1] + '/unit-' + m[2] + m[3] + '.html' : '';
+  }
+  function navLinks() {
+    var h = page === 'index.html' ? '' : '<button type="button" class="z" id="ec-back" title="Back · ត្រឡប់ក្រោយ">← Back</button> ';
+    h += '<a href="' + ROOT + 'index.html" title="Home · ទំព័រដើម">🏠<span class="t"> Home</span></a>';
+    var l = lessonUrl(); if (l) h += '<a href="' + l + '" title="Lesson · មេរៀន">📘 Lesson</a>';
+    return h + '<a href="' + ROOT + 'dictionary.html" title="Dictionary · វចនានុក្រម">📖<span class="t"> Dictionary</span></a>';
+  }
+  function wireBack() { var b = document.getElementById('ec-back'); if (b) b.onclick = goBack; }
+
   var bar = null, pill = null;
-  function zoomBtns() { var a = document.getElementById('ec-zm'), b = document.getElementById('ec-zp'); if (a) a.onclick = function () { bumpZoom(-0.1); }; if (b) b.onclick = function () { bumpZoom(0.1); }; }
+  function zoomBtns() { wireBack(); var a = document.getElementById('ec-zm'), b = document.getElementById('ec-zp'); if (a) a.onclick = function () { bumpZoom(-0.1); }; if (b) b.onclick = function () { bumpZoom(0.1); }; }
   function who() { return profile.name ? profile.name : 'ID ' + profile.id; }
   function setStatus(ok, state) {
     var html;
@@ -242,14 +298,14 @@
     if (profile.guest) {
       if (soft) return;                                              // the dictionary stays quiet for guests
       if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-      bar.innerHTML = '<span><a href="' + ROOT + 'index.html">🏠 Home</a> &nbsp;·&nbsp; <a href="' + ROOT + 'dictionary.html">📖 Dictionary</a> <button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span>' +
-        '<span>Guest · ភ្ញៀវ &nbsp;<span class="warn">(your activity is not recorded)</span> &nbsp; <button type="button" id="ec-change">Check in · ចូលប្រើ</button></span>';
+      bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
+        '<div class="r2"><span>Guest · ភ្ញៀវ <span class="warn">· not recorded</span></span><button type="button" class="z" id="ec-change">Check in · ចូលប្រើ</button></div>';
       document.getElementById('ec-change').onclick = function () { openModal(true); };
       zoomBtns();
       return;
     }
-    var note = !configured ? '<span class="warn">Demo mode · not saved yet</span>'
-      : (state === 'queued' ? '<span class="warn">Saved on your phone · will send when online</span>' : '<span class="ok">✓ Visit recorded today · ការចូលប្រើបានកត់ត្រា</span>');
+    var note = !configured ? '<span class="warn">Demo</span>'
+      : (state === 'queued' ? '<span class="warn" title="Saved on your phone; it will be sent when you are online">⏳<span class="t"> Will send</span></span>' : '<span class="ok" title="Visit recorded today · ការចូលប្រើបានកត់ត្រា">✓<span class="t"> Recorded</span></span>');
     if (soft) {
       if (!pill) { pill = document.createElement('div'); pill.id = 'ec-pill'; document.body.appendChild(pill); }
       pill.innerHTML = '<span>' + note + '</span>';
@@ -257,8 +313,9 @@
       return;
     }
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-    html = '<span><a href="' + ROOT + 'index.html">🏠 Home</a> &nbsp;·&nbsp; <a href="' + ROOT + 'dictionary.html">📖 Dictionary</a> <button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span>' +
-      '<span>' + esc(who()) + ' · ' + esc(profile.cls) + ' · ID ' + esc(profile.id) + ' &nbsp; ' + note + ' &nbsp; <b id="ec-time"></b> &nbsp; <button type="button" id="ec-pts">My points · ពិន្ទុខ្ញុំ</button> &nbsp; <button type="button" id="ec-change">Change · ប្តូរ</button></span>';
+    html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
+      '<div class="r2"><span title="ID ' + esc(profile.id) + '"><b>' + esc(who()) + '</b> · ' + esc(profile.cls) + ' &nbsp;' + note + ' &nbsp;<span id="ec-time" title="Study time today · ពេលរៀនថ្ងៃនេះ"></span></span>' +
+      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"> · ពិន្ទុ</span></button><button type="button" class="z" id="ec-change">Change<span class="t"> · ប្តូរ</span></button></span></div>';
     bar.innerHTML = html; showTime();
     document.getElementById('ec-change').onclick = function () { openModal(true); };
     document.getElementById('ec-pts').onclick = openPoints;
@@ -368,6 +425,8 @@
 
   /* ---------- start ---------- */
   function start() {
+    if (MINI) { addHead(); return; }
+    miniButton();
     addHead(); prefill(); hookPractice(); flush(); recordLast(); decorate(); loadEditor();
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
