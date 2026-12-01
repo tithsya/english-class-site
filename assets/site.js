@@ -203,7 +203,8 @@
         }
         var t = r.targets || {};
         body.innerHTML = '<p style="margin-bottom:6px">' + esc(r.name) + ' · ' + esc(profile.cls) + ' · ' + esc(r.month) + '</p>' +
-          '<div style="font-size:30px;font-weight:700;color:#1F4E8C;line-height:1.1">' + r.total + ' <span style="font-size:17px;color:#46506a">/ ' + t.totalMax + ' · ' + r.rounded + '</span></div>' + bar_(r.total, t.totalMax) +
+          '<div style="font-size:30px;font-weight:700;color:#1F4E8C;line-height:1.1">' + r.total + ' <span style="font-size:17px;color:#46506a">/ ' + t.totalMax + '</span></div>' + bar_(r.total, t.totalMax) +
+          '<div style="margin:-2px 0 10px;padding:6px 10px;border-radius:8px;background:#EAF1FB;font-size:14px">Mark for the record book · ពិន្ទុកត់ត្រា: <b style="font-size:17px;color:#1F4E8C">' + r.rounded + ' / ' + t.totalMax + '</b> <span style="color:#46506a">(rounded)</span></div>' +
           '<div>⏱ <b>Study time · ពេលរៀន</b>: ' + r.minutes + ' / ' + t.timeMin + ' min → ' + r.timePts + ' / ' + t.timeMax + '</div>' + bar_(r.minutes, t.timeMin) +
           '<div>✍ <b>Practice · លំហាត់</b>: ' + r.done + ' done, credit ' + r.credit + ' / ' + t.practiceN + ' → ' + r.practicePts + ' / ' + t.practiceMax + '</div>' + bar_(r.credit, t.practiceN) +
           '<div>📅 <b>Regular days · ថ្ងៃរៀន</b>: ' + r.days + ' / ' + t.habitDays + ' days → ' + r.daysPts + ' / ' + t.habitMax + '</div>' + bar_(r.days, t.habitDays) +
