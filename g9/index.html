@@ -21,10 +21,10 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var def='';
 try{var p=JSON.parse(lsGet('ec_profile')||'null'),cs=JSON.parse(lsGet('ec_classes')||'[]');
  if(p&&p.cls)cs.forEach(function(c){if(c.cls===p.cls&&c.sessions)def=String(c.sessions)})}catch(e){}
-var cur=lsGet('ec_sess_'+K)||def||String(S.DEFAULT_SESSIONS||2); if(cur!=='3')cur='2';
+var cur='2';   /* every visit starts on 2 sessions a week (AB / BC), as in the course outline */
 function show(s){document.body.className='s'+s;document.getElementById('b3').className=s==='3'?'on':'';document.getElementById('b2').className=s==='2'?'on':'';}
-document.getElementById('b3').onclick=function(){lsSet('ec_sess_'+K,'3');show('3')};
-document.getElementById('b2').onclick=function(){lsSet('ec_sess_'+K,'2');show('2')};
+document.getElementById('b3').onclick=function(){show('3')};
+document.getElementById('b2').onclick=function(){show('2')};
 show(cur);
 /* one unit open at a time */
 var units=[].slice.call(document.querySelectorAll('.unit'));
