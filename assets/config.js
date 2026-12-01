@@ -14,6 +14,9 @@ window.SITE = {
   //    Keep the numbers the same as the yellow cells on the Monthly sheet.
   RULES: { total: 10, timePts: 4, timeMin: 60, practicePts: 4, practiceN: 3, habitPts: 2, habitDays: 6, habitMin: 3 },
 
+  // Classes shown in the check-in menu until the sheet answers (the sheet's Classes tab is the real list)
+  CLASSES: ["7A1", "7B1", "7C1", "9B1"],
+
   TEACHER: "Your name · គ្រូ",
   SCHOOL: "Your school"
 };
