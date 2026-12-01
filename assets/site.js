@@ -227,18 +227,24 @@
       '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
     document.body.appendChild(d);
     var fb = document.getElementById('ec-dbtn'); if (fb) fb.style.display = 'none';
-    var fr = d.querySelector('iframe'), shown = q, tm = null;
+    var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false;
+    function onAck(ev) { if (ev.origin === location.origin && ev.data && ev.data.ecack) acked = true; }
+    window.addEventListener('message', onAck);
     function follow() {                                               // a new word highlighted on the page -> the dictionary looks it up
       clearTimeout(tm);
       tm = setTimeout(function () {
         var t = curSel().replace(/^[\s"'“”‘’(\[.,;:!?]+|[\s"'“”‘’)\].,;:!?]+$/g, '');
         if (!t || t === shown) return;
         shown = t; selWord = t;
+        acked = false;
         try { fr.contentWindow.postMessage({ ecq: t }, location.origin); } catch (e) {}
+        setTimeout(function () {                                      // an older saved copy of the dictionary does not answer: open it on the new word instead
+          if (!acked && document.getElementById('ec-mini') && shown === t) fr.src = ROOT + 'dictionary.html?mini=1&q=' + encodeURIComponent(t);
+        }, 700);
       }, 450);
     }
     document.addEventListener('selectionchange', follow);
-    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); clearTimeout(tm); d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
+    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
   }
   function miniButton() {
     if (MINI || !/^g\d+\/(unit|homework|practice)/.test(page) || document.getElementById('ec-dbtn')) return;

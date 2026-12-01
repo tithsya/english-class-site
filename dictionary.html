@@ -398,6 +398,7 @@ function applyEdits(ed){
 // the lesson page tells the small pop-up which word was highlighted
 window.addEventListener('message',ev=>{
   if(ev.origin!==location.origin)return;const q=ev.data&&ev.data.ecq;if(typeof q!=='string'||!q.trim())return;
+  try{ev.source.postMessage({ecack:1},ev.origin)}catch(e){}
   S.q=q.trim().slice(0,60);$('q').value=S.q;S.limit=60;S.letter='';
   const kh=/[ក-៿]/.test(S.q);
   if(kh&&S.mode!=='khmer-english')setMode('khmer-english');

@@ -1,9 +1,9 @@
 /* Offline cache: pages try the network first (so your updates show), everything else is
    served from the phone's cache first. The dictionary is downloaded only once. */
-var CACHE = 'ec-v5';
+var CACHE = 'ec-v6';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(['./', 'index.html', 'dictionary.html', 'assets/site.js', 'assets/config.js', 'assets/site.css', 'assets/fonts/siemreap-khmer-400-normal.woff2']).catch(function () {});
+    return c.addAll(['./', 'index.html', 'dictionary.html', 'assets/site.js', 'assets/config.js', 'assets/site.css', 'assets/dictedit.js', 'assets/fonts/siemreap-khmer-400-normal.woff2'].map(function (u) { return new Request(u, { cache: 'reload' }); })).catch(function () {});
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', function (e) {
   if (isDict) {
     var key = new Request(u.origin + u.pathname);                      // one saved copy, whatever the ?q= / ?mini= part is
     e.respondWith(caches.match(key).then(function (m) {
-      var net = fetch(key).then(function (res) { if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); } return res; }).catch(function () { return m; });
+      var net = fetch(key, { cache: 'no-cache' }).then(function (res) { if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); } return res; }).catch(function () { return m; });
       return m || net;
     }));
     return;
