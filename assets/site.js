@@ -167,14 +167,15 @@
     m.innerHTML = '<form autocomplete="off"><h2>Check in · ចូលប្រើ</h2>' +
       '<p id="ec-intro">Choose your class and type your school ID. You earn your online points when you study here. · ជ្រើសរើសថ្នាក់ និងវាយអត្តលេខរបស់អ្នក។</p>' +
       '<label for="ec-cl">Class · ថ្នាក់</label><select id="ec-cl"></select>' +
-      '<div id="ec-idbox"><label for="ec-id">School ID · អត្តលេខ</label><input id="ec-id" inputmode="numeric" maxlength="20" value="' + esc(p.id) + '"></div>' +
+      '<div id="ec-idbox"><label for="ec-id">School ID · អត្តលេខ</label><input id="ec-id" inputmode="numeric" maxlength="20" value="' + esc(p.id) + '">' +
+      '<label for="ec-pin">PIN (4 digits from your teacher) · លេខសម្ងាត់ ៤ខ្ទង់</label><input id="ec-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
       '<div id="ec-who" style="display:none"></div>' +
       '<div class="err" id="ec-err"></div>' +
       '<div class="row"><button type="submit" id="ec-go">Next · បន្ទាប់</button><button type="button" class="x" id="ec-off" style="display:none"></button>' +
       (allowCancel ? '<button type="button" class="x" id="ec-cancel">Cancel</button>' : '') + '</div></form>';
     document.body.appendChild(m);
     var f = m.querySelector('form'), sel = f.querySelector('#ec-cl'), idb = f.querySelector('#ec-idbox'), err = f.querySelector('#ec-err'),
-        go = f.querySelector('#ec-go'), off = f.querySelector('#ec-off'), who_ = f.querySelector('#ec-who'), idIn = f.querySelector('#ec-id');
+        go = f.querySelector('#ec-go'), off = f.querySelector('#ec-off'), who_ = f.querySelector('#ec-who'), idIn = f.querySelector('#ec-id'), pinIn = f.querySelector('#ec-pin');
     var pending = null, GUEST = '__guest';
     function fillClasses(list) {
       var cur = sel.value || p.cls;
@@ -196,18 +197,18 @@
     sel.onchange = sync;
     function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); }
     if (allowCancel) m.querySelector('#ec-cancel').onclick = function () { m.remove(); };
-    off.onclick = function () { if (pending) finish({ id: pending.id, cls: pending.cls, name: '', v: 2, unverified: true }); };
     f.onsubmit = function (e) {
       e.preventDefault();
       err.textContent = '';
       if (pending && pending.name) { finish({ id: pending.id, cls: pending.cls, name: pending.name, no: pending.no, v: 2 }); return; }   // "Yes, that's me"
-      var cl = sel.value, id = idIn.value.replace(/\s+/g, '');
+      var cl = sel.value, id = idIn.value.replace(/\s+/g, ''), pin = pinIn.value.replace(/\s+/g, '');
       if (!cl) { err.textContent = 'Please choose your class. · សូមជ្រើសរើសថ្នាក់។'; return; }
       if (cl === GUEST) { profile = { guest: true, v: 2 }; lsSet('ec_profile', JSON.stringify(profile)); m.remove(); prefill(); setStatus(true); return; }
       if (!/^[A-Za-z0-9\-]{2,20}$/.test(id)) { err.textContent = 'Please type your school ID (numbers). · សូមវាយអត្តលេខរបស់អ្នក។'; return; }
+      if (!/^\d{4}$/.test(pin)) { err.textContent = 'Please type your 4-digit PIN. · សូមវាយលេខសម្ងាត់ ៤ខ្ទង់។'; return; }
       if (!configured) { finish({ id: id, cls: cl, name: '', v: 2 }); return; }               // demo mode
       go.disabled = true; go.textContent = 'Checking… · កំពុងពិនិត្យ';
-      jsonp({ action: 'lookup', cls: cl, id: id }, 9000).then(function (r) {
+      jsonp({ action: 'lookup', cls: cl, id: id, pin: pin }, 9000).then(function (r) {
         go.disabled = false;
         if (r && r.ok) {
           pending = { id: id, cls: cl, name: r.name, no: r.no };
@@ -215,17 +216,16 @@
           who_.style.display = ''; who_.className = 'who';
           who_.innerHTML = '<div>Is this you? · តើនេះជាអ្នកមែនទេ?</div><b>' + esc(r.name) + '</b><div>' + esc(cl) + ' · No. ' + esc(r.no) + ' · ID ' + esc(id) + '</div>';
           go.textContent = "Yes, that's me · ត្រឹមត្រូវ";
-          off.style.display = ''; off.textContent = 'Not me · មិនមែនខ្ញុំ'; off.onclick = function () { sync(); idIn.focus(); idIn.select(); };
+          off.style.display = ''; off.textContent = 'Not me · មិនមែនខ្ញុំ'; off.onclick = function () { sync(); pinIn.value = ''; idIn.focus(); idIn.select(); };
         } else {
           go.textContent = 'Next · បន្ទាប់';
-          err.textContent = 'ID ' + id + ' is not in class ' + cl + '. Check your class and ID. · រកមិនឃើញអត្តលេខនេះក្នុងថ្នាក់នេះទេ។';
+          err.textContent = (r && r.error === 'locked')
+            ? 'Too many wrong tries. Wait 15 minutes, or ask your teacher. · ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំ ១៥នាទី ឬសួរគ្រូ។'
+            : 'Class, ID or PIN is not correct. Check them again. · ថ្នាក់ អត្តលេខ ឬលេខសម្ងាត់មិនត្រឹមត្រូវ។';
         }
       }).catch(function () {
         go.disabled = false; go.textContent = 'Try again · ព្យាយាមម្តងទៀត';
-        pending = { id: id, cls: cl, name: '' };
-        err.textContent = 'Cannot reach the server. Connect to the internet and try again. · មិនអាចភ្ជាប់បានទេ។';
-        off.style.display = ''; off.textContent = 'Continue offline · បន្តដោយគ្មានអ៊ីនធឺណិត';
-        off.onclick = function () { finish({ id: id, cls: cl, name: '', v: 2, unverified: true }); };
+        err.textContent = 'Cannot reach the server. Connect to the internet and try again. · មិនអាចភ្ជាប់បានទេ។ សូមភ្ជាប់អ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។';
       });
     };
     setTimeout(function () { sel.focus(); }, 50);
