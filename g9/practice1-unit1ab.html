@@ -55,10 +55,10 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--blue)}
  #qsheet .mk .mn{display:inline-block;background:#cfe3ff;border:1px solid #000;border-radius:50%;width:13px;height:13px;line-height:11px;text-align:center;font-size:8.5px;margin-right:2px}}
 </style></head><body>
 <div class="wrap">
-<header><h1>Practice 1 · Unit 1AB: Meet Vuthy and Piseth + What are they doing now?</h1><p>Grade 9 · Chapter 1: Free time · do this 3 days after the lesson · Choose the answer. Recognise the language. · ជ្រើសរើសចម្លើយ។</p></header>
+<header><h1>Practice 1 · Unit 1AB: Meet Vuthy and Piseth + What are they doing now?</h1><p>Grade 9 · Chapter 1: Free time · do this 3 days after the lesson · Choose the answer. Recognise the language.</p></header>
 <div class="bar"><input id="name" type="text" placeholder="Your name · ឈ្មោះរបស់អ្នក"><input id="cls" type="text" placeholder="Class · ថ្នាក់"><input id="pname" type="text" placeholder="Partner’s name · ឈ្មោះដៃគូ"></div>
-<p class="noprint" style="font-size:15px;margin:0 0 8px">Answer every question, then press “Check answers”. Your partner (a classmate, a brother, a sister or a parent) ticks the Writing and Speaking boxes.<span class="km">ឆ្លើយគ្រប់សំណួរ រួចចុច «Check answers»។ ដៃគូរបស់អ្នក (មិត្តរួមថ្នាក់ បងប្អូន ឬមាតាបិតា) ធីកប្រអប់ក្នុងផ្នែកការសរសេរ និងការនិយាយ។</span></p>
-<div class="rem"><b>Remember · ចងចាំ៖</b> Present continuous: am / is / are + verb-ing  ·  Is he …? No, he isn’t.</div>
+<p class="noprint" style="font-size:15px;margin:0 0 8px">Answer every question, then press “Check answers”. Your partner (a classmate, a brother, a sister or a parent) ticks the Writing and Speaking boxes.</p>
+<div class="rem"><b>Remember:</b> Present continuous: am / is / are + verb-ing  ·  Is he …? No, he isn’t.</div>
 <div id="app"></div>
 <div class="actions"><div class="mark"><div class="score" id="score"></div><div class="sc" id="scd"></div></div>
 <button class="main" id="check">Check answers · ពិនិត្យចម្លើយ</button> <button id="show">Show answers · បង្ហាញចម្លើយ</button> <button id="again">Try again · ព្យាយាមម្តងទៀត</button>
@@ -71,10 +71,10 @@ function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 var app=document.getElementById('app'), items=[], uid=0;
-function ptick(cs){return '<div class="pt"><b>Partner ticks · ដៃគូធីក</b> (1 point each):'+cs.map(function(c){return '<label><input type="checkbox" class="ptk"> '+esc(c)+'</label>'}).join('')+'</div>';}
+function ptick(cs){return '<div class="pt"><b>Partner ticks</b> (1 point each):'+cs.map(function(c){return '<label><input type="checkbox" class="ptk"> '+esc(c)+'</label>'}).join('')+'</div>';}
 function blankQ(q,inner){ if(/_{3,}/.test(q)) return esc(q).replace(/_{3,}/,inner); return esc(q)+' '+inner; }
 DATA.sections.forEach(function(sec,si){
-  var s=document.createElement('section'); var h='<h2><span class="n">'+(si+1)+'</span><span>'+esc(sec.name)+' · '+esc(sec.name_km)+' <small>'+esc(sec.how)+'</small>'+(sec.how_km?'<span class="km">'+esc(sec.how_km)+'</span>':'')+'</span></h2>';
+  var s=document.createElement('section'); var h='<h2><span class="n">'+(si+1)+'</span><span>'+esc(sec.name)+' <small>'+esc(sec.how)+'</small>'+'</span></h2>';
   if(sec.box) h+='<div class="box">'+shuffle(sec.box).map(esc).join(' &nbsp;·&nbsp; ')+'</div>';
   if(sec.text) h+='<div class="text">'+esc(sec.text)+'</div>';
   s.innerHTML=h;
@@ -128,13 +128,13 @@ document.getElementById('check').onclick=function(){check(false)};
 document.getElementById('show').onclick=function(){check(true)};
 document.getElementById('again').onclick=function(){location.reload()};
 document.getElementById('printq').onclick=function(){document.body.className='printq';window.print();document.body.className='';};
-function tickp(cs){return '<div><b>Partner ticks · ដៃគូធីក</b></div>'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('');}
+function tickp(cs){return '<div><b>Partner ticks</b></div>'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('');}
 
 (function(){var q=document.getElementById('qsheet'),tot=0,cells='',h='<div class="bn"><b>'+esc(DATA.title)+'</b><span>'+esc(DATA.chapter||'')+'</span></div><div class="who">Name: ____________________________ &nbsp;&nbsp; Class: ______________ &nbsp;&nbsp; Date: ____________</div><div class="rm"><b>Remember:</b> '+esc(DATA.remember||'')+'</div><div class="cols">';
  function bl(t){return /_{3,}/.test(t)?esc(t).replace(/_{3,}/,'<span class="bl"></span>'):esc(t)+' <span class="bl"></span>';}
- function tk(cs){return '<div class="pt"><b>Partner ticks · ដៃគូធីក</b> (1 point each):'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('')+'</div>';}
+ function tk(cs){return '<div class="pt"><b>Partner ticks</b> (1 point each):'+cs.map(function(c){return '<div>☐ '+esc(c)+'</div>'}).join('')+'</div>';}
  DATA.sections.forEach(function(sec,i){tot+=sec.pts;cells+='<td><span class="mn">'+(i+1)+'</span><b>'+esc(sec.name)+'</b><br>____ / '+sec.pts+'</td>';
-  h+='<div class="sc"><h3><span class="mn">'+(i+1)+'</span><span>'+esc(sec.name)+' <small>— '+esc(sec.how)+'</small>'+(sec.how_km?'<span class="km">'+esc(sec.how_km)+'</span>':'')+'</span></h3>';
+  h+='<div class="sc"><h3><span class="mn">'+(i+1)+'</span><span>'+esc(sec.name)+' <small>— '+esc(sec.how)+'</small>'+'</span></h3>';
   if(sec.box) h+='<div class="bx">'+sec.box.map(esc).join(' &nbsp;·&nbsp; ')+'</div>';
   if(sec.text) h+='<div class="tx">'+esc(sec.text)+'</div>';
   sec.items.forEach(function(it,k){var n='<b>('+(k+1)+')</b> ';
@@ -146,6 +146,6 @@ function tickp(cs){return '<div><b>Partner ticks · ដៃគូធីក</b></d
    else if(it.t=='speak'){h+=(it.q?'<div class="qi sy">'+esc(it.q)+'</div>':'')+tk(it.checks);}
   });
   h+='</div>';});
- q.innerHTML=h+'</div><table class="mk"><tr><td class="h"><b>Partner marks</b><br>ដៃគូដាក់ពិន្ទុ</td>'+cells+'<td><b>Total</b><br>____ / '+tot+'</td><td class="h"><b>Marked by (partner)</b></td></tr></table>';})();
+ q.innerHTML=h+'</div><table class="mk"><tr><td class="h"><b>Partner marks</b></td>'+cells+'<td><b>Total</b><br>____ / '+tot+'</td><td class="h"><b>Marked by (partner)</b></td></tr></table>';})();
 </script><script src="../assets/config.js"></script><script src="../assets/site.js"></script>
 </body></html>

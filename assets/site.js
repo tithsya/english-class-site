@@ -139,9 +139,10 @@
     if (!/^g\d+\/unit-\d+[a-z]+\.html$/.test(page)) return;
     var m = firstMap(); if (!m[page]) { m[page] = today(); lsSet(firstKey(), JSON.stringify(m)); }
   }
-  function reviews() {
+  function reviews(g) {
     var f = firstMap(), done = doneMap(), t = dayNum(today()), due = [], soon = null;
     Object.keys(f).forEach(function (lp) {
+      if (lp.indexOf(g + '/') !== 0) return;                         // each grade page shows only its own lessons
       for (var n = 1; n <= 3; n++) {                                // only the next practice of each lesson
         var pp = lp.replace(/\/unit-(\d+[a-z]+)\.html$/, '/practice' + n + '-unit$1.html');
         if (done[pp]) continue;
@@ -163,11 +164,8 @@
     return g ? [g] : ['g7', 'g9'];
   }
   var MONL = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var MONK = ['', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  function kn(n) { return String(n).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'.charAt(d); }); }
   function span(p) { var end = p.h === 1 ? 14 : new Date(p.y, p.m, 0).getDate(); return [p.h === 1 ? 1 : 15, end]; }
   function periodText(p) { var r = span(p); return r[0] + '–' + r[1] + ' ' + MONL[p.m]; }
-  function periodKh(p) { var r = span(p); return 'ថ្ងៃទី ' + kn(r[0]) + '–' + kn(r[1]) + ' ខែ' + MONK[p.m]; }
   function outlineHtml(g) {
     var O = window.OUTLINE; if (!O || !O[g]) return '';
     var d = today().split('-'), y = +d[0], m = +d[1], h = +d[2] <= 14 ? 1 : 2, L = O[g], cur = null, nxt = null, i;
@@ -180,13 +178,13 @@
       else {
         var t = 'Unit ' + x.n + ' · Lesson' + (x.l.indexOf('-') > 0 ? 's ' : ' ') + x.l.replace('-', '–') + ' · ' + esc(x.t);
         li += have.indexOf(x.n) >= 0 ? '<li><a href="' + ROOT + g + '/index.html#u' + x.n + '">' + t + ' <span>▸</span></a></li>'
-          : '<li class="soon"><span>' + t + '</span><em>not on this site yet · មិនទាន់មាន</em></li>';
+          : '<li class="soon"><span>' + t + '</span><em>not on this site yet</em></li>';
       }
     });
-    if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks · ត្រៀមប្រឡងប្រចាំខែ</li>';
-    else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test: ' + periodText(nxt) + ' · ប្រឡងប្រចាំខែ</li>';
-    return '<div class="olb"><h3>📅 Grade ' + g.slice(1) + ' lessons · ' + periodText(cur) + ' <small>មេរៀនថ្នាក់ទី' + kn(g.slice(1)) + ' · ' + periodKh(cur) + '</small></h3>' +
-      '<p class="hint">Your teacher teaches these in class. Study ahead or review here. · គ្រូបង្រៀនក្នុងថ្នាក់។ សិក្សាមុន ឬរំលឹកនៅទីនេះ។</p><ul>' + li + '</ul></div>';
+    if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks</li>';
+    else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test: ' + periodText(nxt) + '</li>';
+    return '<div class="olb"><h3>📅 Grade ' + g.slice(1) + ' lessons · ' + periodText(cur) + '</h3>' +
+      '<p class="hint">Your teacher teaches these in class. Study ahead or review here.</p><ul>' + li + '</ul></div>';
   }
   function loadOutline(cb) {
     if (window.OUTLINE) return cb();
@@ -195,20 +193,21 @@
   function homeCard() {
     var old = document.getElementById('ec-cont'); if (old) old.remove();
     var last = null; try { last = JSON.parse(lsGet('ec_last') || 'null'); } catch (e) {}
-    var rv = reviews(), html = '';
-    if (last && last.p && last.p !== page)
-      html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off · បន្តរៀន<small>' + esc(last.t || last.p) + '</small></a></div>';
+    var g = (page.match(/^(g\d+)\/index\.html$/) || [])[1]; if (!g) return;   // only inside a grade
+    var rv = reviews(g), html = '';
+    if (last && last.p && last.p !== page && last.p.indexOf(g + '/') === 0)
+      html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off<small>' + esc(last.t || last.p) + '</small></a></div>';
     if (rv.due.length || rv.soon) {
-      html += '<div class="sec"><h3>🔔 Review time · ដល់ពេលរំលឹក <small>Day 3 · 10 · 30</small></h3><ul>';
+      html += '<div class="sec"><h3>🔔 Review time<small>Day 3 · 10 · 30</small></h3><ul>';
       rv.due.forEach(function (it) {
         html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
-          (it.late === 0 ? 'due today · ដល់ពេលថ្ងៃនេះ' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late · យឺត ' + it.late + ' ថ្ងៃ') + '</small></span><span>▸</span></a></li>';
+          (it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + '</small></span><span>▸</span></a></li>';
       });
-      if (rv.more) html += '<li class="nt">+ ' + rv.more + ' more · នៅមានទៀត</li>';
-      if (!rv.due.length && rv.soon) { var dd = rv.soon.at - dayNum(today()); html += '<li class="nt">All up to date. Next: ' + esc(revLabel(rv.soon)) + ' in ' + dd + ' day' + (dd > 1 ? 's' : '') + ' · ក្នុង ' + dd + ' ថ្ងៃទៀត</li>'; }
+      if (rv.more) html += '<li class="nt">+ ' + rv.more + ' more</li>';
+      if (!rv.due.length && rv.soon) { var dd = rv.soon.at - dayNum(today()); html += '<li class="nt">All up to date. Next: ' + esc(revLabel(rv.soon)) + ' in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</li>'; }
       html += '</ul></div>';
     }
-    var ol = ''; myGrades(last).forEach(function (g) { ol += outlineHtml(g); });
+    var ol = outlineHtml(g);
     if (ol) html += '<div class="sec">' + ol + '</div>';
     if (!html) return;
     var anchor = document.querySelector('header.top'); if (!anchor) return;
@@ -218,14 +217,14 @@
     var m = doneMap();
     [].forEach.call(document.querySelectorAll('a[href*="practice"]'), function (a) {
       var d = m[keyOf(a.getAttribute('href'))];
-      if (d && !a.querySelector('.ec-tick')) a.insertAdjacentHTML('beforeend', ' <span class="ec-tick" title="Best score · ពិន្ទុល្អបំផុត">✓ ' + d.s + '/' + d.m + '</span>');
+      if (d && !a.querySelector('.ec-tick')) a.insertAdjacentHTML('beforeend', ' <span class="ec-tick" title="Best score">✓ ' + d.s + '/' + d.m + '</span>');
     });
-    if (/^(g\d+\/)?index\.html$/.test(page)) { homeCard(); if (!window.OUTLINE) loadOutline(homeCard); }   // home and grade pages
+    if (/^g\d+\/index\.html$/.test(page)) { homeCard(); if (!window.OUTLINE) loadOutline(homeCard); }   // grade pages only
     if (page === 'index.html' && !document.getElementById('ec-install') && !window.matchMedia('(display-mode: standalone)').matches) {
       var an = document.querySelector('.pts') || document.querySelector('footer'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (an) {
-        an.insertAdjacentHTML('beforebegin', '<div class="card" id="ec-install"><b>📲 Add to home screen · ដាក់លើអេក្រង់ដើម</b><div style="color:#46506a;font-size:15px;margin-top:4px" id="ec-ihint">' +
-          (ios ? 'iPhone: tap the Share button, then “Add to Home Screen”.' : 'Android: open the ⋮ menu, then “Add to Home screen” (or “Install app”).') + '</div><div class="grid" id="ec-ibtn" style="display:none;margin-top:8px"><button type="button" class="btn main" id="ec-idoit">📲 Install the app<small>ដំឡើងកម្មវិធី</small></button></div></div>');
+        an.insertAdjacentHTML('beforebegin', '<div class="card" id="ec-install"><b>📲 Add to home screen</b><div style="color:#46506a;font-size:15px;margin-top:4px" id="ec-ihint">' +
+          (ios ? 'iPhone: tap the Share button, then “Add to Home Screen”.' : 'Android: open the ⋮ menu, then “Add to Home screen” (or “Install app”).') + '</div><div class="grid" id="ec-ibtn" style="display:none;margin-top:8px"><button type="button" class="btn main" id="ec-idoit">📲 Install the app</button></div></div>');
         if (window.__ecInstall) showInstall();
       }
     }
@@ -254,18 +253,18 @@
   function openPoints() {
     if (document.getElementById('ec-modal') || !tracked()) return;
     var m = document.createElement('div'); m.id = 'ec-modal';
-    m.innerHTML = '<form autocomplete="off"><h2>My points · ពិន្ទុរបស់ខ្ញុំ</h2><div id="ec-pb">'+
-      '<label for="ec-pp">Your 4-digit PIN · លេខសម្ងាត់ ៤ខ្ទង់</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
-      '<div class="err" id="ec-pe"></div><div class="row"><button type="submit" id="ec-pg">Show · បង្ហាញ</button><button type="button" class="x" id="ec-px">Close · បិទ</button></div></form>';
+    m.innerHTML = '<form autocomplete="off"><h2>My points</h2><div id="ec-pb">'+
+      '<label for="ec-pp">Your 4-digit PIN</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+      '<div class="err" id="ec-pe"></div><div class="row"><button type="submit" id="ec-pg">Show</button><button type="button" class="x" id="ec-px">Close</button></div></form>';
     document.body.appendChild(m);
     var f = m.querySelector('form'), pin = f.querySelector('#ec-pp'), body = f.querySelector('#ec-pb'), err = f.querySelector('#ec-pe'), go = f.querySelector('#ec-pg');
     f.querySelector('#ec-px').onclick = function () { m.remove(); };
     f.onsubmit = function (e) {
       e.preventDefault(); err.textContent = '';
       var p = pin.value.replace(/\s+/g, '');
-      if (!/^\d{4}$/.test(p)) { err.textContent = 'Type 4 digits · វាយលេខ ៤ខ្ទង់'; return; }
+      if (!/^\d{4}$/.test(p)) { err.textContent = 'Type 4 digits'; return; }
       go.disabled = true; go.textContent = '… ';
-      err.style.color = '#46506a'; err.textContent = 'Loading… · កំពុងផ្ទុក…';
+      err.style.color = '#46506a'; err.textContent = 'Loading…';
       function ask(tries) {
         return jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 20000).catch(function (e) {
           if (tries > 0) return ask(tries - 1);                          // one automatic second try (the first call can be a slow "cold start")
@@ -274,22 +273,22 @@
       }
       ask(1).then(function (r) {
         err.style.color = ''; err.textContent = '';
-        go.disabled = false; go.textContent = 'Refresh · ផ្ទុកថ្មី';
+        go.disabled = false; go.textContent = 'Refresh';
         if (!r || !r.ok) {
-          err.textContent = (r && r.error === 'locked') ? 'Wait 15 minutes · សូមរង់ចាំ ១៥នាទី'
-            : (r && r.error === 'unknown action') ? 'Not ready yet · មិនទាន់ដំណើរការ' : 'Wrong PIN · លេខសម្ងាត់ខុស';
+          err.textContent = (r && r.error === 'locked') ? 'Wait 15 minutes'
+            : (r && r.error === 'unknown action') ? 'Not ready yet' : 'Wrong PIN';
           return;
         }
         var t = r.targets || {};
-        function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:10px"><div style="white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + '</b> · <span>' + km + '</span></div><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:14px;color:#46506a"><span>' + line + '</span><span><b style="color:#1d2433">' + v + ' / ' + mx + '</b> points</span></div>' + bar_(bv, bm) + '</div>'; }
+        function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:10px"><div style="white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + '</b>' + (km ? ' · <span>' + km + '</span>' : '') + '</div><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:14px;color:#46506a"><span>' + line + '</span><span><b style="color:#1d2433">' + v + ' / ' + mx + '</b> points</span></div>' + bar_(bv, bm) + '</div>'; }
         body.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
             '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
-            '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + r.rounded + '<span style="font-size:16px;color:#46506a"> / ' + t.totalMax + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">Total · សរុប (' + r.total + ')</div></div></div>' +
-          row('⏱', 'Study Duration', 'រយៈពេលរៀន', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
-          row('✍', 'Completed Practices', 'បានធ្វើលំហាត់', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
-          row('📅', 'Days Visited', 'ចំនួនថ្ងៃប្រើ/ខែ', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
-          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour · ធ្វើបច្ចុប្បន្នភាពរាល់ម៉ោង</p>';
-      }).catch(function () { go.disabled = false; go.textContent = 'Try again · ម្ដងទៀត'; err.style.color = ''; err.textContent = 'Slow or offline · សូមព្យាយាមម្ដងទៀត'; });
+            '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + r.rounded + '<span style="font-size:16px;color:#46506a"> / ' + t.totalMax + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">Total (' + r.total + ')</div></div></div>' +
+          row('⏱', 'Study Duration', '', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
+          row('✍', 'Completed Practices', '', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
+          row('📅', 'Days Visited', '', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
+          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>';
+      }).catch(function () { go.disabled = false; go.textContent = 'Try again'; err.style.color = ''; err.textContent = 'Slow or offline'; });
     };
     if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
     setTimeout(function () { pin.focus(); }, 50);
@@ -302,7 +301,7 @@
     if (document.getElementById('ec-mini')) return;
     var q = curSel() || selWord, qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
     var d = document.createElement('div'); d.id = 'ec-mini';
-    d.innerHTML = '<div class="mh"><b>📖 Dictionary · វចនានុក្រម</b><span><a href="' + ROOT + 'dictionary.html' + (q ? '?q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
+    d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html' + (q ? '?q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
       '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
     document.body.appendChild(d);
     var fb = document.getElementById('ec-dbtn'); if (fb) fb.style.display = 'none';
@@ -329,7 +328,7 @@
 
   function miniButton() {
     if (MINI || /^dictionary/.test(page) || document.getElementById('ec-dbtn')) return;   // on every page except the dictionary itself
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud · វចនានុក្រម'; b.innerHTML = '📖';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud'; b.innerHTML = '📖';
     b.onclick = openMini; document.body.appendChild(b);
     document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
   }
@@ -386,10 +385,10 @@
     return m ? ROOT + m[1] + '/unit-' + m[2] + m[3] + '.html' : '';
   }
   function navLinks() {
-    var h = page === 'index.html' ? '' : '<button type="button" class="z" id="ec-back" title="Back · ត្រឡប់ក្រោយ">← Back</button> ';
-    h += '<a href="' + ROOT + 'index.html" title="Home · ទំព័រដើម">🏠<span class="t"> Home</span></a>';
-    var l = lessonUrl(); if (l) h += '<a href="' + l + '" title="Lesson · មេរៀន">📘 Lesson</a>';
-    return h + '<a href="' + ROOT + 'dictionary.html" id="ec-dic" title="Dictionary and read aloud · វចនានុក្រម">📖<span class="t"> Dictionary</span></a>';
+    var h = page === 'index.html' ? '' : '<button type="button" class="z" id="ec-back" title="Back">← Back</button> ';
+    h += '<a href="' + ROOT + 'index.html" title="Home">🏠<span class="t"> Home</span></a>';
+    var l = lessonUrl(); if (l) h += '<a href="' + l + '" title="Lesson">📘 Lesson</a>';
+    return h + '<a href="' + ROOT + 'dictionary.html" id="ec-dic" title="Dictionary and read aloud">📖<span class="t"> Dictionary</span></a>';
   }
   function wireBack() {
     var b = document.getElementById('ec-back'); if (b) b.onclick = goBack;
@@ -407,13 +406,13 @@
       if (soft) return;                                              // the dictionary stays quiet for guests
       if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
       bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
-        '<div class="r2"><span>Guest · ភ្ញៀវ <span class="warn">· not recorded</span></span><button type="button" class="z" id="ec-change">Check in · ចូលប្រើ</button></div>';
+        '<div class="r2"><span>Guest<span class="warn">· not recorded</span></span><button type="button" class="z" id="ec-change">Check in</button></div>';
       document.getElementById('ec-change').onclick = function () { openModal(true); };
       zoomBtns();
       return;
     }
     var note = !configured ? '<span class="warn">Demo</span>'
-      : (state === 'queued' ? '<span class="warn" title="Saved on your phone; it will be sent when you are online">⏳<span class="t"> Will send</span></span>' : '<span class="ok" title="Visit recorded today · ការចូលប្រើបានកត់ត្រា">✓<span class="t"> Recorded</span></span>');
+      : (state === 'queued' ? '<span class="warn" title="Saved on your phone; it will be sent when you are online">⏳<span class="t"> Will send</span></span>' : '<span class="ok" title="Visit recorded today">✓<span class="t"> Recorded</span></span>');
     if (soft) {
       if (!pill) { pill = document.createElement('div'); pill.id = 'ec-pill'; document.body.appendChild(pill); }
       pill.innerHTML = '<span>' + note + '</span>';
@@ -422,8 +421,8 @@
     }
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
     html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
-      '<div class="r2"><span title="ID ' + esc(profile.id) + '"><b>' + esc(who()) + '</b> · ' + esc(profile.cls) + ' &nbsp;' + note + ' &nbsp;<span id="ec-time" title="Study time today · ពេលរៀនថ្ងៃនេះ"></span></span>' +
-      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"> · ពិន្ទុ</span></button><button type="button" class="z" id="ec-change">Change<span class="t"> · ប្តូរ</span></button></span></div>';
+      '<div class="r2"><span title="ID ' + esc(profile.id) + '"><b>' + esc(who()) + '</b> · ' + esc(profile.cls) + ' &nbsp;' + note + ' &nbsp;<span id="ec-time" title="Study time today"></span></span>' +
+      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z" id="ec-change">Change<span class="t"></span></button></span></div>';
     bar.innerHTML = html; showTime();
     document.getElementById('ec-change').onclick = function () { openModal(true); };
     document.getElementById('ec-pts').onclick = openPoints;
@@ -435,14 +434,14 @@
     if (document.getElementById('ec-modal')) return;
     var m = document.createElement('div'); m.id = 'ec-modal';
     var p = (profile && !profile.guest) ? profile : { id: '', cls: '' };
-    m.innerHTML = '<form autocomplete="off"><h2>Check in · ចូលប្រើ</h2>' +
-      '<p id="ec-intro">Choose your class and type your school ID. You earn your online points when you study here. · ជ្រើសរើសថ្នាក់ និងវាយអត្តលេខរបស់អ្នក។</p>' +
-      '<label for="ec-cl">Class · ថ្នាក់</label><select id="ec-cl"></select>' +
-      '<div id="ec-idbox"><label for="ec-id">School ID · អត្តលេខ</label><input id="ec-id" inputmode="numeric" maxlength="20" value="' + esc(p.id) + '">' +
-      '<label for="ec-pin">PIN (4 digits from your teacher) · លេខសម្ងាត់ ៤ខ្ទង់</label><input id="ec-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+    m.innerHTML = '<form autocomplete="off"><h2>Check in</h2>' +
+      '<p id="ec-intro">Choose your class and type your school ID. You earn your online points when you study here.</p>' +
+      '<label for="ec-cl">Class</label><select id="ec-cl"></select>' +
+      '<div id="ec-idbox"><label for="ec-id">School ID</label><input id="ec-id" inputmode="numeric" maxlength="20" value="' + esc(p.id) + '">' +
+      '<label for="ec-pin">PIN (4 digits from your teacher)</label><input id="ec-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
       '<div id="ec-who" style="display:none"></div>' +
       '<div class="err" id="ec-err"></div>' +
-      '<div class="row"><button type="submit" id="ec-go">Next · បន្ទាប់</button><button type="button" class="x" id="ec-off" style="display:none"></button>' +
+      '<div class="row"><button type="submit" id="ec-go">Next</button><button type="button" class="x" id="ec-off" style="display:none"></button>' +
       (allowCancel ? '<button type="button" class="x" id="ec-cancel">Cancel</button>' : '') + '</div></form>';
     document.body.appendChild(m);
     var f = m.querySelector('form'), sel = f.querySelector('#ec-cl'), idb = f.querySelector('#ec-idbox'), err = f.querySelector('#ec-err'),
@@ -450,19 +449,19 @@
     var pending = null, GUEST = '__guest';
     function fillClasses(list) {
       var cur = sel.value || p.cls;
-      sel.innerHTML = '<option value="">— Choose · ជ្រើសរើស —</option>' + list.map(function (c) { return '<option value="' + esc(c.cls) + '">' + esc(c.cls) + '</option>'; }).join('') +
-        '<option value="' + GUEST + '">Other class / guest · ថ្នាក់ផ្សេង / ភ្ញៀវ</option>';
+      sel.innerHTML = '<option value="">— Choose —</option>' + list.map(function (c) { return '<option value="' + esc(c.cls) + '">' + esc(c.cls) + '</option>'; }).join('') +
+        '<option value="' + GUEST + '">Other class / guest</option>';
       sel.value = cur || '';
     }
     fillClasses(classList());
     if (configured) jsonp({ action: 'classes' }, 7000).then(function (r) {
       if (r && r.ok && r.classes && r.classes.length) { lsSet('ec_classes', JSON.stringify(r.classes)); fillClasses(r.classes); }
     }).catch(function () {});
-    function reset() { pending = null; who_.style.display = 'none'; idb.style.display = ''; sel.disabled = false; off.style.display = 'none'; go.disabled = false; go.textContent = 'Next · បន្ទាប់'; }
+    function reset() { pending = null; who_.style.display = 'none'; idb.style.display = ''; sel.disabled = false; off.style.display = 'none'; go.disabled = false; go.textContent = 'Next'; }
     function sync() {
       err.textContent = '';
       reset();
-      if (sel.value === GUEST) { idb.style.display = 'none'; go.textContent = 'Continue as guest · បន្តជាភ្ញៀវ'; who_.style.display = ''; who_.className = 'note'; who_.textContent = 'You can use all the lessons, practices and the dictionary. Your activity is not recorded and gives no points. · សកម្មភាពរបស់អ្នកមិនត្រូវបានកត់ត្រាទេ។'; }
+      if (sel.value === GUEST) { idb.style.display = 'none'; go.textContent = 'Continue as guest'; who_.style.display = ''; who_.className = 'note'; who_.textContent = 'You can use all the lessons, practices and the dictionary. Your activity is not recorded and gives no points.'; }
       else who_.style.display = 'none';
     }
     sel.onchange = sync;
@@ -473,30 +472,30 @@
       err.textContent = '';
       if (pending && pending.name) { finish({ id: pending.id, cls: pending.cls, name: pending.name, no: pending.no, v: 2 }); return; }   // "Yes, that's me"
       var cl = sel.value, id = idIn.value.replace(/\s+/g, ''), pin = pinIn.value.replace(/\s+/g, '');
-      if (!cl) { err.textContent = 'Please choose your class. · សូមជ្រើសរើសថ្នាក់។'; return; }
+      if (!cl) { err.textContent = 'Please choose your class.'; return; }
       if (cl === GUEST) { profile = { guest: true, v: 2 }; lsSet('ec_profile', JSON.stringify(profile)); m.remove(); prefill(); setStatus(true); return; }
-      if (!/^[A-Za-z0-9\-]{2,20}$/.test(id)) { err.textContent = 'Please type your school ID (numbers). · សូមវាយអត្តលេខរបស់អ្នក។'; return; }
-      if (!/^\d{4}$/.test(pin)) { err.textContent = 'Please type your 4-digit PIN. · សូមវាយលេខសម្ងាត់ ៤ខ្ទង់។'; return; }
+      if (!/^[A-Za-z0-9\-]{2,20}$/.test(id)) { err.textContent = 'Please type your school ID (numbers).'; return; }
+      if (!/^\d{4}$/.test(pin)) { err.textContent = 'Please type your 4-digit PIN.'; return; }
       if (!configured) { finish({ id: id, cls: cl, name: '', v: 2 }); return; }               // demo mode
-      go.disabled = true; go.textContent = 'Checking… · កំពុងពិនិត្យ';
+      go.disabled = true; go.textContent = 'Checking…';
       jsonp({ action: 'lookup', cls: cl, id: id, pin: pin }, 9000).then(function (r) {
         go.disabled = false;
         if (r && r.ok) {
           pending = { id: id, cls: cl, name: r.name, no: r.no };
           idb.style.display = 'none'; sel.disabled = true;
           who_.style.display = ''; who_.className = 'who';
-          who_.innerHTML = '<div>Is this you? · តើនេះជាអ្នកមែនទេ?</div><b>' + esc(r.name) + '</b><div>' + esc(cl) + ' · No. ' + esc(r.no) + ' · ID ' + esc(id) + '</div>';
-          go.textContent = "Yes, that's me · ត្រឹមត្រូវ";
-          off.style.display = ''; off.textContent = 'Not me · មិនមែនខ្ញុំ'; off.onclick = function () { sync(); pinIn.value = ''; idIn.focus(); idIn.select(); };
+          who_.innerHTML = '<div>Is this you?</div><b>' + esc(r.name) + '</b><div>' + esc(cl) + ' · No. ' + esc(r.no) + ' · ID ' + esc(id) + '</div>';
+          go.textContent = "Yes, that's me";
+          off.style.display = ''; off.textContent = 'Not me'; off.onclick = function () { sync(); pinIn.value = ''; idIn.focus(); idIn.select(); };
         } else {
-          go.textContent = 'Next · បន្ទាប់';
+          go.textContent = 'Next';
           err.textContent = (r && r.error === 'locked')
-            ? 'Too many wrong tries. Wait 15 minutes, or ask your teacher. · ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំ ១៥នាទី ឬសួរគ្រូ។'
-            : 'Class, ID or PIN is not correct. Check them again. · ថ្នាក់ អត្តលេខ ឬលេខសម្ងាត់មិនត្រឹមត្រូវ។';
+            ? 'Too many wrong tries. Wait 15 minutes, or ask your teacher.'
+            : 'Class, ID or PIN is not correct. Check them again.';
         }
       }).catch(function () {
-        go.disabled = false; go.textContent = 'Try again · ព្យាយាមម្តងទៀត';
-        err.textContent = 'Cannot reach the server. Connect to the internet and try again. · មិនអាចភ្ជាប់បានទេ។ សូមភ្ជាប់អ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។';
+        go.disabled = false; go.textContent = 'Try again';
+        err.textContent = 'Cannot reach the server. Connect to the internet and try again.';
       });
     };
     setTimeout(function () { sel.focus(); }, 50);
@@ -522,7 +521,7 @@
         if (!box) { box = document.createElement('div'); box.id = 'ec-sent'; document.getElementById('scd').parentNode.appendChild(box); }
         box.textContent = '…';
         send('score', { score: +m[1], max: +m[2], detail: d }).then(function (r) {
-          box.textContent = r === 'sent' ? '✓ Score sent to your teacher · ពិន្ទុបានផ្ញើទៅគ្រូ'
+          box.textContent = r === 'sent' ? '✓ Score sent to your teacher'
             : r === 'queued' ? 'Score saved on your phone. It will be sent when you are online.'
             : r === 'demo' ? 'Demo mode: score not saved (teacher has not finished setup).'
             : r === 'guest' ? 'Guest: your score is not sent to a teacher. Check in (top of the page) to earn points.' : 'Please check in first.';
@@ -583,7 +582,7 @@
       if (id !== runId) return;
       if (i >= cs.length) { cb.done && cb.done(); return; }
       var c = cs[i], v = pickVoice(c.kh);
-      if (c.kh && !v) { if (!warned) { warned = true; toast('No Khmer voice here · គ្មានសំឡេងខ្មែរ'); } next(i + 1); return; }
+      if (c.kh && !v) { if (!warned) { warned = true; toast('No Khmer voice here'); } next(i + 1); return; }
       var u = new SpeechSynthesisUtterance(text.slice(c.a, c.b));
       u.lang = c.kh ? 'km-KH' : 'en-GB'; u.rate = (c.kh ? 0.95 : 0.9) * (rate || 1); if (v) { u.voice = v; u.lang = v.lang || u.lang; }
       var real = false, t0 = 0, iv = null, ws = wordsOf(text, c), last = -1;
@@ -626,7 +625,7 @@
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
       pill = document.createElement('div'); pill.id = 'ec-pill';
-      pill.innerHTML = '<span>Check in to earn your access points · ចូលប្រើ</span><button type="button">Check in</button>';
+      pill.innerHTML = '<span>Check in to earn your access points</span><button type="button">Check in</button>';
       document.body.appendChild(pill);
       pill.querySelector('button').onclick = function () { pill.remove(); pill = null; openModal(true); };
     } else openModal(false);
