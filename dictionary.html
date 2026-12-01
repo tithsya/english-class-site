@@ -395,6 +395,15 @@ function applyEdits(ed){
   const pm=applyEdits.pm||(applyEdits.pm=new Map(D.P.map(p=>[p.e,p])));
   for(const k in (ed.p||{})){const p=pm.get(k);if(p&&ed.p[k].k!=null)p.k=ed.p[k].k}
 }
+// the lesson page tells the small pop-up which word was highlighted
+window.addEventListener('message',ev=>{
+  if(ev.origin!==location.origin)return;const q=ev.data&&ev.data.ecq;if(typeof q!=='string'||!q.trim())return;
+  S.q=q.trim().slice(0,60);$('q').value=S.q;S.limit=60;S.letter='';
+  const kh=/[ក-៿]/.test(S.q);
+  if(kh&&S.mode!=='khmer-english')setMode('khmer-english');
+  else if(!kh&&S.mode==='khmer-english')setMode('english-khmer');
+  else render();
+  window.scrollTo(0,0)});
 window.ECDict={D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}

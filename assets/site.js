@@ -227,7 +227,18 @@
       '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
     document.body.appendChild(d);
     var fb = document.getElementById('ec-dbtn'); if (fb) fb.style.display = 'none';
-    d.querySelector('#ec-mx').onclick = function () { d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
+    var fr = d.querySelector('iframe'), shown = q, tm = null;
+    function follow() {                                               // a new word highlighted on the page -> the dictionary looks it up
+      clearTimeout(tm);
+      tm = setTimeout(function () {
+        var t = curSel().replace(/^[\s"'“”‘’(\[.,;:!?]+|[\s"'“”‘’)\].,;:!?]+$/g, '');
+        if (!t || t === shown) return;
+        shown = t; selWord = t;
+        try { fr.contentWindow.postMessage({ ecq: t }, location.origin); } catch (e) {}
+      }, 450);
+    }
+    document.addEventListener('selectionchange', follow);
+    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); clearTimeout(tm); d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
   }
   function miniButton() {
     if (MINI || !/^g\d+\/(unit|homework|practice)/.test(page) || document.getElementById('ec-dbtn')) return;
