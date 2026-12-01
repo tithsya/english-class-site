@@ -17,6 +17,9 @@ window.SITE = {
   // Classes shown in the check-in menu until the sheet answers (the sheet's Classes tab is the real list)
   CLASSES: ["7A1", "7B1", "7C1", "9B1"],
 
-  TEACHER: "Your name · គ្រូ",
-  SCHOOL: "Your school"
+  TEACHER: "គ្រូ ហ៊ីង ទិត្យស្យា",
+  SCHOOL: "វិទ្យាល័យទឹកល្អក់",
+
+  // Sessions per week shown first on the grade pages (students can switch; 2 or 3)
+  DEFAULT_SESSIONS: 2
 };

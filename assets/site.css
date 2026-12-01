@@ -44,3 +44,12 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:16px 0 30px}
 body.s3 .s2only,body.s2 .s3only{display:none}
 .badge{display:inline-block;background:#fff3a0;color:#5a4a00;border-radius:8px;padding:1px 8px;font-size:12px;margin-left:6px}
 @media print{.ws{min-width:0}.wsbox{border:0;padding:0;overflow:visible}.ws.pg{page-break-after:always}.tabs{display:none}}
+
+/* collapsible units */
+.unit{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.uh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 16px;background:#fff;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.uh b{color:var(--blue);font-size:20px;display:block}.uh small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.unit.open .uh{background:var(--soft)}.chev{font-size:20px;color:var(--blue);transition:transform .15s}.unit.open .chev{transform:rotate(90deg)}
+.ub{display:none;padding:4px 16px 14px}.unit.open .ub{display:block}
+.ub h3{margin:12px 0 6px;font-size:16px}
+@media print{.unit .uh{display:none}.ub{display:block}}
