@@ -175,8 +175,8 @@
   function openPoints() {
     if (document.getElementById('ec-modal') || !tracked()) return;
     var m = document.createElement('div'); m.id = 'ec-modal';
-    m.innerHTML = '<form autocomplete="off"><h2>My points · ពិន្ទុរបស់ខ្ញុំ</h2><div id="ec-pb"><p>Type your 4-digit PIN to see your online points this month. · វាយលេខសម្ងាត់ ៤ខ្ទង់ ដើម្បីមើលពិន្ទុខែនេះ។</p>' +
-      '<label for="ec-pp">PIN · លេខសម្ងាត់</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+    m.innerHTML = '<form autocomplete="off"><h2>My points · ពិន្ទុរបស់ខ្ញុំ</h2><div id="ec-pb">'+
+      '<label for="ec-pp">Your 4-digit PIN · លេខសម្ងាត់ ៤ខ្ទង់</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
       '<div class="err" id="ec-pe"></div><div class="row"><button type="submit" id="ec-pg">Show · បង្ហាញ</button><button type="button" class="x" id="ec-px">Close · បិទ</button></div></form>';
     document.body.appendChild(m);
     var f = m.querySelector('form'), pin = f.querySelector('#ec-pp'), body = f.querySelector('#ec-pb'), err = f.querySelector('#ec-pe'), go = f.querySelector('#ec-pg');
@@ -184,9 +184,9 @@
     f.onsubmit = function (e) {
       e.preventDefault(); err.textContent = '';
       var p = pin.value.replace(/\s+/g, '');
-      if (!/^\d{4}$/.test(p)) { err.textContent = 'Please type your 4-digit PIN. · សូមវាយលេខសម្ងាត់ ៤ខ្ទង់។'; return; }
+      if (!/^\d{4}$/.test(p)) { err.textContent = 'Type 4 digits · វាយលេខ ៤ខ្ទង់'; return; }
       go.disabled = true; go.textContent = '… ';
-      err.style.color = '#46506a'; err.textContent = 'Loading… this can take up to 10 seconds. · កំពុងផ្ទុក… អាចចំណាយពេលដល់ ១០វិនាទី។';
+      err.style.color = '#46506a'; err.textContent = 'Loading… · កំពុងផ្ទុក…';
       function ask(tries) {
         return jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 20000).catch(function (e) {
           if (tries > 0) return ask(tries - 1);                          // one automatic second try (the first call can be a slow "cold start")
@@ -195,21 +195,22 @@
       }
       ask(1).then(function (r) {
         err.style.color = ''; err.textContent = '';
-        go.disabled = false; go.textContent = 'Refresh · ធ្វើឱ្យទាន់សម័យ';
+        go.disabled = false; go.textContent = 'Refresh · ផ្ទុកថ្មី';
         if (!r || !r.ok) {
-          err.textContent = (r && r.error === 'locked') ? 'Too many wrong tries. Wait 15 minutes. · ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំ ១៥នាទី។'
-            : (r && r.error === 'unknown action') ? 'This feature is not ready yet. · មុខងារនេះមិនទាន់ដំណើរការទេ។' : 'PIN is not correct. · លេខសម្ងាត់មិនត្រឹមត្រូវ។';
+          err.textContent = (r && r.error === 'locked') ? 'Wait 15 minutes · សូមរង់ចាំ ១៥នាទី'
+            : (r && r.error === 'unknown action') ? 'Not ready yet · មិនទាន់ដំណើរការ' : 'Wrong PIN · លេខសម្ងាត់ខុស';
           return;
         }
         var t = r.targets || {};
-        body.innerHTML = '<p style="margin-bottom:6px">' + esc(r.name) + ' · ' + esc(profile.cls) + ' · ' + esc(r.month) + '</p>' +
-          '<div style="font-size:30px;font-weight:700;color:#1F4E8C;line-height:1.1">' + r.total + ' <span style="font-size:17px;color:#46506a">/ ' + t.totalMax + '</span></div>' + bar_(r.total, t.totalMax) +
-          '<div style="margin:-2px 0 10px;padding:6px 10px;border-radius:8px;background:#EAF1FB;font-size:14px">Mark for the record book · ពិន្ទុកត់ត្រា: <b style="font-size:17px;color:#1F4E8C">' + r.rounded + ' / ' + t.totalMax + '</b> <span style="color:#46506a">(rounded)</span></div>' +
-          '<div>⏱ <b>Study time · ពេលរៀន</b>: ' + r.minutes + ' / ' + t.timeMin + ' min → ' + r.timePts + ' / ' + t.timeMax + '</div>' + bar_(r.minutes, t.timeMin) +
-          '<div>✍ <b>Practice · លំហាត់</b>: ' + r.done + ' done, credit ' + r.credit + ' / ' + t.practiceN + ' → ' + r.practicePts + ' / ' + t.practiceMax + '</div>' + bar_(r.credit, t.practiceN) +
-          '<div>📅 <b>Regular days · ថ្ងៃរៀន</b>: ' + r.days + ' / ' + t.habitDays + ' days → ' + r.daysPts + ' / ' + t.habitMax + '</div>' + bar_(r.days, t.habitDays) +
-          '<p style="font-size:13px;color:#46506a;margin:6px 0 0">Updated each hour. Final marks are decided by your teacher. · ធ្វើបច្ចុប្បន្នភាពរាល់ម៉ោង។</p>';
-      }).catch(function () { go.disabled = false; go.textContent = 'Try again · ព្យាយាមម្ដងទៀត'; err.style.color = ''; err.textContent = 'The server is slow or offline. Please tap Try again. · ម៉ាស៊ីនបម្រើយឺត ឬមិនដំណើរការ។ សូមចុចព្យាយាមម្ដងទៀត។'; });
+        function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:9px"><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + ' · ' + km + '</b><span>' + line + ' · <b>' + v + '/' + mx + '</b></span></div>' + bar_(bv, bm) + '</div>'; }
+        body.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
+            '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
+            '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + r.rounded + '<span style="font-size:16px;color:#46506a"> / ' + t.totalMax + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">Total · សរុប (' + r.total + ')</div></div></div>' +
+          row('⏱', 'Study', 'ពេលរៀន', r.minutes + '/' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
+          row('✍', 'Practice', 'លំហាត់', r.done + ' done', r.practicePts, t.practiceMax, r.credit, t.practiceN) +
+          row('📅', 'Days', 'ថ្ងៃ', r.days + '/' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
+          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour · ធ្វើថ្មីរាល់ម៉ោង</p>';
+      }).catch(function () { go.disabled = false; go.textContent = 'Try again · ម្ដងទៀត'; err.style.color = ''; err.textContent = 'Slow or offline · សូមព្យាយាមម្ដងទៀត'; });
     };
     if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
     setTimeout(function () { pin.focus(); }, 50);
