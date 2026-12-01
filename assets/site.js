@@ -249,7 +249,7 @@
   }
 
   function miniButton() {
-    if (MINI || !/^g\d+\/(unit|homework|practice)/.test(page) || document.getElementById('ec-dbtn')) return;
+    if (MINI || /^dictionary/.test(page) || document.getElementById('ec-dbtn')) return;   // on every page except the dictionary itself
     var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud · វចនានុក្រម'; b.innerHTML = '📖';
     b.onclick = openMini; document.body.appendChild(b);
     document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
@@ -269,26 +269,26 @@
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
     'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
     '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:1px 8px;text-decoration:none!important;margin-left:4px;font-weight:700;font-size:13px}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
-    '#ec-bar{position:sticky;top:0;z-index:2147483000;font:13px/1.35 Helvetica,Arial,sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:5px 10px}' +
+    '#ec-bar{position:sticky;top:0;z-index:2147483000;font:13px/1.35 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;background:#EAF1FB;color:#1d2433;border-bottom:1px solid #c5d3ea;padding:5px 10px}' +
     '#ec-bar .r1,#ec-bar .r2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px}#ec-bar .r2{margin-top:4px;color:#46506a}#ec-bar .nv{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px}#ec-bar .r2 .z{margin-left:6px}' +
     '@media(max-width:560px){#ec-bar .t{display:none}}' +
     '#ec-bar a{color:#1F4E8C;text-decoration:none;font-weight:600}#ec-bar button{font:inherit;border:0;background:none;color:#1F4E8C;text-decoration:underline;cursor:pointer;padding:0}' +
     '#ec-bar .ok{color:#1B7F4B;font-weight:600}#ec-bar .warn{color:#8a5a00}' +
-    '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Helvetica,Arial,sans-serif}' +
+    '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
     '#ec-modal form{background:#fff;color:#1d2433;border-radius:14px;max-width:420px;width:100%;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3)}' +
     '#ec-modal h2{margin:0 0 4px;font-size:21px;color:#1F4E8C}#ec-modal p{margin:0 0 12px;font-size:15px;color:#46506a}' +
     '#ec-modal label{display:block;font-size:14px;font-weight:700;margin:10px 0 3px}#ec-modal select{width:100%;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:8px;background:#fff}#ec-modal .who{margin-top:12px;padding:12px;border-radius:10px;background:#EAF1FB;font-size:15px;line-height:1.5}#ec-modal .who b{display:block;font-size:20px;color:#1F4E8C;margin:2px 0}#ec-modal .note{margin-top:12px;padding:10px;border-radius:10px;background:#f3f5f9;font-size:14px;color:#46506a}#ec-modal input{width:100%;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:8px}' +
     '#ec-modal .row{display:flex;gap:10px;margin-top:16px;align-items:center}#ec-modal button{font-size:17px;padding:10px 20px;border-radius:8px;border:0;background:#1F4E8C;color:#fff;cursor:pointer}' +
     '#ec-modal .x{background:none;color:#46506a;text-decoration:underline;padding:10px 6px}#ec-modal .err{color:#B3261E;font-size:14px;min-height:18px;margin-top:6px}' +
-    '#ec-pill{position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;max-width:460px;margin:0 auto;background:#1b3a8c;color:#fff;border-radius:12px;padding:10px 14px;font:15px/1.4 Helvetica,Arial,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.3)}' +
+    '#ec-pill{position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;max-width:460px;margin:0 auto;background:#1b3a8c;color:#fff;border-radius:12px;padding:10px 14px;font:15px/1.4 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.3)}' +
     '#ec-pill button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1b3a8c;cursor:pointer;white-space:nowrap}' +
     '#ec-sent{margin:8px 0;padding:8px 12px;border-radius:10px;background:#e6f5ec;color:#1B7F4B;font-weight:700;font-size:15px}' +
     '#ec-dbtn{position:fixed;right:12px;bottom:76px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1F4E8C;color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
-    '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b3a8c;color:#fff;font:15px/1.3 Helvetica,Arial,sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
+    '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b3a8c;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
     '@media print{#ec-dbtn,#ec-mini{display:none!important}}' +
-    '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1b3a8c;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
+    '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1b3a8c;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -312,7 +312,7 @@
   function wireBack() {
     var b = document.getElementById('ec-back'); if (b) b.onclick = goBack;
     var d = document.getElementById('ec-dic');                        // on lesson / practice / homework pages the dictionary opens as a small pop-up
-    if (d && /^g\d+\/(unit|homework|practice)/.test(page)) d.onclick = function (e) { e.preventDefault(); openMini(); };
+    if (d && !/^dictionary/.test(page)) d.onclick = function (e) { e.preventDefault(); openMini(); };
   }
 
   var bar = null, pill = null;
