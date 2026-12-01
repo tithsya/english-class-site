@@ -242,7 +242,7 @@
   }
   function decorate() {
     var m = doneMap();
-    [].forEach.call(document.querySelectorAll('a[href*="practice"]'), function (a) {
+    [].forEach.call(document.querySelectorAll('a[href*="practice"], a[href*="homework"]'), function (a) {
       var d = m[keyOf(a.getAttribute('href'))];
       if (d && !a.querySelector('.ec-tick')) a.insertAdjacentHTML('beforeend', ' <span class="ec-tick" title="Best score">✓ ' + d.s + '/' + d.m + '</span>');
     });

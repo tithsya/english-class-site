@@ -27,7 +27,7 @@
 
   function idle() {
     editing = false; box.removeAttribute('contenteditable'); box.classList.remove('ec-editing');
-    bar.innerHTML = '<div class="r"><button type="button" class="p" id="ed-go">✎ Edit this page · កែប្រែទំព័រនេះ</button><span class="m" id="ed-m"></span></div>';
+    bar.innerHTML = '<div class="r"><button type="button" class="p" id="ed-go">✎ Edit this page</button><span class="m" id="ed-m"></span></div>';
     msg = bar.querySelector('#ed-m');
     bar.querySelector('#ed-go').onclick = start;
   }
@@ -40,7 +40,7 @@
       '<span>Mark</span><button type="button" class="sw" data-hc="#FFF3A0" style="background:#FFF3A0" title="Yellow"></button><button type="button" class="sw" data-hc="#C6EFCE" style="background:#C6EFCE" title="Green"></button><button type="button" data-hc="transparent" title="No highlight">✕</button></div>' +
       '<div class="r"><select id="ed-sz" title="Size"><option value="">Size…</option><option value="2">Small</option><option value="3">Normal</option><option value="5">Large</option><option value="6">Extra large</option></select>' +
       '<button type="button" data-c="undo">↶</button><button type="button" data-c="redo">↷</button><button type="button" data-c="removeFormat" title="Clear formatting">⌫ Format</button>' +
-      '<button type="button" class="g" id="ed-save">💾 Save · រក្សាទុក</button><button type="button" id="ed-cancel">Cancel · បោះបង់</button></div><div class="m" id="ed-m">Click in the text and type. Khmer keyboard works. Select text to change colour.</div>';
+      '<button type="button" class="g" id="ed-save">💾 Save</button><button type="button" id="ed-cancel">Cancel</button></div><div class="m" id="ed-m">Click in the text and type. Khmer keyboard works. Select text to change colour.</div>';
     msg = bar.querySelector('#ed-m');
     [].forEach.call(bar.querySelectorAll('button'), function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('touchstart', function () {}, { passive: true }); });
     [].forEach.call(bar.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { box.focus(); cmd(b.getAttribute('data-c')); }; });
@@ -81,7 +81,7 @@
   function save() {
     token = lsGet('ec_gh') || '';
     if (!token) { askToken(save); return; }
-    var btn = bar.querySelector('#ed-save'); btn.disabled = true; say('Saving… · កំពុងរក្សាទុក');
+    var btn = bar.querySelector('#ed-save'); btn.disabled = true; say('Saving…');
     var html = cleanHTML();
     api('GET').then(function (g) {
       if (!g.ok) throw { s: g.status, m: g.j && g.j.message };
@@ -93,7 +93,7 @@
     }).then(function (p) {
       if (!p.ok) throw { s: p.status, m: p.j && p.j.message };
       dirty = false; btn.disabled = false;
-      say('✓ Saved. The live site updates in about a minute. · បានរក្សាទុក', 'ok');
+      say('✓ Saved. The live site updates in about a minute.', 'ok');
     }).catch(function (e) {
       btn.disabled = false;
       if (e && (e.s === 401 || e.s === 403 || e.s === 404)) { lsDel('ec_gh'); say('GitHub did not accept the key (' + e.s + '). It was removed; tap Save to paste a new one.', 'err'); }
