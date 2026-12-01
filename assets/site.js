@@ -142,11 +142,14 @@
   var PG = ['a', 'ab', 'b', 'bc', 'c'], WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function fmtDay(d) { var x = new Date(d * 864e5); return WK[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() + 1]; }
-  function unitAnchors(g) {                                         // the day each unit was first taught: the start of its period in the course outline (or the day the student opened it, if earlier)
-    var O = window.OUTLINE, a = {};
+  function unitAnchors(g) {                                         // the day each unit was finished in class: the lessons of a period are spread over the teacher's class days (Grade 7 Tue+Thu, Grade 9 Fri)
+    var O = window.OUTLINE, a = {}, dw = (O && O.days && O.days[g]) || null;
     if (O && O[g]) O[g].forEach(function (P) {
-      var d = dayNum(P.y + '-' + pad2(P.m) + '-' + (P.h === 1 ? '01' : '15'));
-      P.i.forEach(function (x) { if (x.k === 'u' && !(x.n in a)) a[x.n] = d; });
+      var s0 = dayNum(P.y + '-' + pad2(P.m) + '-' + (P.h === 1 ? '01' : '15')), e0 = P.h === 1 ? s0 + 13 : dayNum(P.y + '-' + pad2(P.m) + '-01') + new Date(P.y, P.m, 0).getDate() - 1;
+      var cd = [], d, ls = [];
+      if (dw) for (d = s0; d <= e0; d++) if (dw.indexOf(new Date(d * 864e5).getUTCDay()) >= 0) cd.push(d);
+      P.i.forEach(function (x) { if (x.k === 'u') String(x.l).split('-').forEach(function () { ls.push(x.n); }); });
+      ls.forEach(function (n, k) { var day = cd.length ? cd[Math.floor(k * cd.length / ls.length)] : s0; if (!(n in a) || day > a[n]) a[n] = day; });
     });
     var f = firstMap(); Object.keys(f).forEach(function (lp) {
       var m = lp.match(/^(g\d+)\/unit-(\d+)/); if (!m || m[1] !== g) return;
@@ -199,8 +202,9 @@
     });
     if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks</li>';
     else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test: ' + periodText(nxt) + '</li>';
+    var dw = (O.days && O.days[g]) || [], cls = dw.length ? ' (' + dw.map(function (x) { return WK[x]; }).join(' · ') + ')' : '';
     return '<div class="olb"><h3>📅 Grade ' + g.slice(1) + ' lessons · ' + periodText(cur) + '</h3>' +
-      '<p class="hint">Your teacher teaches these in class. Study ahead or review here.</p><ul>' + li + '</ul></div>';
+      '<p class="hint">Your teacher teaches these in class' + cls + '. Study ahead or review here.</p><ul>' + li + '</ul></div>';
   }
   function loadOutline(cb) {
     if (window.OUTLINE) return cb();
