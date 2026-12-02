@@ -113,3 +113,30 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .st.s3:hover{background:#d8f0df}
 .st.s2:hover{background:#eef4fd}
 @media (max-width:560px){.st{padding:6px 10px}.st.s2{padding:6px 8px;border-left-width:4px}}
+
+/* lesson cards v4: Words / Phrases / Sentences / Grammar share one card style (max 2 columns, 1 on phones) */
+.lesson table:has(col:nth-child(5)),.lesson table:has(col:nth-child(5)) tbody{display:block}.lesson table:has(col:nth-child(5)) colgroup{display:none}
+.lesson table:has(col:nth-child(5)) tr{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:baseline;border:1px solid #cfd8e6;border-radius:6px;margin:0 0 4px;padding:3px 7px;background:#fff}
+.lesson table:has(col:nth-child(5)) tr:nth-child(even){background:#f7f9fd}
+.lesson table:has(col:nth-child(5)) td{border:0;padding:0;background:none!important}
+.lesson table:has(col:nth-child(5)) td:nth-child(2),.lesson table:has(col:nth-child(5)) td:nth-child(3){white-space:nowrap}
+.lesson table:has(col:nth-child(5)) td:nth-child(4){grid-column:1/-1;grid-row:2}
+.lesson table:has(col:nth-child(5)) td:nth-child(5){grid-column:4;grid-row:1;text-align:right}
+.cards{display:grid;grid-template-columns:1fr;gap:0 10px;font-size:14px;line-height:1.35}
+.cards .c{border:1px solid #cfd8e6;border-radius:6px;margin:0 0 4px;padding:3px 7px;background:#fff;overflow-wrap:anywhere}
+.cards.ph .c{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px}
+.cards.ph .c:nth-child(even){background:#f7f9fd}
+.cards.ph .k{text-align:right;margin-left:auto}
+.cards .gh2{grid-column:1/-1;background:#F1EFE8;border-radius:6px;padding:4px 8px;margin:6px 0 4px;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;border-left:4px solid #8d8a80}
+.cards .gh2:first-child{margin-top:0}
+.cards .gh2 .g1{font-weight:700;color:#444441}.cards .gh2 .g2{font-weight:700;color:#444441}.cards .gh2 .g3{flex-basis:100%;font-style:italic;color:#5F5E5A;font-size:13px}
+.cards.se .k{margin-top:1px;font-size:13.5px}
+.cards.gr .c{background:#F4F9F4;border-color:#bcd9be;padding:0;overflow:hidden;margin-bottom:5px}
+.cards.gr .gl{background:#E8F5E9;padding:2px 8px;font-weight:700;color:#1F3864;border-bottom:1px solid #d3e8d5}
+.cards.gr .gt{padding:4px 8px}
+@media (min-width:700px){
+.lesson table:has(col:nth-child(5)) tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.cards.ph,.cards.se{grid-template-columns:1fr 1fr}
+.cards{font-size:15px}
+}
+@media (max-width:560px){.cards{font-size:14px}}
