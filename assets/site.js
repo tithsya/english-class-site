@@ -663,3 +663,43 @@
     navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {});
   }
 })();
+
+/* Khmer hide / show on lesson pages (Words and Phrases) */
+(function () {
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function init() {
+    var box = document.querySelector('.lesson[data-editable]') || document.querySelector('.lesson');
+    if (!box) return;
+    var cards = [].slice.call(box.querySelectorAll('table:has(col:nth-child(5)) tr, .cards.ph .c'));
+    if (!cards.length) return;
+    cards.forEach(function (c) { c.classList.add('kc'); if (c.tagName === 'TR') c.classList.add('k0'); });
+    var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.8 9.8 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+    var mode = lsGet('ec_km') === 'show' ? 'show' : 'hide';
+    var bars = [];
+    function bar() {
+      var d = document.createElement('div'); d.className = 'kmbar'; d.setAttribute('contenteditable', 'false');
+      d.innerHTML = '<span class="kl">Khmer</span><span class="seg"><button type="button" data-m="hide">' + OFF + 'Hide all</button><button type="button" data-m="show">' + EYE + 'Show all</button></span><span class="kt">Tap a card to show or hide just that one.</span>';
+      d.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) apply(b.getAttribute('data-m'), true); });
+      bars.push(d); return d;
+    }
+    function apply(m, save) {
+      mode = m; if (save) lsSet('ec_km', m);
+      cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
+      bars.forEach(function (d) { [].forEach.call(d.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
+    }
+    [].forEach.call(box.querySelectorAll('h3'), function (h) {
+      var t = h.textContent;
+      if (/Words/.test(t) || /Phrases/.test(t)) h.parentNode.insertBefore(bar(), h.nextSibling);
+    });
+    box.addEventListener('click', function (e) {
+      if (box.classList.contains('ec-editing')) return;
+      var c = e.target.closest('.kc'); if (!c || !box.contains(c)) return;
+      var s = window.getSelection && String(window.getSelection()); if (s) return;
+      c.classList.toggle('kx');
+    });
+    apply(mode, false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

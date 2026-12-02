@@ -75,6 +75,8 @@
   function cleanHTML() {
     var c = box.cloneNode(true);
     c.removeAttribute('contenteditable'); c.removeAttribute('spellcheck'); c.classList.remove('ec-editing');
+    [].forEach.call(c.querySelectorAll('.kmbar'), function (n) { n.remove(); });
+    [].forEach.call(c.querySelectorAll('.kc,.kx,.k0'), function (n) { n.classList.remove('kc'); n.classList.remove('kx'); n.classList.remove('k0'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
     if (!c.getAttribute('class')) c.removeAttribute('class');
     return c.outerHTML;
   }

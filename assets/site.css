@@ -140,3 +140,34 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .cards{font-size:15px}
 }
 @media (max-width:560px){.cards{font-size:14px}}
+
+/* lesson look v5: headings in the site style, Khmer in blue, Khmer hide/show */
+.lesson .kicker{margin:0 0 4px;font-size:13px;letter-spacing:.2px}
+.lesson .kicker span[style*="C00000"]{color:var(--muted)!important;text-decoration:none!important;font-weight:700}
+.lesson h1{font-size:22px;margin:0 0 10px;line-height:1.25}
+.lesson h1 span[style*="C00000"]{color:var(--blue)!important;text-decoration:none!important}
+.lesson h2{display:flex;align-items:baseline;gap:8px;background:var(--soft);border-left:5px solid var(--blue);border-radius:6px;padding:6px 10px;margin:18px 0 8px;font-size:18px;color:var(--blue)}
+.lesson h2 .lb{min-width:0;color:var(--blue)}
+.lesson h3{display:flex;align-items:baseline;gap:8px;margin:16px 0 8px;padding:0 0 4px;border-bottom:2px solid #b7cdee;font-size:16.5px;color:var(--blue)}
+.lesson h3 .lb{min-width:0;background:var(--blue);color:#fff;border-radius:6px;padding:0 7px;font-size:14px}
+.lesson h2 span[style*="C00000"],.lesson h3 span[style*="C00000"]{color:var(--blue)!important;background:none!important}
+.lesson span[style*="333399"]{color:var(--ink)!important}
+.lesson .k span,.lesson .k,.lesson .cards .gh2 .g2,.lesson table:has(col:nth-child(5)) td:nth-child(5) span{color:var(--blue)!important}
+.lesson .k span[style*="C00000"],.lesson .k span[style*="333399"]{color:var(--blue)!important}
+.lesson .cards.gr .gl{color:var(--blue)}
+/* Khmer hide / show */
+.kmbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--soft);border:1px solid #b7cdee;border-radius:10px;padding:6px 8px;margin:6px 0 10px;font-size:14px}
+.kmbar .kl{font-weight:700;color:var(--blue)}
+.kmbar .seg{display:inline-flex;border:1.5px solid var(--blue);border-radius:9px;overflow:hidden}
+.kmbar .seg button{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff;color:var(--blue);font:700 14px/1.2 Helvetica,Arial,sans-serif;padding:6px 11px;cursor:pointer}
+.kmbar .seg button+button{border-left:1.5px solid var(--blue)}
+.kmbar .seg button.on{background:var(--blue);color:#fff}
+.kmbar svg{width:17px;height:17px;flex:none}
+.kmbar .kt{flex-basis:100%;color:var(--muted);font-size:13px}
+.lesson.ec-editing .kmbar{display:none}
+.lesson:not(.ec-editing) .kc{cursor:pointer;-webkit-tap-highlight-color:rgba(31,78,140,.12)}
+.lesson:not(.ec-editing) .kx.k0 td:nth-child(5),.lesson:not(.ec-editing) .kx .k{display:none}
+.lesson:not(.ec-editing) .kx::after{content:"Khmer";font-size:11.5px;line-height:1.5;color:var(--blue);border:1px dashed #8fb0de;background:#f4f8fe;border-radius:10px;padding:0 8px;white-space:nowrap}
+.lesson table:has(col:nth-child(5)) tr.kx::after{grid-column:4;grid-row:1;justify-self:end}
+.cards.ph .c.kx::after{margin-left:auto}
+@media print{.kmbar{display:none}}
