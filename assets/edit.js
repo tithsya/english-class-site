@@ -42,7 +42,7 @@
       '<span>Mark</span><button type="button" class="sw" data-hc="#FFF3A0" style="background:#FFF3A0" title="Yellow"></button><button type="button" class="sw" data-hc="#C6EFCE" style="background:#C6EFCE" title="Green"></button><button type="button" data-hc="transparent" title="No highlight">✕</button></div>' +
       '<div class="r"><select id="ed-sz" title="Size"><option value="">Size…</option><option value="2">Small</option><option value="3">Normal</option><option value="5">Large</option><option value="6">Extra large</option></select>' +
       '<button type="button" data-c="undo">↶</button><button type="button" data-c="redo">↷</button><button type="button" data-c="removeFormat" title="Clear formatting">⌫ Format</button>' +
-      '<button type="button" class="g" id="ed-save">💾 Save</button><button type="button" id="ed-cancel">Cancel</button></div><div class="r"><span class="bk">Block</span><button type="button" data-b="copy">⧉ Copy</button><button type="button" data-b="paste">📋 Paste after</button><button type="button" class="d" data-b="del">🗑 Delete</button><button type="button" class="d" data-b="sec" id="ed-sec" style="display:none">🗑 Delete section</button></div><div class="m" id="ed-m">Click in the text and type. Khmer keyboard works. Select text to change colour.</div>';
+      '<button type="button" class="g" id="ed-save">💾 Save</button><button type="button" id="ed-cancel">Cancel</button></div><div class="r"><span class="bk">Block</span><button type="button" data-b="copy">⧉ Copy</button><button type="button" data-b="paste">📋 Paste after</button><button type="button" data-b="up" id="ed-up">▲ Up</button><button type="button" data-b="dn" id="ed-dn">▼ Down</button><button type="button" class="d" data-b="del">🗑 Delete</button><button type="button" class="d" data-b="sec" id="ed-sec" style="display:none">🗑 Delete section</button></div><div class="m" id="ed-m">Click in the text and type. Khmer keyboard works. Select text to change colour.</div>';
     msg = bar.querySelector('#ed-m');
     [].forEach.call(bar.querySelectorAll('button'), function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('touchstart', function () {}, { passive: true }); });
     [].forEach.call(bar.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { box.focus(); cmd(b.getAttribute('data-c')); }; });
@@ -63,6 +63,8 @@
   function mark(b) {
     if (cur) cur.classList.remove('ec-cur');
     cur = b; if (b) { b.classList.add('ec-cur'); }
+    var hd = !!b && (/^H[123]$/.test(b.tagName) || b.classList.contains('gh2')), u = bar.querySelector('#ed-up'), d = bar.querySelector('#ed-dn');
+    if (u) { u.textContent = hd ? '▲ Up section' : '▲ Up'; d.textContent = hd ? '▼ Down section' : '▼ Down'; }
     var sec = bar.querySelector('#ed-sec'); if (sec) sec.style.display = b && (/^H[123]$/.test(b.tagName) || b.classList.contains('gh2')) ? '' : 'none';
   }
   function kind(b) { return b.tagName + '|' + b.className.replace(/\b(ec-cur|kx|kc|k0)\b/g, '').replace(/\s+/g, ' ').trim() + '|' + (b.tagName !== 'H1' && b.parentNode ? b.parentNode.className.replace(/\s+/g, ' ').trim() : ''); }
@@ -99,6 +101,34 @@
       if (!confirm('Delete this ' + (/^H/.test(cur.tagName) || cur.classList.contains('gh2') ? 'heading' : 'block') + '? (Cancel at the bottom undoes everything before you Save.)')) return;
       var b = cur, nx = b.nextElementSibling || b.previousElementSibling; mark(null); b.remove(); dirty = true; if (nx) mark(blockOf(nx)); say('Deleted.', 'ok');
     };
+    function head(n) { return n && (/^H[123]$/.test(n.tagName) || n.classList.contains('gh2')); }
+    function lvlOf(n) { return /^H[123]$/.test(n.tagName) ? +n.tagName[1] : 0; }
+    function isStop(n, lvl) { return lvl ? (/^H[123]$/.test(n.tagName) && +n.tagName[1] <= lvl) : n.classList.contains('gh2'); }
+    function shown(b) { try { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+    function move(dir) {
+      if (!cur) { say('Tap inside a heading or card first.', 'err'); return; }
+      var b = cur;
+      if (!head(b)) {
+        var t = dir < 0 ? b.previousElementSibling : b.nextElementSibling;
+        if (!t || t.classList.contains('kmbar')) { say(dir < 0 ? 'Already first.' : 'Already last.', 'err'); return; }
+        b.parentNode.insertBefore(b, dir < 0 ? t : t.nextSibling);
+      } else {
+        var lvl = lvlOf(b), list = sectionOf(b);
+        if (dir < 0) {
+          var p = b.previousElementSibling; while (p && !isStop(p, lvl)) p = p.previousElementSibling;
+          if (!p || (lvl && lvlOf(p) !== lvl)) { say('This section is already first here.', 'err'); return; }
+          list.forEach(function (n) { p.parentNode.insertBefore(n, p); });
+        } else {
+          var nx = list[list.length - 1].nextElementSibling;
+          if (!nx || !isStop(nx, lvl) || (lvl && lvlOf(nx) !== lvl)) { say('This section is already last here.', 'err'); return; }
+          var after = sectionOf(nx), last = after[after.length - 1];
+          for (var i = 0; i < list.length; i++) last.parentNode.insertBefore(list[i], last.nextSibling ? last.nextSibling : null), last = list[i];
+        }
+      }
+      dirty = true; shown(b); say('✓ Moved. Tap Save when it looks right.', 'ok');
+    }
+    bar.querySelector('[data-b="up"]').onclick = function () { move(-1); };
+    bar.querySelector('[data-b="dn"]').onclick = function () { move(1); };
     bar.querySelector('[data-b="sec"]').onclick = function () {
       if (!cur) return;
       var list = sectionOf(cur);
