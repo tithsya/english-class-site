@@ -16,7 +16,9 @@
     '#ec-ed .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}#ec-ed button,#ec-ed select{font:inherit;padding:6px 10px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:8px;cursor:pointer}' +
     '#ec-ed button.p{background:#1F4E8C;color:#fff}#ec-ed button.g{background:#1B7F4B;color:#fff;border-color:#1B7F4B}#ec-ed .sw{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8a96ad}' +
     '#ec-ed input[type=color]{width:34px;height:30px;padding:0;border:1px solid #8a96ad;border-radius:6px;background:#fff}#ec-ed .m{font-size:14px;color:#46506a;min-height:18px}#ec-ed .m.err{color:#B3261E}#ec-ed .m.ok{color:#1B7F4B;font-weight:700}' +
-    '[data-editable].ec-editing{outline:3px dashed #1F4E8C;outline-offset:4px;background:#fffef5;padding-bottom:140px}' +
+    '@media(max-width:560px){#ec-ed{padding:6px 8px}#ec-ed button,#ec-ed select{padding:4px 8px;font-size:14px}#ec-ed .r{gap:4px;margin:2px 0}#ec-ed .sw{width:24px;height:24px}}' +
+    '#ec-ed .bk{color:#46506a;font-weight:700}#ec-ed button.d{color:#B3261E;border-color:#B3261E}.ec-cur{outline:2px dashed #E36C09!important;outline-offset:1px;background-color:#fff6ea!important}' +
+    '[data-editable].ec-editing{outline:3px dashed #1F4E8C;outline-offset:4px;background:#fffef5;padding-bottom:300px}' +
     '@media print{#ec-ed{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -40,7 +42,7 @@
       '<span>Mark</span><button type="button" class="sw" data-hc="#FFF3A0" style="background:#FFF3A0" title="Yellow"></button><button type="button" class="sw" data-hc="#C6EFCE" style="background:#C6EFCE" title="Green"></button><button type="button" data-hc="transparent" title="No highlight">✕</button></div>' +
       '<div class="r"><select id="ed-sz" title="Size"><option value="">Size…</option><option value="2">Small</option><option value="3">Normal</option><option value="5">Large</option><option value="6">Extra large</option></select>' +
       '<button type="button" data-c="undo">↶</button><button type="button" data-c="redo">↷</button><button type="button" data-c="removeFormat" title="Clear formatting">⌫ Format</button>' +
-      '<button type="button" class="g" id="ed-save">💾 Save</button><button type="button" id="ed-cancel">Cancel</button></div><div class="m" id="ed-m">Click in the text and type. Khmer keyboard works. Select text to change colour.</div>';
+      '<button type="button" class="g" id="ed-save">💾 Save</button><button type="button" id="ed-cancel">Cancel</button></div><div class="r"><span class="bk">Block</span><button type="button" data-b="copy">⧉ Copy</button><button type="button" data-b="paste">📋 Paste after</button><button type="button" class="d" data-b="del">🗑 Delete</button><button type="button" class="d" data-b="sec" id="ed-sec" style="display:none">🗑 Delete section</button></div><div class="m" id="ed-m">Click in the text and type. Khmer keyboard works. Select text to change colour.</div>';
     msg = bar.querySelector('#ed-m');
     [].forEach.call(bar.querySelectorAll('button'), function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('touchstart', function () {}, { passive: true }); });
     [].forEach.call(bar.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { box.focus(); cmd(b.getAttribute('data-c')); }; });
@@ -51,6 +53,58 @@
     box.addEventListener('input', function () { dirty = true; });
     bar.querySelector('#ed-cancel').onclick = function () { if (!dirty || confirm('Throw away your changes?')) { dirty = false; location.reload(); } };
     bar.querySelector('#ed-save').onclick = save;
+    blocks();
+  }
+
+  /* ---------- blocks: copy / paste / delete a heading, card or paragraph ---------- */
+  var BSEL = 'tr, .c, .gh2, .li, h1, h2, h3, p';
+  var cur = null;
+  function blockOf(n) { if (n && n.nodeType === 3) n = n.parentNode; var b = n && n.closest ? n.closest(BSEL) : null; return b && box.contains(b) && b !== box ? b : null; }
+  function mark(b) {
+    if (cur) cur.classList.remove('ec-cur');
+    cur = b; if (b) { b.classList.add('ec-cur'); }
+    var sec = bar.querySelector('#ed-sec'); if (sec) sec.style.display = b && (/^H[123]$/.test(b.tagName) || b.classList.contains('gh2')) ? '' : 'none';
+  }
+  function kind(b) { return b.tagName + '|' + b.className.replace(/\b(ec-cur|kx|kc|k0)\b/g, '').replace(/\s+/g, ' ').trim() + '|' + (b.tagName !== 'H1' && b.parentNode ? b.parentNode.className.replace(/\s+/g, ' ').trim() : ''); }
+  function sectionOf(b) {
+    var out = [b], n = b.nextElementSibling, lvl = /^H([123])$/.test(b.tagName) ? +b.tagName[1] : 0;
+    while (n) {
+      if (lvl ? (/^H[123]$/.test(n.tagName) && +n.tagName[1] <= lvl) : n.classList.contains('gh2')) break;
+      out.push(n); n = n.nextElementSibling;
+    }
+    return out;
+  }
+  function blocks() {
+    function pick() { var s = window.getSelection(); if (s && s.rangeCount && box.contains(s.anchorNode)) { var b = blockOf(s.anchorNode); if (b) mark(b); } }
+    box.addEventListener('click', function (e) { var b = blockOf(e.target); if (b) mark(b); });
+    box.addEventListener('keyup', pick); box.addEventListener('touchend', function () { setTimeout(pick, 30); }, { passive: true });
+    mark(null);
+    bar.querySelector('[data-b="copy"]').onclick = function () {
+      if (!cur) { say('Tap inside a heading or card first.', 'err'); return; }
+      var c = cur.cloneNode(true); c.classList.remove('ec-cur', 'kx', 'kc', 'k0'); if (!c.getAttribute('class')) c.removeAttribute('class');
+      lsSet('ec_blk', JSON.stringify({ k: kind(cur), h: c.outerHTML }));
+      say('✓ Copied. Tap in a similar place, then "Paste after" (works on other lessons too).', 'ok');
+    };
+    bar.querySelector('[data-b="paste"]').onclick = function () {
+      var v; try { v = JSON.parse(lsGet('ec_blk') || ''); } catch (e) { v = null; }
+      if (!v) { say('Nothing copied yet. Tap in a card or heading and press Copy.', 'err'); return; }
+      if (!cur) { say('Tap inside the card or heading that comes just before the new one.', 'err'); return; }
+      if (kind(cur) !== v.k) { say('That block does not fit here. Tap in the same kind of card or heading (a Phrases card to paste a Phrases card).', 'err'); return; }
+      var t = document.createElement('template'); t.innerHTML = v.h; var n = t.content.firstElementChild; if (!n) return;
+      cur.parentNode.insertBefore(n, cur.nextSibling); dirty = true; mark(n);
+      say('✓ Pasted. Edit the words, then Save.', 'ok');
+    };
+    bar.querySelector('[data-b="del"]').onclick = function () {
+      if (!cur) { say('Tap inside the heading or card you want to delete.', 'err'); return; }
+      if (!confirm('Delete this ' + (/^H/.test(cur.tagName) || cur.classList.contains('gh2') ? 'heading' : 'block') + '? (Cancel at the bottom undoes everything before you Save.)')) return;
+      var b = cur, nx = b.nextElementSibling || b.previousElementSibling; mark(null); b.remove(); dirty = true; if (nx) mark(blockOf(nx)); say('Deleted.', 'ok');
+    };
+    bar.querySelector('[data-b="sec"]').onclick = function () {
+      if (!cur) return;
+      var list = sectionOf(cur);
+      if (!confirm('Delete this heading AND everything under it (' + list.length + ' blocks)?')) return;
+      var after = list[list.length - 1].nextElementSibling; mark(null); list.forEach(function (n) { n.remove(); }); dirty = true; if (after) mark(blockOf(after)); say('Section deleted.', 'ok');
+    };
   }
 
   /* ---------- GitHub ---------- */
@@ -76,7 +130,7 @@
     var c = box.cloneNode(true);
     c.removeAttribute('contenteditable'); c.removeAttribute('spellcheck'); c.classList.remove('ec-editing');
     [].forEach.call(c.querySelectorAll('.kmbar'), function (n) { n.remove(); });
-    [].forEach.call(c.querySelectorAll('.kc,.kx,.k0'), function (n) { n.classList.remove('kc'); n.classList.remove('kx'); n.classList.remove('k0'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
+    [].forEach.call(c.querySelectorAll('.kc,.kx,.k0,.ec-cur'), function (n) { n.classList.remove('kc'); n.classList.remove('kx'); n.classList.remove('k0'); n.classList.remove('ec-cur'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
     if (!c.getAttribute('class')) c.removeAttribute('class');
     return c.outerHTML;
   }
