@@ -369,6 +369,12 @@
     document.head.appendChild(sc);
   }
 
+  /* ---------- Khmer help chips on lessons, practices and homework (assets/km.js) ---------- */
+  function loadKm() {
+    if (!document.querySelector('.lesson, #app')) return;
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/km.js'; document.head.appendChild(sc);
+  }
+
   /* ---------- look and feel ---------- */
   var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
@@ -646,6 +652,7 @@
 
   /* ---------- start ---------- */
   function start() {
+    loadKm();
     if (MINI) { addHead(); return; }
     addHead(); prefill(); hookPractice(); flush(); recordLast(); decorate(); loadEditor();
     miniButton();
@@ -686,6 +693,7 @@
     }
     function apply(m, save) {
       mode = m; if (save) lsSet('ec_km', m);
+      if (window.ecKmSync) window.ecKmSync(m);
       cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
       bars.forEach(function (d) { [].forEach.call(d.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
     }
