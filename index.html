@@ -9,7 +9,9 @@
 <a class="btn main" id="g9" href="g9/index.html">Grade 9<small>Units 1–2</small></a>
 </div><p style="margin:10px 0 0;color:#46506a;font-size:14px">More grades and units will be added during the year.</p></div>
 <div class="pts"><b id="rt"></b><ul id="rl" style="margin:6px 0 4px;padding-left:20px"></ul>
-<small>Study time counts only while you are using the page (tap, type or scroll). Check in once: choose your class, type your school ID and the 4-digit PIN your teacher gave you. Students from other classes can choose “Other class / guest” and use everything (not recorded).</small></div>
+<small>Study time counts only while you are using the page (tap, type or scroll). Check in once: choose your class, type your school ID and the 4-digit PIN your teacher gave you. Students from other classes can choose “Other class / guest” and use everything (not recorded).</small>
+<button type="button" class="kmb" id="kmb" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Khmer</span></button>
+<div class="kmx" id="kmx" hidden></div></div>
 <footer><span id="by"></span></footer>
 </div>
 <script src="assets/config.js"></script>
@@ -18,6 +20,8 @@ var S=window.SITE||{};document.getElementById('who').textContent=(S.SCHOOL||'')+
 var R=S.RULES;if(R){document.getElementById('rt').textContent='Earn your '+R.total+' points by studying on this website';
 document.getElementById('rl').innerHTML='<li><b>'+R.timePts+' points</b> · ⏱ Study time: '+R.timeMin+' active minutes in the month</li><li><b>'+R.practicePts+' points</b> · ✍ Practice: do about '+R.practiceN+' practices well (your best score counts)</li><li><b>'+R.habitPts+' points</b> · 📅 Regular study: '+R.habitDays+' different days, at least '+R.habitMin+' minutes each</li>'}
 
+if(R){document.getElementById('kmx').innerHTML='<b>ទទួលបាន '+R.total+' ពិន្ទុដោយរៀនលើគេហទំព័រនេះ</b><ul><li><b>'+R.timePts+' ពិន្ទុ</b> · ⏱ ពេលរៀន៖ រៀនសកម្ម '+R.timeMin+' នាទីក្នុងមួយខែ</li><li><b>'+R.practicePts+' ពិន្ទុ</b> · ✍ លំហាត់៖ ធ្វើលំហាត់ប្រហែល '+R.practiceN+' ឱ្យបានល្អ (យកពិន្ទុខ្ពស់បំផុត)</li><li><b>'+R.habitPts+' ពិន្ទុ</b> · 📅 រៀនទៀងទាត់៖ '+R.habitDays+' ថ្ងៃផ្សេងគ្នា យ៉ាងតិច '+R.habitMin+' នាទីក្នុងមួយថ្ងៃ</li></ul><p>ពេលរៀនរាប់តែពេលដែលអ្នកកំពុងប្រើទំព័រ (ចុច វាយ ឬរំកិល)។ ចុះឈ្មោះចូលតែម្តង៖ ជ្រើសរើសថ្នាក់ បញ្ចូលអត្តលេខសិស្ស និងលេខសម្ងាត់ ៤ខ្ទង់ដែលគ្រូបានផ្តល់ឱ្យ។ សិស្សថ្នាក់ផ្សេងអាចជ្រើស “Other class / guest” ហើយប្រើបានគ្រប់យ៉ាង (មិនកត់ត្រាទេ)។</p>'}
+document.getElementById('kmb').onclick=function(){var x=document.getElementById('kmx'),o=x.hidden;x.hidden=!o;this.setAttribute('aria-expanded',o);this.classList.toggle('on',o);this.querySelector('span').textContent=o?'Hide Khmer':'Khmer'};
 try{var p=JSON.parse(localStorage.getItem('ec_profile')||'null');
  if(p&&p.cls){var cs=JSON.parse(localStorage.getItem('ec_classes')||'[]');cs.forEach(function(c){if(c.cls===p.cls&&c.grade){var a=document.getElementById('g'+c.grade);if(a){a.insertAdjacentHTML('beforeend','<span class="badge">Your class · '+c.cls+'</span>')}}})}}catch(e){}
 })();</script>

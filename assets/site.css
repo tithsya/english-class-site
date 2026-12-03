@@ -171,3 +171,9 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .lesson table:has(col:nth-child(5)) tr.kx::after{grid-column:4;grid-row:1;justify-self:end}
 .cards.ph .c.kx::after{margin-left:auto}
 @media print{.kmbar{display:none}}
+
+/* Khmer button on the home points box */
+.pts .kmb{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:9px;padding:6px 12px;font:700 14px/1.2 Helvetica,Arial,sans-serif;cursor:pointer}
+.pts .kmb svg{width:17px;height:17px}.pts .kmb.on{background:var(--blue);color:#fff}
+.pts .kmx{margin:8px 0 0;padding:8px 10px;background:#fff;border:1px solid #b7cdee;border-radius:10px;color:var(--blue);font-size:15px;line-height:1.6}
+.pts .kmx[hidden]{display:none}.pts .kmx ul{margin:4px 0 4px;padding-left:20px}.pts .kmx p{margin:4px 0 0;font-size:14px}
