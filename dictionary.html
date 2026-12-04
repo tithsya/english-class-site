@@ -120,6 +120,21 @@ mark{background:var(--key-bg);color:var(--key);font-weight:600;padding:0 2px;bor
 .vr .vs{min-width:0;overflow-wrap:anywhere}
 .vform .vrs+.vn{margin-top:4px;border-top:1px solid var(--line);padding-top:6px}
 @media (max-width:560px){.vr{grid-template-columns:minmax(0,1fr)}.vr .vh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.vr .vh small{display:inline}}
+#wp{position:fixed;z-index:60;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.3);padding:10px 12px 12px;max-height:50vh;overflow:auto;font-size:.95rem;overscroll-behavior:contain}
+#wp[hidden]{display:none}
+#wp .wph{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding-right:2px}
+#wp .wph .hw{font-size:1.15rem;font-weight:700}
+#wp .wpb{margin-left:auto;display:flex;gap:2px;align-self:center}
+#wp .wpb button{border:0;background:none;cursor:pointer;width:34px;height:34px;border-radius:8px;font-size:1.05rem;color:var(--muted)}
+#wp .wpb button:hover{background:var(--chip);color:var(--ink)}
+#wp .sense{margin-top:6px}
+#wp .def{color:var(--muted)}
+#wp .def span.w,#wp .w2{cursor:pointer}
+#wp .wf{margin-top:2px;font-size:.8rem;color:var(--muted)}
+#wp .wo{margin-top:8px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600;font-size:.85rem}
+#wp .wo:hover{background:var(--chip)}
+.wtip{color:var(--muted);font-size:.8rem;margin:0 0 6px}
+html.mini .wtip{display:none}
 .vhelp{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);font-size:.9rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
 .vhelp b{color:var(--ink)}
 .vhelp .km{font-size:.95rem}
@@ -242,6 +257,7 @@ html.mini .bar{top:0}
       <div class="rv" id="rv"></div>
       <div class="tip">Tap a word to look it up. · ចុចលើពាក្យដើម្បីមើលអត្ថន័យ</div>
     </section>
+    <div class="wtip" id="wtip">💡 Tap a word inside an opened entry, or double-click / long-press any word, to see its meaning. · ចុចលើពាក្យ ដើម្បីមើលអត្ថន័យ</div>
     <div class="count" id="count" aria-live="polite"></div>
     <div class="list" id="list"></div>
     <button class="morebtn" id="more" hidden>Show more</button>
@@ -411,7 +427,7 @@ function filtered(){
 const VHELP='<div class="vhelp"><div><b>Regular verbs</b> add -ed: walk → walked → walked. <b>Irregular verbs</b> change in other ways: go → went → gone. Tap a verb to see all its forms.</div><div class="km">កិរិយាសព្ទទៀងទាត់ = បន្ថែម -ed · កិរិយាសព្ទមិនទៀងទាត់ = ប្តូរទម្រង់ផ្សេងៗ</div></div>';
 function render(){
   const rd=S.mode==='read';$('rd').hidden=!rd;
-  ['count','list','more','about'].forEach(i=>{$(i).style.display=rd?'none':''});
+  ['count','list','more','about','wtip'].forEach(i=>{$(i).style.display=rd?'none':''});
   if(rd){showRead();return}
   const m=S.mode,items=filtered(),q=S.q.trim();let h='',n=items.length,unit='';
   const open=q&&n<=3;
@@ -583,6 +599,83 @@ window.addEventListener('message',ev=>{
 window.ECDict={D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='english'||S.mode==='english-khmer')render();else setMode('english-khmer')}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
+
+// ---- word pop-up: tap a word in an opened entry (or select any word) to see its meaning without leaving the page ----
+(function(){
+  if(MINI)return;
+  const pop=document.createElement('div');pop.id='wp';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Word meaning');document.body.appendChild(pop);
+  let idx=null,fidx=null,cur=null;
+  const IRR={children:'child',men:'man',women:'woman',people:'person',feet:'foot',teeth:'tooth',mice:'mouse',geese:'goose',wives:'wife',knives:'knife',lives:'life',leaves:'leaf','i\'m':'i'};
+  function build(){idx=new Map();fidx=new Map();
+    D.E.forEach(e=>{if(!e.hidden&&!idx.has(e.n))idx.set(e.n,e)});
+    D.E.forEach(e=>{if(e.vw)e.vw.forEach(f=>{if(!idx.has(f)&&!fidx.has(f))fidx.set(f,e)})})}
+  function lookup(w){if(!idx)build();
+    w=norm(w).replace(/^[^a-z]+|[^a-z]+$/g,'');if(!w||w.length>30)return null;
+    let e=idx.get(w)||fidx.get(w);if(e)return {e,w};
+    if(IRR[w]&&idx.get(IRR[w]))return {e:idx.get(IRR[w]),w};
+    for(const t of stems(w)){e=idx.get(t)||fidx.get(t);if(e)return {e,w}}
+    return {e:null,w}}
+  function words(t){return esc(t).replace(/([A-Za-z][A-Za-z'’-]*)/g,'<span class="w2" data-w="$1">$1</span>')}
+  function hide(){pop.hidden=true;cur=null}
+  function fill(word){
+    const r=lookup(word);cur=r;
+    if(!r||!r.w){hide();return false}
+    if(!r.e){pop.innerHTML='<div class="wph"><span class="hw">'+esc(r.w)+'</span><span class="wpb"><button type="button" data-x="1" aria-label="Close">✕</button></span></div><div class="sense def">Not in this dictionary. · មិនមានក្នុងវចនានុក្រមនេះទេ</div>';return true}
+    const e=r.e,ss=e.s.slice(0,3),form=norm(e.w)!==r.w;
+    pop.innerHTML='<div class="wph"><span class="hw">'+esc(e.w)+'</span><span class="ipa">/'+esc(e.s[0].ipa)+'/</span>'+vbadge(e)+
+      '<span class="wpb">'+(canSpeak?'<button type="button" data-say="'+esc(e.w)+'" aria-label="Listen">&#128266;</button>':'')+'<button type="button" data-x="1" aria-label="Close">✕</button></span></div>'+
+      (form?'<div class="wf">“'+esc(r.w)+'” is a form of “'+esc(e.w)+'”</div>':'')+
+      ss.map(x=>'<div class="sense"><span class="pos">'+esc(x.pos)+'</span><span class="km">'+esc(x.km)+'</span> <span class="def">· '+words(x.d)+'</span></div>').join('')+
+      (e.s.length>3?'<div class="wf">+ '+(e.s.length-3)+' more meaning'+(e.s.length-3>1?'s':'')+'</div>':'')+
+      (e.v&&(e.v[0]==='R'||e.v[0]==='I')?'<div class="vline'+(e.v[0]==='I'?' irr':'')+'" style="margin-top:6px"><span>'+esc(vbase(e))+'</span><i>→</i><b>'+esc(e.v[1])+'</b><i>→</i><b>'+esc(e.v[2])+'</b></div>':'')+
+      '<button type="button" class="wo" data-open="'+esc(e.n)+'">Open full entry · មើលពាក្យពេញ</button>';
+    return true}
+  function place(r){
+    const W=innerWidth,w=Math.min(380,W-16);pop.style.width=w+'px';pop.hidden=false;
+    const h=pop.offsetHeight;let left=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2));
+    let top=r.bottom+8;if(top+h>innerHeight-8)top=r.top-h-8;if(top<8)top=Math.max(8,innerHeight-h-8);
+    pop.style.left=left+'px';pop.style.top=top+'px'}
+  function show(word,rect){if(!fill(word))return;if(rect)place(rect);else pop.hidden=false}
+  function wordAtPoint(x,y){
+    let n,o;
+    if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;n=r.startContainer;o=r.startOffset}
+    else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(x,y);if(!r)return null;n=r.offsetNode;o=r.offset}
+    else return null;
+    if(!n||n.nodeType!==3)return null;
+    const t=n.textContent;let a=Math.min(o,t.length),b=a;
+    const ok=c=>/[A-Za-z'’-]/.test(c);
+    while(a>0&&ok(t[a-1]))a--;while(b<t.length&&ok(t[b]))b++;
+    const w=t.slice(a,b).replace(/^[-'’]+|[-'’]+$/g,'');if(!w||!/[A-Za-z]/.test(w))return null;
+    const rg=document.createRange();rg.setStart(n,a);rg.setEnd(n,b);
+    const bb=rg.getBoundingClientRect();if(x<bb.left-2||x>bb.right+2||y<bb.top-2||y>bb.bottom+2)return null;
+    return {w,rect:bb}}
+  $('list').addEventListener('click',e=>{
+    if(e.target.closest('button,a,input,textarea,select,summary,.adm,.tools,.ed'))return;
+    const inMore=e.target.closest('.more,.vhelp,.prow');if(!inMore)return;
+    const sel=getSelection();if(sel&&!sel.isCollapsed)return;
+    const hit=wordAtPoint(e.clientX,e.clientY);if(!hit)return;
+    show(hit.w,hit.rect)});
+  let st;
+  function fromSel(){const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return;
+    const t=sel.toString().trim();if(!t||t.length>30||t.split(/\s+/).length>2||!/[A-Za-z]/.test(t))return;
+    const an=sel.anchorNode&&(sel.anchorNode.nodeType===3?sel.anchorNode.parentElement:sel.anchorNode);
+    if(!an||!an.closest||!an.closest('#list'))return;
+    show(t,sel.getRangeAt(0).getBoundingClientRect())}
+  document.addEventListener('selectionchange',()=>{clearTimeout(st);st=setTimeout(fromSel,420)});
+  document.addEventListener('mouseup',()=>{clearTimeout(st);st=setTimeout(fromSel,30)});
+  pop.addEventListener('click',e=>{
+    const x=e.target.closest('[data-x]');if(x){hide();return}
+    const sy=e.target.closest('[data-say]');if(sy){say(sy.dataset.say);return}
+    const op=e.target.closest('[data-open]');
+    if(op){const w=op.dataset.open;hide();S.q=w;$('q').value=w;S.limit=60;S.letter='';S.saved=false;
+      if(S.mode==='english'||S.mode==='english-khmer')render();else setMode('english-khmer',true);window.scrollTo(0,0);return}
+    const w2=e.target.closest('.w2');if(w2){show(w2.dataset.w,null)}});
+  document.addEventListener('mousedown',e=>{if(!pop.hidden&&!pop.contains(e.target))hide()});
+  document.addEventListener('touchstart',e=>{if(!pop.hidden&&!pop.contains(e.target))hide()},{passive:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+  window.addEventListener('scroll',()=>{if(!pop.hidden)hide()},{passive:true});
+  $('q').addEventListener('input',hide);
+})();
 $('dback').addEventListener('click',ev=>{
   ev.preventDefault();
   const base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
