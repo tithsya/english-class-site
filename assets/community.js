@@ -167,10 +167,11 @@
   /* ======================================================================
      CLASS WALL
      ====================================================================== */
+  var TOPICS = [['😀 My day', 'Today I '], ['👨‍👩‍👧 My family', 'In my family, '], ['⚽ My hobby', 'I like '], ['🍜 Food', 'My favourite food is '], ['🎵 Music', 'I like listening to '], ['📚 I learned', 'Today I learned '], ['🙋 Advice', 'Can you help me? '], ['🎉 Good news', 'I am happy because ']];
   var RX = [['clap', '👏', 'Great sentence'], ['star', '⭐', 'I like it'], ['me', '🙋', 'Me too'], ['idea', '💡', 'Good idea!'], ['well', '🎉', 'Well done!']];
   var NICK_MSG = {
     space: 'Use one word with no spaces.', chars: 'Use English letters, Khmer letters and numbers only.', letters: 'Add at least one letter.', length: 'Use 2 to 12 letters or numbers.',
-    reserved: 'Please choose a different nickname.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
+    reserved: 'Please choose a different nickname.', taken: 'This nickname is already used. Please choose another nickname.', locked: 'Your nickname is locked now. Ask your teacher if you need help.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
   };
   function initWall(root) {
     var W = null, timer = null, nickOk = '';
@@ -182,27 +183,36 @@
         '<li>Never write your phone number, address or social media.<span class="kh">កុំសរសេរលេខទូរស័ព្ទ អាសយដ្ឋាន ឬគណនីបណ្តាញសង្គមរបស់អ្នក។</span></li>' +
         '<li>Your teacher reads every post before your classmates can see it.<span class="kh">គ្រូអានរាល់សាររបស់អ្នក មុនពេលមិត្តរួមថ្នាក់អាចមើលឃើញ។</span></li>' +
         '<li>Use your nickname, not your real name.<span class="kh">ប្រើឈ្មោះហៅក្រៅ មិនមែនឈ្មោះពិតរបស់អ្នកទេ។</span></li>' +
+        '<li>You can write about anything: your day, family, hobbies, food, music, sport.<span class="kh">អ្នកអាចសរសេរអំពីអ្វីក៏បាន ដូចជា ថ្ងៃរបស់អ្នក គ្រួសារ ចំណូលចិត្ត អាហារ តន្ត្រី កីឡា។</span></li>' +
         '<li>Say something kind to a classmate.<span class="kh">និយាយពាក្យល្អៗជូនមិត្តរួមថ្នាក់។</span></li></ul></details>';
     }
+    function cacheKey() { var p = EC.profile(); return 'ec_wallc_' + (p && p.id || ''); }
     function load(quiet) {
       var why = mayUse();
       if (why) { show(why === 'demo' ? '<div class="card">The Class Wall is not set up yet.</div>' : loginBox(why)); return; }
-      if (!quiet) show('<div class="card sub">Loading the wall…</div>');
+      if (!quiet && !W) {                                              // show the last wall we saw straight away, then refresh it
+        var c = null; try { c = JSON.parse(EC.lsGet(cacheKey()) || 'null'); } catch (e) {}
+        if (c && c.posts) { W = c; W.stale = true; render(); } else show('<div class="card sub"><b>Opening your wall…</b><br>The first time can take a few seconds.</div>');
+      }
       EC.api('wall', {}).then(function (r) {
         if (!r || !r.ok) {
           if (needLogin(r)) { show(loginBox(r.error)); return; }
           if (r && r.error === 'off') { show('<div class="card"><b>Your class wall is not open yet.</b><div class="sub">Your teacher will open it soon. You can keep studying the lessons.</div></div>'); return; }
+          if (W && W.stale) return;
           show('<div class="card"><b>' + esc(errText(r)) + '</b><br><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); return;
         }
-        W = r; render();
-      }).catch(function () { show('<div class="card"><b>Cannot reach the server.</b><div class="sub">Check your internet, then try again.</div><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); });
+        var typing = $('#cw-nick', root) && $('#cw-nick', root).value;
+        W = r; try { EC.lsSet(cacheKey(), JSON.stringify(r)); } catch (e) {}
+        if (!typing) render();
+      }).catch(function () { if (W && W.stale) return; show('<div class="card"><b>Cannot reach the server.</b><div class="sub">Check your internet, then try again.</div><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); });
     }
-    function nickCard() {
-      return '<div class="card nick"><h2>Choose your nickname</h2><div class="sub">Your classmates will see this name on your posts.</div>' +
-        '<div class="warn"><b>You can choose it only once.</b> Choose carefully.<span class="kh">អ្នកអាចជ្រើសរើសឈ្មោះហៅក្រៅបានតែម្តងគត់។ សូមជ្រើសរើសឱ្យបានល្អ។</span></div>' +
-        '<input id="cw-nick" maxlength="24" autocomplete="off" autocapitalize="off" placeholder="2 to 12 letters or numbers (English or Khmer)">' +
-        '<div class="msg" id="cw-nm"></div><div id="cw-sug" class="chips"></div>' +
-        '<div class="row"><button type="button" class="ghost" data-act="nickcheck">Check if it is free</button><button type="button" class="go" data-act="nicksave" disabled id="cw-ns">Save</button></div></div>';
+    function untilText(ms) { var d = new Date(ms), h = d.getHours(), m = d.getMinutes(); return WK[d.getDay()] + ' ' + (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' am' : ' pm'); }
+    function nickCard(change) {
+      var info = change ? '<div class="warn">You can change your nickname <b>' + W.nleft + ' more time' + (W.nleft > 1 ? 's' : '') + '</b>, until ' + esc(untilText(W.nuntil)) + '. Then it is locked.</div>'
+        : '<div class="warn"><b>You can change your nickname 2 times in the first 24 hours.</b> After that it is locked.<span class="kh">អ្នកអាចប្តូរឈ្មោះហៅក្រៅបាន ២ដង ក្នុងរយៈពេល ២៤ម៉ោងដំបូង។ បន្ទាប់ពីនោះ វានឹងត្រូវចាក់សោ។</span></div>';
+      return '<div class="card nick"><h2>' + (change ? 'Change your nickname' : 'Choose your nickname') + '</h2><div class="sub">Your classmates will see this name on your posts.</div>' + info +
+        '<input id="cw-nick" maxlength="24" autocomplete="off" autocapitalize="off" value="' + (change ? esc(W.nick) : '') + '" placeholder="2 to 12 letters or numbers (English or Khmer)">' +
+        '<div class="msg" id="cw-nm"></div><div class="row"><button type="button" class="go" data-act="nicksave" id="cw-ns">Save</button>' + (change ? '<button type="button" class="ghost" data-act="nickno">Cancel</button>' : '') + '</div></div>';
     }
     function postHtml(p, isStar) {
       var rx = '';
@@ -215,15 +225,17 @@
     }
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
-      if (!W.nick) { show(nickCard() + rulesCard()); return; }
-      h += '<div class="task">' + (pr ? '<span class="sub">This week</span><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') : '<b>Write anything in English this week.</b>') + '</div>';
+      if (!W.nick) { show(nickCard(false) + rulesCard()); return; }
+      h += '<div class="card"><h2>Share something in English</h2><div class="sub">Write about anything you like. It is your class wall.</div>' +
+        '<div class="chips">' + TOPICS.map(function (t, i) { return '<button type="button" class="chip tool" data-act="topic" data-i="' + i + '">' + t[0] + '</button>'; }).join('') + '</div></div>';
+      if (pr) h += '<div class="task"><span class="sub">💡 Idea for this week (you can choose your own topic)</span><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') + '</div>';
       h += '<div class="card"><h2>Write a post</h2>';
       if (pr && pr.starters.length) h += '<div class="sub">Start with:</div><div class="chips">' + pr.starters.map(function (s, i) { return '<button type="button" class="chip" data-act="starter" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
       if (pr && pr.bank.length) h += '<div class="sub" style="margin-top:6px">Word bank:</div><div class="chips">' + pr.bank.map(function (s, i) { return '<button type="button" class="chip bank" data-act="bank" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
       h += '<div class="chips"><button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div>';
       h += '<textarea id="cw-text" maxlength="240" placeholder="Write your sentence in English…">' + esc(keep) + '</textarea>' +
         '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Send to my teacher</button></div>' +
-        '<div class="msg" id="cw-msg"></div><div class="sub">Your teacher reads it first. Then your classmates can see it. Posting as <b>' + esc(W.nick) + '</b>.</div></div>';
+        '<div class="msg" id="cw-msg"></div><div class="sub">Your teacher reads it first. Then your classmates can see it. Posting as <b>' + esc(W.nick) + '</b>.' + (W.nleft > 0 ? ' <a href="#" data-act="nickchange" style="color:#1F4E8C">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div></div>';
       var mine = (W.mine || []);
       if (mine.length) {
         h += '<div class="grp2">My posts</div>';
@@ -279,54 +291,40 @@
         setMsg(msg, errText(r), 'bad');
       }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your sentence is still here. Try again.', 'bad'); });
     }
-    function nickCheck(save) {
-      var inp = $('#cw-nick', root), m = $('#cw-nm', root), ns = $('#cw-ns', root), sug = $('#cw-sug', root), v = inp.value.trim();
-      sug.innerHTML = ''; nickOk = ''; ns.disabled = true;
+    function nickSave() {
+      var inp = $('#cw-nick', root), m = $('#cw-nm', root), btn = $('#cw-ns', root), v = inp.value.trim();
       if (!v) { setMsg(m, 'Type a nickname first.', 'bad'); return; }
-      setMsg(m, 'Checking…');
-      EC.api('nick_check', { nick: v }).then(function (r) {
-        if (r && r.ok) { nickOk = r.nick; ns.disabled = false; setMsg(m, '✓ “' + r.nick + '” is free.', 'ok'); if (save) confirmSave(r.nick); return; }
+      btn.disabled = true; setMsg(m, 'Saving…');
+      EC.api('nick_set', { nick: v }).then(function (r) {
+        btn.disabled = false;
+        if (r && r.ok) {
+          W.nick = r.nick; W.nleft = r.left || 0; W.nuntil = r.until || 0; try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {}
+          render();                                                    // no waiting: show the wall with the new name, refresh quietly
+          load(true); return;
+        }
         if (needLogin(r)) { show(loginBox(r.error)); return; }
-        if (r && r.error === 'has') { load(); return; }
-        if (r && r.error === 'taken') { setMsg(m, 'That nickname is taken. Try one of these:', 'bad'); sug.innerHTML = (r.sug || []).map(function (s) { return '<button type="button" class="chip" data-act="sug" data-n="' + esc(s) + '">' + esc(s) + '</button>'; }).join(''); return; }
+        if (r && r.error === 'locked') { W.nleft = 0; render(); return; }
         setMsg(m, NICK_MSG[r && r.error] || errText(r), 'bad');
-      }).catch(function () { setMsg(m, 'Cannot reach the server.', 'bad'); });
-    }
-    function confirmSave(n) {
-      var box = $('.nick', root), old = box.innerHTML;
-      box.innerHTML = '<h2>Save this nickname?</h2><div style="font-size:30px;font-weight:700;color:#1F4E8C;margin:8px 0;overflow-wrap:anywhere">' + esc(n) + '</div><div class="warn"><b>You cannot change it later.</b><span class="kh">អ្នកមិនអាចប្តូរបានទៀតទេ។</span></div>' +
-        '<div class="row"><button type="button" class="ghost" data-act="nickno">No, go back</button><button type="button" class="go" data-act="nickyes">Yes, save it</button></div><div class="msg" id="cw-nm2"></div>';
-      box._old = old; box._n = n;
-    }
-    function nickYes() {
-      var box = $('.nick', root), n = box._n, m = $('#cw-nm2', root);
-      setMsg(m, 'Saving…');
-      EC.api('nick_set', { nick: n }).then(function (r) {
-        if (r && (r.ok || (r.error === 'has' && r.nick === n))) { load(); return; }
-        box.innerHTML = box._old; var inp = $('#cw-nick', root); inp.value = n;
-        if (r && r.error === 'taken') { var mm = $('#cw-nm', root); setMsg(mm, 'Sorry, someone just took that nickname. Try one of these:', 'bad'); $('#cw-sug', root).innerHTML = (r.sug || []).map(function (s) { return '<button type="button" class="chip" data-act="sug" data-n="' + esc(s) + '">' + esc(s) + '</button>'; }).join(''); }
-        else setMsg($('#cw-nm', root), NICK_MSG[r && r.error] || errText(r), 'bad');
-      }).catch(function () { setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
+      }).catch(function () { btn.disabled = false; setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
     }
     on(root, 'click', function (e) {
-      var b = e.target.closest('[data-act]'); if (!b) return;
+      var b = e.target.closest('[data-act]'); if (!b) return; if (b.tagName === 'A') e.preventDefault();
       var a = b.getAttribute('data-act');
       if (a === 'login') EC.checkIn();
       else if (a === 'retry') load(a === 'retry' && !!W);
       else if (a === 'starter') insert(W.prompt.starters[+b.getAttribute('data-i')].replace(/\s*…\??\s*$/, ' ').replace(/\s*\.\.\.\??\s*$/, ' '));
+      else if (a === 'topic') insert(TOPICS[+b.getAttribute('data-i')][1]);
       else if (a === 'bank') insert(W.prompt.bank[+b.getAttribute('data-i')]);
       else if (a === 'hello') insert('Hello! I am ' + W.nick + '. I like ___.', true);
       else if (a === 'thanks') insert('Thank you, ___, for helping me.', true);
       else if (a === 'send') send();
       else if (a === 'react') react(b);
       else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
-      else if (a === 'nickcheck') nickCheck(false);
-      else if (a === 'nicksave') nickCheck(true);
-      else if (a === 'sug') { $('#cw-nick', root).value = b.getAttribute('data-n'); nickCheck(false); }
-      else if (a === 'nickno') { var bx = $('.nick', root); bx.innerHTML = bx._old; var inp = $('#cw-nick', root); inp.value = bx._n; nickCheck(false); }
-      else if (a === 'nickyes') nickYes();
+      else if (a === 'nicksave') nickSave();
+      else if (a === 'nickchange') { show(nickCard(true) + rulesCard()); }
+      else if (a === 'nickno') render();
     });
-    on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); if (e.target.id === 'cw-nick') { var ns = $('#cw-ns', root); if (ns) ns.disabled = true; nickOk = ''; } });
+    on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); });
     window.addEventListener('ec-checkin', function () { load(); });
     clearInterval(timer);
     timer = setInterval(function () { var t = $('#cw-text', root); if (document.visibilityState !== 'visible' || !W || !W.nick || (t && (t === document.activeElement || t.value.trim()))) return; load(true); }, 60000);
