@@ -498,12 +498,12 @@
       else who_.style.display = 'none';
     }
     sel.onchange = sync;
-    function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); recordFirst(); decorate(); loadEditor(); }
+    function finish(pr) { profile = pr; lsSet('ec_profile', JSON.stringify(pr)); m.remove(); prefill(); logVisit(); setStatus(true); recordFirst(); decorate(); loadEditor(); askButton(); try { window.dispatchEvent(new Event('ec-checkin')); } catch (e) {} }
     if (allowCancel) m.querySelector('#ec-cancel').onclick = function () { m.remove(); };
     f.onsubmit = function (e) {
       e.preventDefault();
       err.textContent = '';
-      if (pending && pending.name) { finish({ id: pending.id, cls: pending.cls, name: pending.name, no: pending.no, v: 2 }); return; }   // "Yes, that's me"
+      if (pending && pending.name) { finish({ id: pending.id, cls: pending.cls, name: pending.name, no: pending.no, v: 2, tok: pending.tok || '', exp: Date.now() + 13 * 864e5, wall: !!pending.wall, ask: !!pending.ask }); return; }   // "Yes, that's me"
       var cl = sel.value, id = idIn.value.replace(/\s+/g, ''), pin = pinIn.value.replace(/\s+/g, '');
       if (!cl) { err.textContent = 'Please choose your class.'; return; }
       if (cl === GUEST) { profile = { guest: true, v: 2 }; lsSet('ec_profile', JSON.stringify(profile)); m.remove(); prefill(); setStatus(true); return; }
@@ -514,7 +514,7 @@
       jsonp({ action: 'lookup', cls: cl, id: id, pin: pin }, 9000).then(function (r) {
         go.disabled = false;
         if (r && r.ok) {
-          pending = { id: id, cls: cl, name: r.name, no: r.no };
+          pending = { id: id, cls: cl, name: r.name, no: r.no, tok: r.tok || '', wall: !!r.wall, ask: !!r.ask };
           idb.style.display = 'none'; sel.disabled = true;
           who_.style.display = ''; who_.className = 'who';
           who_.innerHTML = '<div>Is this you?</div><b>' + esc(r.name) + '</b><div>' + esc(cl) + ' · No. ' + esc(r.no) + ' · ID ' + esc(id) + '</div>';
@@ -650,12 +650,94 @@
   }
   window.ECSpeak = { say: function (t) { run(String(t || ''), {}); }, run: run, stop: stopRun, voice: function (kh) { var v = pickVoice(kh); return v ? v.name : ''; } };
 
+
+  /* ---------- Class Wall, Ask the teacher and the missing-words log: the shared connection ---------- */
+  function apiOnce(p) {
+    var q = ['key=' + encodeURIComponent(S.KEY || '')], k;
+    for (k in p) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(p[k]));
+    var url = S.SCRIPT_URL + (S.SCRIPT_URL.indexOf('?') < 0 ? '?' : '&') + q.join('&');
+    if (url.length <= 1900) return jsonp(p, 20000);                     // short messages: the same safe way as check-in
+    return fetch(S.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: S.KEY }, p)) }).then(function (r) { return r.json(); });
+  }
+  function api(action, params) {
+    if (!configured) return Promise.resolve({ ok: false, error: 'demo' });
+    if (!profile || profile.guest) return Promise.resolve({ ok: false, error: 'guest' });
+    if (!profile.tok || (profile.exp && profile.exp < Date.now())) return Promise.resolve({ ok: false, error: 'expired' });
+    var p = { action: action, tok: profile.tok }, k, tries = 0;
+    for (k in (params || {})) p[k] = params[k];
+    function go() {
+      tries++;
+      return apiOnce(p).then(function (r) {
+        if (r && r.ok === false && r.error === 'busy' && tries < 3) return new Promise(function (res) { setTimeout(res, 700 + Math.random() * 1800); }).then(go);
+        if (r && r.ok === false && (r.error === 'login' || r.error === 'expired')) { profile.tok = ''; lsSet('ec_profile', JSON.stringify(profile)); }
+        return r;
+      }, function (err) {
+        if (tries < 3) return new Promise(function (res) { setTimeout(res, 800 + Math.random() * 1500); }).then(go);
+        throw err;
+      });
+    }
+    return go();
+  }
+  var commP = null;
+  function loadCommunity() {
+    if (window.ECCommunity) return Promise.resolve(window.ECCommunity);
+    if (commP) return commP;
+    commP = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = ROOT + 'assets/community.js';
+      sc.onload = function () { res(window.ECCommunity); }; sc.onerror = function () { commP = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+    return commP;
+  }
+  function canAsk() { return tracked() && profile.ask === true && !!profile.tok; }
+  function askDot(n) {
+    var b = document.getElementById('ec-askf'); lsSet('ec_askn', String(n || 0));
+    document.querySelectorAll('[data-ec-askn]').forEach(function (el) { el.textContent = n > 0 ? n + ' new answer' + (n > 1 ? 's' : '') : 'Questions about this unit'; });
+    if (!b) return; var i = b.querySelector('i');
+    if (n > 0) { if (!i) { i = document.createElement('i'); b.appendChild(i); } i.textContent = String(n); } else if (i) i.remove();
+  }
+  function askButton() {                                                // the green 🙋 button above the 📖 button
+    var old = document.getElementById('ec-askf');
+    if (MINI || /^dictionary/.test(page) || !canAsk()) { if (old) old.remove(); return; }
+    if (!old) {
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-askf'; b.title = 'Ask the teacher'; b.setAttribute('aria-label', 'Ask the teacher'); b.innerHTML = '🙋';
+      b.onclick = function () { askOpen({}); };
+      document.body.appendChild(b);
+    }
+    var n = parseInt(lsGet('ec_askn') || '0', 10) || 0; askDot(n);
+    var last = parseInt(lsGet('ec_askchk') || '0', 10) || 0;
+    if (Date.now() - last > 10 * 60000) { lsSet('ec_askchk', String(Date.now())); loadCommunity().then(function (c) { c.askBadge(); }).catch(function () {}); }
+  }
+  function askOpen(o) {
+    if (MINI && window.parent && window.parent !== window && window.parent.EC && window.parent.EC.ask) return window.parent.EC.ask(o);
+    return loadCommunity().then(function (c) { c.openAsk(o || {}); }).catch(function () { toast('Cannot load. Check your internet.'); });
+  }
+  function missWord(w) {                                                // a checked-in student searched a word the dictionary does not have
+    if (!tracked() || !profile.tok || !configured || (profile.exp && profile.exp < Date.now())) return;
+    w = String(w || '').trim().toLowerCase();
+    if (w.length < 2 || w.length > 40 || /[0-9]/.test(w)) return;
+    var k = 'ec_miss|' + today() + '|' + w; if (lsGet(k)) return; lsSet(k, '1');
+    api('miss', { w: w }).catch(function () {});
+  }
+  function refreshFeat() {                                              // once a day: which tools your class has open (so a class you switch on later works without a new check-in)
+    if (!tracked() || !configured) return;
+    if (lsGet('ec_feat_d') === today() && profile.ask !== undefined) return;
+    jsonp({ action: 'classes' }, 9000).then(function (r) {
+      if (!r || !r.ok) return;
+      (r.classes || []).forEach(function (c) { if (c.cls === profile.cls) { profile.wall = !!c.wall; profile.ask = !!c.ask; } });
+      lsSet('ec_profile', JSON.stringify(profile)); lsSet('ec_feat_d', today()); askButton();
+    }).catch(function () {});
+  }
+  window.EC = { page: page, ROOT: ROOT, configured: configured, esc: esc, lsGet: lsGet, lsSet: lsSet, today: today, sel: curSel, toast: function (m) { toast(m); },
+    profile: function () { return profile; }, tracked: tracked, canAsk: canAsk, checkIn: function () { openModal(true); }, api: api, miss: missWord, ask: askOpen, askDot: askDot, load: loadCommunity };
+
   /* ---------- start ---------- */
   function start() {
     loadKm();
     if (MINI) { addHead(); return; }
     addHead(); prefill(); hookPractice(); flush(); recordLast(); decorate(); loadEditor();
-    miniButton();
+    miniButton(); askButton(); refreshFeat();
+    [].forEach.call(document.querySelectorAll('[data-ec-ask]'), function (el) { el.addEventListener('click', function (e) { e.preventDefault(); askOpen({}); }); });
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
       pill = document.createElement('div'); pill.id = 'ec-pill';

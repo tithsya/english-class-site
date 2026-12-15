@@ -1,0 +1,332 @@
+/* Class Wall, Ask the teacher, and the small helpers they share.
+   Loaded by site.js on the pages that need it (wall.html, the grade pages, and when a student taps the 🙋 button). */
+(function () {
+  'use strict';
+  var EC = window.EC;
+  if (!EC || window.ECCommunity) return;
+  var esc = EC.esc;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+
+  /* ---------- look ---------- */
+  var css = [
+    '.cw{font-size:16px;padding-bottom:110px}.cw .card{margin:12px 0}.cw h2{margin:0 0 6px;font-size:18px;color:#1F4E8C}.cw .sub{color:#46506a;font-size:14px;margin:0 0 6px}',
+    '.cw .kh{display:block;color:#46506a;font-size:13.5px;margin-top:1px}',
+    '.cw .task{background:#fff8dc;border:2px solid #e6c34a;border-radius:12px;padding:10px 14px;margin:12px 0}.cw .task b{font-size:18px;display:block;line-height:1.3}.cw .task .ex{color:#46506a;font-size:15px;margin-top:3px}',
+    '.cw .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.cw .chip{font:inherit;font-size:15px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}',
+    '.cw .chip.bank{border-color:#9DB7DD;background:#f2f6fc}.cw .chip.tool{background:#EAF1FB;border-color:#9DB7DD}.cw .chip:active{background:#dbe8fa}',
+    '.cw textarea{width:100%;min-height:92px;font:inherit;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:10px;resize:vertical}',
+    '.cw .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap}.cw .cnt{color:#46506a;font-size:13px}',
+    '.cw .go{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}.cw .go:disabled{opacity:.5}',
+    '.cw .ghost{font:inherit;border:1px solid #b7cdee;background:#fff;color:#1F4E8C;border-radius:10px;padding:8px 12px;cursor:pointer}',
+    '.cw .msg{margin:6px 0;font-size:15px;min-height:20px}.cw .msg.ok{color:#1B7F4B;font-weight:700}.cw .msg.bad{color:#B3261E}',
+    '.cw .post{background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:10px 12px;margin:10px 0}.cw .post.star{border:2px solid #e6c34a;background:#fffdf3}.cw .post .who{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#46506a}.cw .post .who b{color:#1F4E8C;font-size:16px}',
+    '.cw .post .tx{font-size:18px;line-height:1.4;margin:5px 0 8px;overflow-wrap:anywhere}.cw .post.mine .who b::after{content:" (you)";font-weight:400;color:#46506a}',
+    '.cw .rx{display:flex;flex-wrap:wrap;gap:6px}.cw .rx button,.cw .rx span{font:inherit;font-size:16px;border:1px solid #cfdcf0;background:#f3f7fd;border-radius:999px;padding:4px 10px;min-height:38px;min-width:54px;cursor:pointer;color:#1d2433}',
+    '.cw .rx button.me{background:#1F4E8C;color:#fff;border-color:#1F4E8C}.cw .rx span{cursor:default;min-height:30px;min-width:0;background:#f7f7f7;font-size:14px;padding:2px 9px}',
+    '.cw .legend{font-size:13.5px;color:#46506a;margin:2px 0 6px}.cw .grp2{margin:14px 2px 2px;font-weight:700;color:#1F4E8C}',
+    '.cw .st{display:inline-block;font-size:13px;border-radius:8px;padding:1px 8px;margin-right:6px}.cw .st.w{background:#fff3a0;color:#5a4a00}.cw .st.f{background:#fde7e4;color:#B3261E}.cw .st.h{background:#eee;color:#555}',
+    '.cw .mine-row{border:1px dashed #b9c4d8;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fbfcfe}.cw .mine-row .tx{margin:3px 0}',
+    '.cw details{background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:8px 12px;margin:12px 0}.cw summary{cursor:pointer;font-weight:700;color:#1F4E8C}.cw details ul{margin:6px 0 2px;padding-left:20px}.cw details li{margin:4px 0}',
+    '.cw .nick input{width:100%;font:inherit;font-size:19px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:10px;margin:6px 0}',
+    '.cw .warn{background:#fdecea;border:1px solid #f1b8b2;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px}',
+    '#ec-askp{position:fixed;left:0;right:0;bottom:0;max-height:88vh;z-index:2147483300;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;font-size:16px}',
+    '@media(min-width:800px){#ec-askp{left:auto;right:16px;bottom:16px;width:440px;border-radius:16px;max-height:84vh}}',
+    '#ec-askp .mh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#1b3a8c;color:#fff;font-size:16px}#ec-askp .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}',
+    '#ec-askp .bd{padding:10px 12px 14px;overflow:auto}#ec-askp .ctx{background:#EAF1FB;border-radius:10px;padding:6px 10px;font-size:14px;color:#1d2433;margin-bottom:8px;overflow-wrap:anywhere}',
+    '#ec-askp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#ec-askp .chip{font:inherit;font-size:15px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}#ec-askp .chip.on{background:#1F4E8C;color:#fff}',
+    '#ec-askp textarea{width:100%;min-height:84px;font:inherit;font-size:17px;padding:8px 10px;border:1px solid #b9c4d8;border-radius:10px;resize:vertical}',
+    '#ec-askp .go{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}#ec-askp .go:disabled{opacity:.5}',
+    '#ec-askp .msg{margin:6px 0;font-size:15px;min-height:20px}#ec-askp .msg.ok{color:#1B7F4B;font-weight:700}#ec-askp .msg.bad{color:#B3261E}',
+    '#ec-askp h3{margin:14px 0 4px;font-size:15px;color:#1F4E8C}#ec-askp .qa{border:1px solid #d0d7e2;border-radius:10px;padding:7px 10px;margin:6px 0;background:#fbfcfe;overflow-wrap:anywhere}#ec-askp .qa .a{margin-top:4px;padding:5px 8px;background:#e6f5ec;border-radius:8px;color:#14532d}#ec-askp .qa .w{color:#6f5200;font-size:14px;margin-top:3px}',
+    '#ec-askp .sub{color:#46506a;font-size:14px}#ec-askf{position:fixed;right:12px;bottom:138px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1B7F4B;color:#fff;font-size:25px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}',
+    '#ec-askf i{position:absolute;top:-3px;right:-3px;background:#B3261E;color:#fff;font:700 12px/18px Helvetica,Arial,sans-serif;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}',
+    '@media print{#ec-askf,#ec-askp{display:none!important}}'
+  ].join('');
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  /* ---------- small helpers ---------- */
+  var WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtDay(ymd) { var p = String(ymd || '').split('-'); if (p.length < 3) return ''; var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return WK[d.getUTCDay()] + ' ' + (+p[2]) + ' ' + MN[+p[1] - 1]; }
+  function setMsg(el, text, kind) { if (!el) return; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+  var ERR = {
+    busy: 'The server is busy. Please try again in a moment.', server: 'Something went wrong. Please try again.', slow: 'Please wait a few seconds, then send again.',
+    empty: 'Please write a little more.', off: 'This is not open for your class yet. Your teacher will open it soon.', gone: 'That post is not available any more.',
+    link: 'Please do not write links or social media names.', phone: 'Please do not write phone numbers or ID numbers.', address: 'Please do not write your address.',
+    full: 'You already have some waiting. Please wait for your teacher to read them.', nick: 'Choose your nickname first.', own: 'You cannot react to your own post.'
+  };
+  function errText(r) { return (r && (r.note || ERR[r.error])) || ERR.server; }
+  function needLogin(r) { return r && (r.error === 'login' || r.error === 'expired'); }
+  function loginBox(why) {
+    var expired = why === 'expired';
+    return '<div class="card"><b>' + (expired ? 'Please check in again.' : 'Check in with your class to use this.') + '</b><div class="sub" style="margin:4px 0 8px">You need your class, school ID and PIN. Guests can use the lessons, but not the Class Wall.</div><button type="button" class="go" data-act="login" style="background:#1F4E8C;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;min-height:44px">Check in</button></div>';
+  }
+  function mayUse() {                                   // null = fine, otherwise the reason
+    var p = EC.profile();
+    if (!EC.configured) return 'demo';
+    if (!p || p.guest) return 'guest';
+    if (!p.tok || (p.exp && p.exp < Date.now())) return 'expired';
+    return null;
+  }
+
+  /* ======================================================================
+     ASK THE TEACHER
+     ====================================================================== */
+  var KINDS = [['word', 'A word'], ['grammar', 'Grammar'], ['answer', 'An answer'], ['other', 'Other']];
+  function unitKey() {
+    var m = EC.page.match(/^(g\d+)\/(?:unit-|practice\d+-unit|homework-unit)(\d+)[a-c]{0,2}\.html$/);
+    return m ? m[1] + '|' + m[2] : '';
+  }
+  function pageLabel() {
+    var h = $('.lesson h1') || $('header h1') || $('h1'), t = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (!t) t = (document.title || EC.page).replace(/\s+/g, ' ').trim();
+    return t.slice(0, 80);
+  }
+  function seenIds() { try { return JSON.parse(EC.lsGet('ec_askseen') || '[]'); } catch (e) { return []; } }
+  function saveSeen(ids) { EC.lsSet('ec_askseen', JSON.stringify(ids.slice(-200))); }
+
+  function openAsk(opt) {
+    opt = opt || {};
+    if (document.getElementById('ec-askp')) { var ex = $('#ec-askp textarea'); if (ex && opt.text) { ex.value = opt.text; ex.focus(); } return; }
+    var panel = document.createElement('div'); panel.id = 'ec-askp';
+    var kind = opt.kind || 'other', label = pageLabel(), selected = (opt.about !== undefined ? opt.about : (EC.sel() || '')).slice(0, 120), unit = unitKey();
+    panel.innerHTML = '<div class="mh"><b>🙋 Ask the teacher</b><button type="button" aria-label="Close" id="ask-x">✕</button></div><div class="bd" id="ask-bd"></div>';
+    document.body.appendChild(panel);
+    var bd = $('#ask-bd', panel);
+    on($('#ask-x', panel), 'click', function () { panel.remove(); });
+    var why = mayUse();
+    if (why) { bd.innerHTML = why === 'demo' ? '<p>Asking is not set up yet.</p>' : loginBox(why); return; }
+    bd.innerHTML = '<div class="ctx">About: <b>' + esc(label) + '</b>' + (selected ? '<br>“' + esc(selected) + '”' : '') + '</div>' +
+      '<div class="chips" id="ask-k">' + KINDS.map(function (k) { return '<button type="button" class="chip' + (k[0] === kind ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+      '<textarea id="ask-t" maxlength="400" placeholder="Type your question. You can write in English or Khmer."></textarea>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><button type="button" class="go" id="ask-go">Send</button><span class="sub" id="ask-c">0 / 400</span></div>' +
+      '<div class="msg" id="ask-m"></div><p class="sub" style="margin:2px 0">Your teacher answers when she can. Look here again later.</p>' +
+      '<div id="ask-l"><p class="sub">Loading…</p></div>';
+    var ta = $('#ask-t', panel), msg = $('#ask-m', panel), go = $('#ask-go', panel);
+    if (opt.text) ta.value = opt.text;
+    on($('#ask-k', panel), 'click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; kind = b.getAttribute('data-k'); [].forEach.call(panel.querySelectorAll('#ask-k .chip'), function (c) { c.classList.toggle('on', c === b); }); });
+    function count() { $('#ask-c', panel).textContent = ta.value.length + ' / 400'; }
+    on(ta, 'input', count); count();
+    function renderLists(r) {
+      var h = '', seen = seenIds(), mine = r.mine || [], faq = r.faq || [], i;
+      if (faq.length) { h += '<h3>Answered questions' + (unit ? ' about this unit' : '') + '</h3>'; faq.slice(0, 6).forEach(function (f) { h += '<div class="qa"><b>' + esc(f.q) + '</b><div class="a">' + esc(f.a) + '</div></div>'; }); }
+      h += '<h3>My questions</h3>';
+      if (!mine.length) h += '<p class="sub">You have not asked anything yet.</p>';
+      mine.forEach(function (q) {
+        h += '<div class="qa"><div>' + esc(q.t) + '</div>' + (q.a ? '<div class="a"><b>Teacher:</b> ' + esc(q.a) + '</div>' : '<div class="w">⏳ Waiting for your teacher</div>') + '</div>';
+        if (q.a && seen.indexOf(q.id) < 0) seen.push(q.id);
+      });
+      saveSeen(seen);
+      $('#ask-l', panel).innerHTML = h;
+      EC.askDot && EC.askDot(0);
+    }
+    function load() {
+      EC.api('ask_list', { unit: unit }).then(function (r) {
+        if (!r || !r.ok) { $('#ask-l', panel).innerHTML = needLogin(r) ? loginBox(r.error) : '<p class="sub">' + esc(errText(r)) + '</p>'; if (r && r.error === 'off') { ta.disabled = true; go.disabled = true; setMsg(msg, ERR.off, 'bad'); } return; }
+        renderLists(r);
+      }).catch(function () { $('#ask-l', panel).innerHTML = '<p class="sub">Cannot reach the server. Check your internet.</p>'; });
+    }
+    load();
+    on(go, 'click', function () {
+      var t = ta.value.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) { setMsg(msg, 'Please write your question first.', 'bad'); return; }
+      var full = (selected ? 'About “' + selected + '”: ' : '') + t;
+      go.disabled = true; setMsg(msg, 'Sending…');
+      EC.api('ask_send', { text: full.slice(0, 400), kind: kind, page: EC.page, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
+        go.disabled = false;
+        if (r && r.ok) { ta.value = ''; count(); setMsg(msg, '✓ Sent to your teacher', 'ok'); load(); return; }
+        if (needLogin(r)) { $('#ask-bd', panel).innerHTML = loginBox(r.error); return; }
+        setMsg(msg, errText(r), 'bad');
+      }).catch(function () { go.disabled = false; setMsg(msg, 'Cannot reach the server. Your question is still here. Try again.', 'bad'); });
+    });
+    setTimeout(function () { ta.focus(); }, 80);
+  }
+
+  /* the green 🙋 button on lesson pages, with a red number when the teacher has answered */
+  function askBadge(then) {
+    if (!EC.canAsk()) return;
+    EC.api('ask_list', {}).then(function (r) {
+      if (!r || !r.ok) return;
+      var seen = seenIds(), n = (r.mine || []).filter(function (q) { return q.a && seen.indexOf(q.id) < 0; }).length;
+      EC.askDot && EC.askDot(n);
+      if (then) then(n);
+    }).catch(function () {});
+  }
+
+  /* ======================================================================
+     CLASS WALL
+     ====================================================================== */
+  var RX = [['clap', '👏', 'Great sentence'], ['star', '⭐', 'I like it'], ['me', '🙋', 'Me too'], ['idea', '💡', 'Good idea!'], ['well', '🎉', 'Well done!']];
+  var NICK_MSG = {
+    space: 'Use one word with no spaces.', chars: 'Use English letters, Khmer letters and numbers only.', letters: 'Add at least one letter.', length: 'Use 2 to 12 letters or numbers.',
+    reserved: 'Please choose a different nickname.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
+  };
+  function initWall(root) {
+    var W = null, timer = null, nickOk = '';
+    function draftKey() { var p = EC.profile(); return 'ec_wd_' + (p && p.id || ''); }
+    function show(html) { root.innerHTML = html; }
+    function rulesCard() {
+      return '<details><summary>Wall rules <span class="kh" style="display:inline;margin-left:6px">ច្បាប់ក្តារថ្នាក់</span></summary><ul>' +
+        '<li>Write in English. Be kind.<span class="kh">សរសេរជាភាសាអង់គ្លេស។ និយាយពាក្យសុភាព។</span></li>' +
+        '<li>Never write your phone number, address or social media.<span class="kh">កុំសរសេរលេខទូរស័ព្ទ អាសយដ្ឋាន ឬគណនីបណ្តាញសង្គមរបស់អ្នក។</span></li>' +
+        '<li>Your teacher reads every post before your classmates can see it.<span class="kh">គ្រូអានរាល់សាររបស់អ្នក មុនពេលមិត្តរួមថ្នាក់អាចមើលឃើញ។</span></li>' +
+        '<li>Use your nickname, not your real name.<span class="kh">ប្រើឈ្មោះហៅក្រៅ មិនមែនឈ្មោះពិតរបស់អ្នកទេ។</span></li>' +
+        '<li>Say something kind to a classmate.<span class="kh">និយាយពាក្យល្អៗជូនមិត្តរួមថ្នាក់។</span></li></ul></details>';
+    }
+    function load(quiet) {
+      var why = mayUse();
+      if (why) { show(why === 'demo' ? '<div class="card">The Class Wall is not set up yet.</div>' : loginBox(why)); return; }
+      if (!quiet) show('<div class="card sub">Loading the wall…</div>');
+      EC.api('wall', {}).then(function (r) {
+        if (!r || !r.ok) {
+          if (needLogin(r)) { show(loginBox(r.error)); return; }
+          if (r && r.error === 'off') { show('<div class="card"><b>Your class wall is not open yet.</b><div class="sub">Your teacher will open it soon. You can keep studying the lessons.</div></div>'); return; }
+          show('<div class="card"><b>' + esc(errText(r)) + '</b><br><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); return;
+        }
+        W = r; render();
+      }).catch(function () { show('<div class="card"><b>Cannot reach the server.</b><div class="sub">Check your internet, then try again.</div><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); });
+    }
+    function nickCard() {
+      return '<div class="card nick"><h2>Choose your nickname</h2><div class="sub">Your classmates will see this name on your posts.</div>' +
+        '<div class="warn"><b>You can choose it only once.</b> Choose carefully.<span class="kh">អ្នកអាចជ្រើសរើសឈ្មោះហៅក្រៅបានតែម្តងគត់។ សូមជ្រើសរើសឱ្យបានល្អ។</span></div>' +
+        '<input id="cw-nick" maxlength="24" autocomplete="off" autocapitalize="off" placeholder="2 to 12 letters or numbers (English or Khmer)">' +
+        '<div class="msg" id="cw-nm"></div><div id="cw-sug" class="chips"></div>' +
+        '<div class="row"><button type="button" class="ghost" data-act="nickcheck">Check if it is free</button><button type="button" class="go" data-act="nicksave" disabled id="cw-ns">Save</button></div></div>';
+    }
+    function postHtml(p, isStar) {
+      var rx = '';
+      RX.forEach(function (r) {
+        var n = (p.r && p.r[r[0]]) || 0;
+        if (p.own) { if (n) rx += '<span title="' + esc(r[2]) + '">' + r[1] + ' ' + n + '</span>'; }
+        else rx += '<button type="button" class="' + (p.my === r[0] ? 'me' : '') + '" data-act="react" data-p="' + esc(p.id) + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + (n ? ' ' + n : '') + '</button>';
+      });
+      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + esc(p.id) + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div><div class="rx">' + rx + '</div></div>';
+    }
+    function render() {
+      var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
+      if (!W.nick) { show(nickCard() + rulesCard()); return; }
+      h += '<div class="task">' + (pr ? '<span class="sub">This week</span><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') : '<b>Write anything in English this week.</b>') + '</div>';
+      h += '<div class="card"><h2>Write a post</h2>';
+      if (pr && pr.starters.length) h += '<div class="sub">Start with:</div><div class="chips">' + pr.starters.map(function (s, i) { return '<button type="button" class="chip" data-act="starter" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+      if (pr && pr.bank.length) h += '<div class="sub" style="margin-top:6px">Word bank:</div><div class="chips">' + pr.bank.map(function (s, i) { return '<button type="button" class="chip bank" data-act="bank" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+      h += '<div class="chips"><button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div>';
+      h += '<textarea id="cw-text" maxlength="240" placeholder="Write your sentence in English…">' + esc(keep) + '</textarea>' +
+        '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Send to my teacher</button></div>' +
+        '<div class="msg" id="cw-msg"></div><div class="sub">Your teacher reads it first. Then your classmates can see it. Posting as <b>' + esc(W.nick) + '</b>.</div></div>';
+      var mine = (W.mine || []);
+      if (mine.length) {
+        h += '<div class="grp2">My posts</div>';
+        mine.forEach(function (m) {
+          var s = m.st === 'Fix' ? '<span class="st f">✏️ Please fix</span>' : m.st === 'Hide' ? '<span class="st h">Not shown</span>' : '<span class="st w">⏳ Waiting for your teacher</span>';
+          h += '<div class="mine-row">' + s + '<span class="sub">' + esc(fmtDay(m.d)) + '</span><div class="tx">' + esc(m.t) + '</div>' +
+            (m.st === 'Fix' ? '<div class="sub" style="color:#B3261E">' + esc(m.note || 'Please check your sentence and send it again.') + '</div><button type="button" class="ghost" data-act="edit" data-id="' + esc(m.id) + '" style="margin-top:6px">Edit and send again</button>' : '') + '</div>';
+        });
+      }
+      var stars = W.posts.filter(function (p) { return p.star && p.w === W.week; }), thisWeek = W.posts.filter(function (p) { return p.w === W.week && !(p.star); }), earlier = W.posts.filter(function (p) { return p.w !== W.week && !p.star || (p.star && p.w !== W.week); });
+      h += '<div class="grp2" style="display:flex;justify-content:space-between;align-items:center"><span>Class posts</span><button type="button" class="ghost" data-act="retry" style="font-size:14px;padding:4px 10px">↻ Refresh</button></div>';
+      h += '<div class="legend">' + RX.map(function (r) { return r[1] + ' ' + r[2]; }).join(' · ') + '</div>';
+      if (stars.length) { h += '<div class="grp2" style="margin-top:6px">⭐ Star of the week</div>'; stars.forEach(function (p) { h += postHtml(p, true); }); }
+      if (!W.posts.length) h += '<div class="card sub">No posts yet. Be the first to say hello! 👋</div>';
+      thisWeek.forEach(function (p) { h += postHtml(p, false); });
+      if (earlier.length) { h += '<div class="grp2">Earlier</div>'; earlier.forEach(function (p) { h += postHtml(p, p.star); }); }
+      h += rulesCard();
+      show(h);
+      var t = $('#cw-text', root); if (t) { updateCount(); }
+    }
+    function updateCount() { var t = $('#cw-text', root), c = $('#cw-cnt', root); if (t && c) c.textContent = t.value.length + ' / 240'; if (t) EC.lsSet(draftKey(), t.value); }
+    function insert(txt, blank) {
+      var ta = $('#cw-text', root); if (!ta) return;
+      var s = ta.selectionStart || 0, e = ta.selectionEnd || 0, v = ta.value, pre = v.slice(0, s), post = v.slice(e), add = (pre && !/\s$/.test(pre) ? ' ' : '') + txt;
+      ta.value = pre + add + post;
+      var pos = pre.length + add.length, i = blank ? ta.value.indexOf('___', pre.length) : -1;
+      ta.focus(); try { if (i >= 0) ta.setSelectionRange(i, i + 3); else ta.setSelectionRange(pos, pos); } catch (e2) {}
+      updateCount();
+    }
+    function react(btn) {
+      var pid = btn.getAttribute('data-p'), type = btn.getAttribute('data-t'), p = null;
+      W.posts.forEach(function (x) { if (x.id === pid) p = x; });
+      if (!p) return;
+      var before = JSON.stringify([p.my, p.r]);
+      function dec(k) { if (k && p.r[k]) { p.r[k]--; if (!p.r[k]) delete p.r[k]; } }
+      if (p.my === type) { dec(type); p.my = ''; } else { dec(p.my); p.r[type] = (p.r[type] || 0) + 1; p.my = type; }
+      replacePost(p);
+      EC.api('react', { post: pid, type: type }).then(function (r) {
+        if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(p); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
+      }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(p); EC.toast('Cannot reach the server.'); });
+    }
+    function replacePost(p) { var el = document.getElementById('p-' + p.id); if (el) { var d = document.createElement('div'); d.innerHTML = postHtml(p, !!p.star && p.w === W.week); el.replaceWith(d.firstChild); } }
+    function send() {
+      var ta = $('#cw-text', root), btn = $('#cw-send', root), msg = $('#cw-msg', root), t = ta.value.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) { setMsg(msg, 'Please write your sentence first.', 'bad'); return; }
+      if (W.waiting >= W.maxWaiting) { setMsg(msg, 'You already have ' + W.waiting + ' posts waiting. Please wait for your teacher.', 'bad'); return; }
+      btn.disabled = true; setMsg(msg, 'Sending…');
+      EC.api('wall_post', { text: t, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
+        btn.disabled = false;
+        if (r && r.ok) { ta.value = ''; EC.lsSet(draftKey(), ''); load(true); setTimeout(function () { var m = $('#cw-msg', root); setMsg(m, r.status === 'Fix' ? '' : '✓ Sent. Your teacher will read it first.', 'ok'); }, 400); return; }
+        if (needLogin(r)) { show(loginBox(r.error)); return; }
+        if (r && r.error === 'nick') { load(); return; }
+        setMsg(msg, errText(r), 'bad');
+      }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your sentence is still here. Try again.', 'bad'); });
+    }
+    function nickCheck(save) {
+      var inp = $('#cw-nick', root), m = $('#cw-nm', root), ns = $('#cw-ns', root), sug = $('#cw-sug', root), v = inp.value.trim();
+      sug.innerHTML = ''; nickOk = ''; ns.disabled = true;
+      if (!v) { setMsg(m, 'Type a nickname first.', 'bad'); return; }
+      setMsg(m, 'Checking…');
+      EC.api('nick_check', { nick: v }).then(function (r) {
+        if (r && r.ok) { nickOk = r.nick; ns.disabled = false; setMsg(m, '✓ “' + r.nick + '” is free.', 'ok'); if (save) confirmSave(r.nick); return; }
+        if (needLogin(r)) { show(loginBox(r.error)); return; }
+        if (r && r.error === 'has') { load(); return; }
+        if (r && r.error === 'taken') { setMsg(m, 'That nickname is taken. Try one of these:', 'bad'); sug.innerHTML = (r.sug || []).map(function (s) { return '<button type="button" class="chip" data-act="sug" data-n="' + esc(s) + '">' + esc(s) + '</button>'; }).join(''); return; }
+        setMsg(m, NICK_MSG[r && r.error] || errText(r), 'bad');
+      }).catch(function () { setMsg(m, 'Cannot reach the server.', 'bad'); });
+    }
+    function confirmSave(n) {
+      var box = $('.nick', root), old = box.innerHTML;
+      box.innerHTML = '<h2>Save this nickname?</h2><div style="font-size:30px;font-weight:700;color:#1F4E8C;margin:8px 0;overflow-wrap:anywhere">' + esc(n) + '</div><div class="warn"><b>You cannot change it later.</b><span class="kh">អ្នកមិនអាចប្តូរបានទៀតទេ។</span></div>' +
+        '<div class="row"><button type="button" class="ghost" data-act="nickno">No, go back</button><button type="button" class="go" data-act="nickyes">Yes, save it</button></div><div class="msg" id="cw-nm2"></div>';
+      box._old = old; box._n = n;
+    }
+    function nickYes() {
+      var box = $('.nick', root), n = box._n, m = $('#cw-nm2', root);
+      setMsg(m, 'Saving…');
+      EC.api('nick_set', { nick: n }).then(function (r) {
+        if (r && (r.ok || (r.error === 'has' && r.nick === n))) { load(); return; }
+        box.innerHTML = box._old; var inp = $('#cw-nick', root); inp.value = n;
+        if (r && r.error === 'taken') { var mm = $('#cw-nm', root); setMsg(mm, 'Sorry, someone just took that nickname. Try one of these:', 'bad'); $('#cw-sug', root).innerHTML = (r.sug || []).map(function (s) { return '<button type="button" class="chip" data-act="sug" data-n="' + esc(s) + '">' + esc(s) + '</button>'; }).join(''); }
+        else setMsg($('#cw-nm', root), NICK_MSG[r && r.error] || errText(r), 'bad');
+      }).catch(function () { setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
+    }
+    on(root, 'click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var a = b.getAttribute('data-act');
+      if (a === 'login') EC.checkIn();
+      else if (a === 'retry') load(a === 'retry' && !!W);
+      else if (a === 'starter') insert(W.prompt.starters[+b.getAttribute('data-i')].replace(/\s*…\??\s*$/, ' ').replace(/\s*\.\.\.\??\s*$/, ' '));
+      else if (a === 'bank') insert(W.prompt.bank[+b.getAttribute('data-i')]);
+      else if (a === 'hello') insert('Hello! I am ' + W.nick + '. I like ___.', true);
+      else if (a === 'thanks') insert('Thank you, ___, for helping me.', true);
+      else if (a === 'send') send();
+      else if (a === 'react') react(b);
+      else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+      else if (a === 'nickcheck') nickCheck(false);
+      else if (a === 'nicksave') nickCheck(true);
+      else if (a === 'sug') { $('#cw-nick', root).value = b.getAttribute('data-n'); nickCheck(false); }
+      else if (a === 'nickno') { var bx = $('.nick', root); bx.innerHTML = bx._old; var inp = $('#cw-nick', root); inp.value = bx._n; nickCheck(false); }
+      else if (a === 'nickyes') nickYes();
+    });
+    on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); if (e.target.id === 'cw-nick') { var ns = $('#cw-ns', root); if (ns) ns.disabled = true; nickOk = ''; } });
+    window.addEventListener('ec-checkin', function () { load(); });
+    clearInterval(timer);
+    timer = setInterval(function () { var t = $('#cw-text', root); if (document.visibilityState !== 'visible' || !W || !W.nick || (t && (t === document.activeElement || t.value.trim()))) return; load(true); }, 60000);
+    var say = (location.search.match(/[?&]say=([^&]*)/) || [])[1];
+    var firstLoad = load;
+    load();
+    if (say) { try { say = decodeURIComponent(say.replace(/\+/g, ' ')).slice(0, 200); } catch (e) { say = ''; } if (say) EC.lsSet(draftKey(), say); }
+  }
+
+  window.ECCommunity = { openAsk: openAsk, askBadge: askBadge, initWall: initWall };
+  var wall = document.getElementById('cw-app');
+  function boot() { var w = document.getElementById('cw-app'); if (w) initWall(w); }
+  if (wall) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot(); }
+})();
