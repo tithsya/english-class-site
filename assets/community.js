@@ -39,9 +39,12 @@
     '#ec-askp .go{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}#ec-askp .go:disabled{opacity:.5}',
     '#ec-askp .msg{margin:6px 0;font-size:15px;min-height:20px}#ec-askp .msg.ok{color:#1B7F4B;font-weight:700}#ec-askp .msg.bad{color:#B3261E}',
     '#ec-askp h3{margin:14px 0 4px;font-size:15px;color:#1F4E8C}#ec-askp .qa{border:1px solid #d0d7e2;border-radius:10px;padding:7px 10px;margin:6px 0;background:#fbfcfe;overflow-wrap:anywhere}#ec-askp .qa .a{margin-top:4px;padding:5px 8px;background:#e6f5ec;border-radius:8px;color:#14532d}#ec-askp .qa .w{color:#6f5200;font-size:14px;margin-top:3px}',
-    '#ec-askp .sub{color:#46506a;font-size:14px}#ec-askf{position:fixed;right:12px;bottom:138px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1B7F4B;color:#fff;font-size:25px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}',
-    '#ec-askf i{position:absolute;top:-3px;right:-3px;background:#B3261E;color:#fff;font:700 12px/18px Helvetica,Arial,sans-serif;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}',
-    '@media print{#ec-askf,#ec-askp{display:none!important}}'
+    '#ec-askp .sub{color:#46506a;font-size:14px}',
+    '#ec-askp .flow{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f1f6fd;border:1px solid #cfdcf0;border-radius:12px;padding:8px 8px;margin:8px 0 2px;font-size:13.5px;color:#1F4E8C;font-weight:700}#ec-askp .flow span{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;line-height:1.25}#ec-askp .flow i{font-style:normal;font-size:22px}#ec-askp .flow b{color:#9DB7DD;font-size:22px}',
+    '#ec-askp .cnt{background:#e3ecf9;color:#1F4E8C;border-radius:10px;padding:0 8px;font-size:13px}#ec-askp .qa.wait{border-left:5px solid #e6c34a}#ec-askp .qa.done{border-left:5px solid #1B7F4B}#ec-askp .qa.fresh{background:#f1fbf5;box-shadow:0 0 0 2px #bfe5cf}#ec-askp .qq{font-weight:600}',
+    '#ec-askp .qa .a{display:flex;gap:8px;align-items:flex-start;margin-top:6px}#ec-askp .qa .w{display:flex;gap:8px;align-items:center;margin-top:5px;color:#6f5200;font-size:14px;background:#fff8dc;border-radius:8px;padding:4px 8px}#ec-askp .ic{font-size:20px;line-height:1}#ec-askp em{background:#B3261E;color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px}',
+    '#ec-askp details.fold{margin:8px 0;border:1px solid #d0d7e2;border-radius:10px;padding:6px 10px;background:#fff}#ec-askp details.fold summary{cursor:pointer;font-weight:700;color:#1F4E8C;font-size:14.5px}',
+    '@media print{#ec-askp{display:none!important}}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -72,15 +75,14 @@
   /* ======================================================================
      ASK THE TEACHER
      ====================================================================== */
-  var KINDS = [['word', 'A word'], ['grammar', 'Grammar'], ['answer', 'An answer'], ['other', 'Other']];
   function unitKey() {
     var m = EC.page.match(/^(g\d+)\/(?:unit-|practice\d+-unit|homework-unit)(\d+)[a-c]{0,2}\.html$/);
     return m ? m[1] + '|' + m[2] : '';
   }
   function pageLabel() {
-    var h = $('.lesson h1') || $('header h1') || $('h1'), t = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
-    if (!t) t = (document.title || EC.page).replace(/\s+/g, ' ').trim();
-    return t.slice(0, 80);
+    var t = (document.title || '').replace(/\s+/g, ' ').trim();
+    if (!t) { var h = document.querySelector('h1'); t = h ? h.textContent.replace(/\s+/g, ' ').trim() : EC.page; }
+    return t.replace(/[\u1780-\u17FF]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
   }
   function seenIds() { try { return JSON.parse(EC.lsGet('ec_askseen') || '[]'); } catch (e) { return []; } }
   function saveSeen(ids) { EC.lsSet('ec_askseen', JSON.stringify(ids.slice(-200))); }
@@ -97,25 +99,34 @@
     var why = mayUse();
     if (why) { bd.innerHTML = why === 'demo' ? '<p>Asking is not set up yet.</p>' : loginBox(why); return; }
     bd.innerHTML = '<div class="ctx">About: <b>' + esc(label) + '</b>' + (selected ? '<br>“' + esc(selected) + '”' : '') + '</div>' +
-      '<div class="chips" id="ask-k">' + KINDS.map(function (k) { return '<button type="button" class="chip' + (k[0] === kind ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' +
-      '<textarea id="ask-t" maxlength="400" placeholder="Type your question. You can write in English or Khmer."></textarea>' +
+            '<textarea id="ask-t" maxlength="400" placeholder="Type your question. You can write in English or Khmer."></textarea>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><button type="button" class="go" id="ask-go">Send</button><span class="sub" id="ask-c">0 / 400</span></div>' +
-      '<div class="msg" id="ask-m"></div><p class="sub" style="margin:2px 0">Your teacher answers when she can. Look here again later.</p>' +
+      '<div class="msg" id="ask-m"></div><div class="flow"><span><i>✉️</i>You ask</span><b>›</b><span><i>⏳</i>Teacher reads</span><b>›</b><span><i>💬</i>Answer here</span></div>' +
       '<div id="ask-l"><p class="sub">Loading…</p></div>';
     var ta = $('#ask-t', panel), msg = $('#ask-m', panel), go = $('#ask-go', panel);
     if (opt.text) ta.value = opt.text;
-    on($('#ask-k', panel), 'click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; kind = b.getAttribute('data-k'); [].forEach.call(panel.querySelectorAll('#ask-k .chip'), function (c) { c.classList.toggle('on', c === b); }); });
     function count() { $('#ask-c', panel).textContent = ta.value.length + ' / 400'; }
     on(ta, 'input', count); count();
+    function qHtml(q, seen) {
+      var isNew = q.a && seen.indexOf(q.id) < 0;
+      return '<div class="qa' + (q.a ? ' done' : ' wait') + (isNew ? ' fresh' : '') + '"><div class="qq">' + esc(q.t) + '</div>' +
+        (q.a ? '<div class="a"><span class="ic">💬</span><div><b>Teacher' + (isNew ? ' <em>NEW</em>' : '') + '</b><br>' + esc(q.a) + '</div></div>'
+             : '<div class="w"><span class="ic">⏳</span> Waiting for your teacher</div>') + '</div>';
+    }
     function renderLists(r) {
-      var h = '', seen = seenIds(), mine = r.mine || [], faq = r.faq || [], i;
-      if (faq.length) { h += '<h3>Answered questions' + (unit ? ' about this unit' : '') + '</h3>'; faq.slice(0, 6).forEach(function (f) { h += '<div class="qa"><b>' + esc(f.q) + '</b><div class="a">' + esc(f.a) + '</div></div>'; }); }
-      h += '<h3>My questions</h3>';
+      var h = '', seen = seenIds(), mine = r.mine || [], faq = r.faq || [], waiting = [], answered = [], shown = 0;
+      mine.forEach(function (q) { (q.a ? answered : waiting).push(q); });
+      h += '<h3>My questions' + (mine.length ? ' <span class="cnt">' + mine.length + '</span>' : '') + '</h3>';
       if (!mine.length) h += '<p class="sub">You have not asked anything yet.</p>';
-      mine.forEach(function (q) {
-        h += '<div class="qa"><div>' + esc(q.t) + '</div>' + (q.a ? '<div class="a"><b>Teacher:</b> ' + esc(q.a) + '</div>' : '<div class="w">⏳ Waiting for your teacher</div>') + '</div>';
-        if (q.a && seen.indexOf(q.id) < 0) seen.push(q.id);
-      });
+      var fresh = answered.filter(function (q) { return seen.indexOf(q.id) < 0; }), old = answered.filter(function (q) { return seen.indexOf(q.id) >= 0; });
+      fresh.concat(waiting).forEach(function (q) { h += qHtml(q, seen); shown++; });       // new answers and waiting questions first
+      var rest = old.slice(0, 2), more = old.slice(2);                                     // two answered ones stay in view, the rest fold away
+      rest.forEach(function (q) { h += qHtml(q, seen); });
+      if (more.length) h += '<details class="fold"><summary>Earlier answers (' + more.length + ')</summary>' + more.map(function (q) { return qHtml(q, seen); }).join('') + '</details>';
+      if (faq.length) {
+        h += '<details class="fold"><summary>💡 Answers for the whole class (' + faq.length + ')</summary>' + faq.slice(0, 10).map(function (f) { return '<div class="qa done"><div class="qq">' + esc(f.q) + '</div><div class="a"><span class="ic">💬</span><div>' + esc(f.a) + '</div></div></div>'; }).join('') + '</details>';
+      }
+      answered.forEach(function (q) { if (seen.indexOf(q.id) < 0) seen.push(q.id); });
       saveSeen(seen);
       $('#ask-l', panel).innerHTML = h;
       EC.askDot && EC.askDot(0);

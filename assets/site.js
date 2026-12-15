@@ -401,7 +401,9 @@
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
     '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1b3a8c;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
-    '@media print{#ec-dbtn,#ec-mini{display:none!important}}' +
+    '#ec-askf{position:fixed;right:12px;bottom:138px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1B7F4B;color:#fff;font-size:25px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
+    '#ec-askf i{position:absolute;top:-3px;right:-3px;background:#B3261E;color:#fff;font:700 12px/18px Helvetica,Arial,sans-serif;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}' +
+    '@media print{#ec-dbtn,#ec-mini,#ec-askf{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1b3a8c;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -706,7 +708,14 @@
     }
     var n = parseInt(lsGet('ec_askn') || '0', 10) || 0; askDot(n);
     var last = parseInt(lsGet('ec_askchk') || '0', 10) || 0;
-    if (Date.now() - last > 10 * 60000) { lsSet('ec_askchk', String(Date.now())); loadCommunity().then(function (c) { c.askBadge(); }).catch(function () {}); }
+    if (Date.now() - last > 20 * 60000) setTimeout(function () {          // quietly, a few seconds after the page is ready, at most every 20 minutes
+      lsSet('ec_askchk', String(Date.now()));
+      api('ask_list', {}).then(function (r) {
+        if (!r || !r.ok) return;
+        var seen = []; try { seen = JSON.parse(lsGet('ec_askseen') || '[]'); } catch (e) {}
+        askDot((r.mine || []).filter(function (q) { return q.a && seen.indexOf(q.id) < 0; }).length);
+      }).catch(function () {});
+    }, 4000);
   }
   function askOpen(o) {
     if (MINI && window.parent && window.parent !== window && window.parent.EC && window.parent.EC.ask) return window.parent.EC.ask(o);
@@ -736,7 +745,7 @@
     loadKm();
     if (MINI) { addHead(); return; }
     addHead(); prefill(); hookPractice(); flush(); recordLast(); decorate(); loadEditor();
-    miniButton(); askButton(); refreshFeat();
+    miniButton(); askButton(); setTimeout(refreshFeat, 3000);
     [].forEach.call(document.querySelectorAll('[data-ec-ask]'), function (el) { el.addEventListener('click', function (e) { e.preventDefault(); askOpen({}); }); });
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
