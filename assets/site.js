@@ -218,6 +218,23 @@
     var it = (NEWS[g] || [])[0]; if (!it) return '';
     return '<section class="pn news"><h3><span>📰 Our class</span><small>Teen News · ' + esc(it.n) + '</small></h3><div class="pb"><a class="nw" href="' + esc(ROOT + it.p) + '"><b>' + esc(it.h) + '</b><span class="tx2">' + esc(it.topic) + ' · Read · 3 quick questions</span><span class="go2">Read the news ▸</span></a></div></section>';
   }
+  var KI = { h: '🎉', s: '🏫', c: '📌' };
+  function comingUp(g) {                                             // the next dates from the calendar (holidays, school, our class)
+    var L = window.ECCAL; if (!L || !L.length) return '';
+    var t = dayNum(today()), rows = [];
+    L.forEach(function (e) { var a = dayNum(e.a), b = e.b ? dayNum(e.b) : a; if (b >= t) rows.push({ a: a, b: b, e: e }); });
+    rows.sort(function (x, y) { return x.a - y.a; });
+    if (!rows.length) return '';
+    function row(r) {
+      var e = r.e, when = r.a === r.b ? fmtDay(r.a) : fmtDay(r.a) + ' – ' + fmtDay(r.b), dd = r.a - t;
+      var tag = (r.a <= t && t <= r.b) ? 'now' : dd === 1 ? 'tomorrow' : 'in ' + dd + ' days';
+      var nw = e['news' + (g === 'g9' ? 'g9' : '')] || (g === 'g7' ? e.news : ''), link = nw ? ' <a class="cn" href="' + esc(ROOT + nw) + '">📰 Teen News</a>' : '';
+      return '<li class="cl"><span class="ci">' + (KI[e.k] || '📌') + '</span><span class="tx"><b>' + esc(e.t) + '</b><small>' + esc(when) + ' · ' + tag + '</small>' + link + '</span></li>';
+    }
+    var first = rows.slice(0, 3).map(row).join(''), more = rows.slice(3);
+    return '<section class="pn cal"><h3><span>📅 Coming up</span><small>🎉 holiday · 🏫 school · 📌 our class</small></h3><div class="pb"><ul>' + first + '</ul>' +
+      (more.length ? '<details class="cm"><summary>More dates (' + more.length + ')</summary><ul>' + more.map(row).join('') + '</ul></details>' : '') + '</div></section>';
+  }
   function homeCard() {
     var old = document.getElementById('ec-cont'); if (old) old.remove();
     var last = null; try { last = JSON.parse(lsGet('ec_last') || 'null'); } catch (e) {}
@@ -225,7 +242,7 @@
     var rv = reviews(g), html = '';
     if (last && last.p && last.p !== page && last.p.indexOf(g + '/') === 0)
       html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off<small>' + esc(last.t || last.p) + '</small></a></div>';
-    html += ourClass(g);
+    html += ourClass(g) + comingUp(g);
     if (rv.due.length || rv.next.length) {
       html += '<section class="pn rev"><h3><span>🔔 Review time</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb"><ul>';
       rv.due.forEach(function (it) {
@@ -388,7 +405,7 @@
   var FONT = ROOT + 'assets/fonts/siemreap-khmer-400-normal.woff2';
   var css = '@font-face{font-family:Siemreap;font-style:normal;font-weight:400;font-display:swap;src:url(' + FONT + ') format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}' +
     'html body,html body input,html body select,html body textarea,html body button,html body table,html body td,html body th{font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
-    '#ec-cont .pn{background:#fff;border:1px solid #d0d7e2;border-radius:12px;margin:12px 0;overflow:hidden}#ec-cont .pn h3{margin:0;padding:8px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;font-size:16px;line-height:1.3}#ec-cont .pn h3 small{font-weight:400;font-size:13px}#ec-cont .pn.rev h3{background:#fff4d6;color:#6f5200;border-bottom:1px solid #f0dc9a}#ec-cont .pn.news h3{background:#eaf1fb;color:#1F4E8C;border-bottom:1px solid #b7cdee}#ec-cont a.nw{display:block;text-decoration:none;color:#1d2433;background:#fffdf3;border:2px solid #e6c34a;border-radius:10px;padding:9px 12px}#ec-cont a.nw b{display:block;font-size:17px;line-height:1.35}#ec-cont a.nw .tx2{display:block;font-size:13px;color:#46506a;margin-top:2px}#ec-cont a.nw .go2{display:inline-block;margin-top:6px;font-weight:700;color:#1F4E8C;font-size:14.5px}#ec-cont .pn.cls h3{background:#e4f5ea;color:#1d6b35;border-bottom:1px solid #b8e0c4}#ec-cont .pb{padding:6px 12px 10px}#ec-cont .hint{margin:2px 0 4px;font-size:13px;color:#46506a}#ec-cont ul{margin:2px 0;padding:0;list-style:none}#ec-cont li{margin:4px 0}#ec-cont li.sub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6f5200;font-weight:700;margin-top:10px}' +
+    '#ec-cont .pn{background:#fff;border:1px solid #d0d7e2;border-radius:12px;margin:12px 0;overflow:hidden}#ec-cont .pn h3{margin:0;padding:8px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;font-size:16px;line-height:1.3}#ec-cont .pn h3 small{font-weight:400;font-size:13px}#ec-cont .pn.rev h3{background:#fff4d6;color:#6f5200;border-bottom:1px solid #f0dc9a}#ec-cont .pn.cal h3{background:#fdf0e6;color:#8a4b12;border-bottom:1px solid #f1d2b3}#ec-cont li.cl{display:flex;gap:10px;align-items:flex-start;background:#fffaf5;border:1px solid #f1d9bf;border-radius:9px;padding:7px 10px}#ec-cont li.cl .ci{font-size:20px;line-height:1.2}#ec-cont li.cl b{font-size:15.5px}#ec-cont li.cl a.cn{display:inline-block;margin-top:3px;font-size:13.5px;font-weight:700;color:#1F4E8C;text-decoration:none}#ec-cont details.cm{margin-top:6px}#ec-cont details.cm summary{cursor:pointer;font-weight:700;color:#8a4b12;font-size:14px;margin-bottom:4px}#ec-cont .pn.news h3{background:#eaf1fb;color:#1F4E8C;border-bottom:1px solid #b7cdee}#ec-cont a.nw{display:block;text-decoration:none;color:#1d2433;background:#fffdf3;border:2px solid #e6c34a;border-radius:10px;padding:9px 12px}#ec-cont a.nw b{display:block;font-size:17px;line-height:1.35}#ec-cont a.nw .tx2{display:block;font-size:13px;color:#46506a;margin-top:2px}#ec-cont a.nw .go2{display:inline-block;margin-top:6px;font-weight:700;color:#1F4E8C;font-size:14.5px}#ec-cont .pn.cls h3{background:#e4f5ea;color:#1d6b35;border-bottom:1px solid #b8e0c4}#ec-cont .pb{padding:6px 12px 10px}#ec-cont .hint{margin:2px 0 4px;font-size:13px;color:#46506a}#ec-cont ul{margin:2px 0;padding:0;list-style:none}#ec-cont li{margin:4px 0}#ec-cont li.sub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6f5200;font-weight:700;margin-top:10px}' +
     '#ec-cont li a,#ec-cont li.soon{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;color:#1d2433;background:#f3f7fd;border:1px solid #cfdcf0;border-radius:9px;padding:7px 10px;font-size:15px}#ec-cont li a span:last-child{color:#1F4E8C;font-weight:700}#ec-cont li.soon{background:#f7f7f7;border-color:#e2e2e2;color:#6b7280}#ec-cont li.soon em{font-size:12px;white-space:nowrap}' +
     '#ec-cont li.ch{font-weight:700;color:#1F4E8C;margin-top:8px}#ec-cont li.nt{font-size:14px;color:#46506a}#ec-cont .tx{flex:1}#ec-cont .tx small{display:block;color:#46506a;font-size:13px}#ec-cont .dy{background:#fff3a0;color:#5a4a00;border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}' +
     '#ec-bar .z{border:1px solid #1F4E8C;border-radius:6px;padding:1px 8px;text-decoration:none!important;margin-left:4px;font-weight:700;font-size:13px}.ec-tick{display:inline-block;background:#e6f5ec;color:#1B7F4B;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:700;white-space:nowrap}' +
