@@ -222,7 +222,8 @@
   function comingUp() {                                             // the next dates from the calendar (holidays, school, our class)
     var L = window.ECCAL; if (!L || !L.length) return '';
     var t = dayNum(today()), rows = [];
-    L.forEach(function (e) { var a = dayNum(e.a), b = e.b ? dayNum(e.b) : a; if (b >= t) rows.push({ a: a, b: b, e: e }); });
+    var mine = profile && profile.cls ? 'g' + String(profile.cls).charAt(0) : '';                // a checked-in student sees their own grade's exams
+    L.forEach(function (e) { if (e.g && mine && e.g !== mine) return; var a = dayNum(e.a), b = e.b ? dayNum(e.b) : a; if (b >= t) rows.push({ a: a, b: b, e: e }); });
     rows.sort(function (x, y) { return x.a - y.a; });
     if (!rows.length) return '';
     function row(r) {
