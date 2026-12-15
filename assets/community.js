@@ -23,6 +23,7 @@
     '.cw .post{background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:10px 12px;margin:10px 0}.cw .post.star{border:2px solid #e6c34a;background:#fffdf3}.cw .post .who{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#46506a}.cw .post .who b{color:#1F4E8C;font-size:16px}',
     '.cw .post .tx{font-size:18px;line-height:1.4;margin:5px 0 8px;overflow-wrap:anywhere}.cw .post.mine .who b::after{content:" (you)";font-weight:400;color:#46506a}',
     '.cw .rx{display:flex;flex-wrap:wrap;gap:6px}.cw .rx button,.cw .rx span{font:inherit;font-size:16px;border:1px solid #cfdcf0;background:#f3f7fd;border-radius:999px;padding:4px 10px;min-height:38px;min-width:54px;cursor:pointer;color:#1d2433}',
+    '.cw .rx button.ro{cursor:pointer;min-height:34px;min-width:0;font-size:15px;padding:2px 10px}.cw .whol{margin-top:6px}.cw .lk{font:inherit;font-size:14px;border:0;background:none;color:#1F4E8C;text-decoration:underline;padding:4px 0;cursor:pointer}.cw .wbox{background:#f7f9fd;border:1px solid #dbe5f5;border-radius:10px;padding:6px 10px;margin-top:4px;font-size:15px}.cw .wr{margin:3px 0;overflow-wrap:anywhere}',
     '.cw .rx button.me{background:#1F4E8C;color:#fff;border-color:#1F4E8C}.cw .rx span{cursor:default;min-height:30px;min-width:0;background:#f7f7f7;font-size:14px;padding:2px 9px}',
     '.cw .legend{font-size:13.5px;color:#46506a;margin:2px 0 6px}.cw .grp2{margin:14px 2px 2px;font-weight:700;color:#1F4E8C}',
     '.cw .st{display:inline-block;font-size:13px;border-radius:8px;padding:1px 8px;margin-right:6px}.cw .st.w{background:#fff3a0;color:#5a4a00}.cw .st.f{background:#fde7e4;color:#B3261E}.cw .st.h{background:#eee;color:#555}',
@@ -218,10 +219,12 @@
       var rx = '';
       RX.forEach(function (r) {
         var n = (p.r && p.r[r[0]]) || 0;
-        if (p.own) { if (n) rx += '<span title="' + esc(r[2]) + '">' + r[1] + ' ' + n + '</span>'; }
+        if (p.own) { if (n) rx += '<button type="button" class="ro" data-act="who" data-p="' + esc(p.id) + '" title="Who? ' + esc(r[2]) + '">' + r[1] + ' ' + n + '</button>'; }
         else rx += '<button type="button" class="' + (p.my === r[0] ? 'me' : '') + '" data-act="react" data-p="' + esc(p.id) + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + (n ? ' ' + n : '') + '</button>';
       });
-      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + esc(p.id) + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div><div class="rx">' + rx + '</div></div>';
+      var total = 0; RX.forEach(function (r) { total += (p.r && p.r[r[0]]) || 0; });
+      var wh = total ? '<div class="whol"><button type="button" class="lk" data-act="who" data-p="' + esc(p.id) + '">👥 Who reacted (' + total + ')</button><div class="wbox" id="wb-' + esc(p.id) + '" hidden></div></div>' : '';
+      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + esc(p.id) + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div><div class="rx">' + rx + '</div>' + wh + '</div>';
     }
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
@@ -277,6 +280,23 @@
         if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(p); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
       }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(p); EC.toast('Cannot reach the server.'); });
     }
+    var whoMemo = {};
+    function showWho(btn) {
+      var pid = btn.getAttribute('data-p'), box = document.getElementById('wb-' + pid);
+      if (!box) return;
+      if (!box.hidden) { box.hidden = true; return; }
+      function fill(w) {
+        var h = '', any = false;
+        RX.forEach(function (r) { var l = w[r[0]]; if (l && l.length) { any = true; h += '<div class="wr"><span>' + r[1] + '</span> <b>' + esc(r[2]) + '</b> · ' + l.map(esc).join(', ') + '</div>'; } });
+        box.innerHTML = any ? h : '<div class="sub">Nobody yet.</div>'; box.hidden = false;
+      }
+      if (whoMemo[pid] && Date.now() - whoMemo[pid].t < 30000) { fill(whoMemo[pid].w); return; }
+      box.innerHTML = '<div class="sub">Loading…</div>'; box.hidden = false;
+      EC.api('rx_who', { post: pid }).then(function (r) {
+        if (r && r.ok) { whoMemo[pid] = { t: Date.now(), w: r.who }; fill(r.who); }
+        else box.innerHTML = '<div class="sub">' + esc(needLogin(r) ? 'Please check in again.' : errText(r)) + '</div>';
+      }).catch(function () { box.innerHTML = '<div class="sub">Cannot reach the server.</div>'; });
+    }
     function replacePost(p) { var el = document.getElementById('p-' + p.id); if (el) { var d = document.createElement('div'); d.innerHTML = postHtml(p, !!p.star && p.w === W.week); el.replaceWith(d.firstChild); } }
     function send() {
       var ta = $('#cw-text', root), btn = $('#cw-send', root), msg = $('#cw-msg', root), t = ta.value.replace(/\s+/g, ' ').trim();
@@ -319,6 +339,7 @@
       else if (a === 'thanks') insert('Thank you, ___, for helping me.', true);
       else if (a === 'send') send();
       else if (a === 'react') react(b);
+      else if (a === 'who') showWho(b);
       else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
       else if (a === 'nicksave') nickSave();
       else if (a === 'nickchange') { show(nickCard(true) + rulesCard()); }

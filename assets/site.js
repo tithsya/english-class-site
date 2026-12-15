@@ -216,10 +216,10 @@
   };
   function ourClass(g) {
     var it = (NEWS[g] || [])[0]; if (!it) return '';
-    return '<section class="pn news"><h3><span>📰 Our class</span><small>Teen News · ' + esc(it.n) + '</small></h3><div class="pb"><a class="nw" href="' + esc(ROOT + it.p) + '"><b>' + esc(it.h) + '</b><span class="tx2">' + esc(it.topic) + ' · Read · 3 quick questions</span><span class="go2">Read the news ▸</span></a></div></section>';
+    return '<section class="pn news"><h3><span>📰 Interesting News</span><small>Teen News · ' + esc(it.n) + '</small></h3><div class="pb"><a class="nw" href="' + esc(ROOT + it.p) + '"><b>' + esc(it.h) + '</b><span class="tx2">' + esc(it.topic) + ' · Read · 3 quick questions</span><span class="go2">Read the news ▸</span></a></div></section>';
   }
   var KI = { h: '🎉', s: '🏫', c: '📌' };
-  function comingUp(g) {                                             // the next dates from the calendar (holidays, school, our class)
+  function comingUp() {                                             // the next dates from the calendar (holidays, school, our class)
     var L = window.ECCAL; if (!L || !L.length) return '';
     var t = dayNum(today()), rows = [];
     L.forEach(function (e) { var a = dayNum(e.a), b = e.b ? dayNum(e.b) : a; if (b >= t) rows.push({ a: a, b: b, e: e }); });
@@ -228,12 +228,18 @@
     function row(r) {
       var e = r.e, when = r.a === r.b ? fmtDay(r.a) : fmtDay(r.a) + ' – ' + fmtDay(r.b), dd = r.a - t;
       var tag = (r.a <= t && t <= r.b) ? 'now' : dd === 1 ? 'tomorrow' : 'in ' + dd + ' days';
-      var nw = e['news' + (g === 'g9' ? 'g9' : '')] || (g === 'g7' ? e.news : ''), link = nw ? ' <a class="cn" href="' + esc(ROOT + nw) + '">📰 Teen News</a>' : '';
+      var link = (e.news ? ' <a class="cn" href="' + esc(ROOT + e.news) + '">📰 Teen News · Grade 7</a>' : '') + (e.newsg9 ? ' <a class="cn" href="' + esc(ROOT + e.newsg9) + '">📰 Teen News · Grade 9</a>' : '');
       return '<li class="cl"><span class="ci">' + (KI[e.k] || '📌') + '</span><span class="tx"><b>' + esc(e.t) + '</b><small>' + esc(when) + ' · ' + tag + '</small>' + link + '</span></li>';
     }
     var first = rows.slice(0, 3).map(row).join(''), more = rows.slice(3);
     return '<section class="pn cal"><h3><span>📅 Coming up</span><small>🎉 holiday · 🏫 school · 📌 our class</small></h3><div class="pb"><ul>' + first + '</ul>' +
       (more.length ? '<details class="cm"><summary>More dates (' + more.length + ')</summary><ul>' + more.map(row).join('') + '</ul></details>' : '') + '</div></section>';
+  }
+  function homeCal() {                                               // the calendar strip lives on the home page
+    var old = document.getElementById('ec-cont'); if (old) old.remove();
+    var h = comingUp(); if (!h) return;
+    var card = document.querySelector('.wrap > .card'); if (!card) return;
+    card.insertAdjacentHTML('afterend', '<div id="ec-cont">' + h + '</div>');
   }
   function homeCard() {
     var old = document.getElementById('ec-cont'); if (old) old.remove();
@@ -242,7 +248,7 @@
     var rv = reviews(g), html = '';
     if (last && last.p && last.p !== page && last.p.indexOf(g + '/') === 0)
       html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off<small>' + esc(last.t || last.p) + '</small></a></div>';
-    html += ourClass(g) + comingUp(g);
+    html += ourClass(g);
     if (rv.due.length || rv.next.length) {
       html += '<section class="pn rev"><h3><span>🔔 Review time</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb"><ul>';
       rv.due.forEach(function (it) {
@@ -273,6 +279,7 @@
       if (d && !a.querySelector('.ec-tick')) a.insertAdjacentHTML('beforeend', ' <span class="ec-tick" title="Best score">✓ ' + d.s + '/' + d.m + '</span>');
     });
     if (/^g\d+\/index\.html$/.test(page)) { homeCard(); if (!window.OUTLINE) loadOutline(homeCard); }   // grade pages only
+    if (page === 'index.html') { homeCal(); if (!window.ECCAL) loadOutline(homeCal); }
     if (page === 'index.html' && !document.getElementById('ec-install') && !window.matchMedia('(display-mode: standalone)').matches) {
       var an = document.querySelector('.pts') || document.querySelector('footer'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (an) {
