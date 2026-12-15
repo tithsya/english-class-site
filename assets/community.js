@@ -10,15 +10,15 @@
 
   /* ---------- look ---------- */
   var css = [
-    '.cw{font-size:16px;padding-bottom:110px}.cw .card{margin:12px 0}.cw h2{margin:0 0 6px;font-size:18px;color:#1F4E8C}.cw .sub{color:#46506a;font-size:14px;margin:0 0 6px}',
+    '.cw{padding-bottom:110px}.cw .card{margin:12px 0}.cw h2{margin:0 0 6px;font-size:18px;color:#1F4E8C}.cw .sub{color:#46506a;font-size:14px;margin:0 0 6px}',
     '.cw .kh{display:block;color:#46506a;font-size:13.5px;margin-top:1px}',
     '.cw .task{background:#fff8dc;border:2px solid #e6c34a;border-radius:12px;padding:10px 14px;margin:12px 0}.cw .task b{font-size:18px;display:block;line-height:1.3}.cw .task .ex{color:#46506a;font-size:15px;margin-top:3px}',
     '.cw .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.cw .chip{font:inherit;font-size:15px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}',
     '.cw .chip.bank{border-color:#9DB7DD;background:#f2f6fc}.cw .chip.tool{background:#EAF1FB;border-color:#9DB7DD}.cw .chip:active{background:#dbe8fa}',
     '.cw textarea{width:100%;min-height:92px;font:inherit;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:10px;resize:vertical}',
     '.cw .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap}.cw .cnt{color:#46506a;font-size:13px}',
-    '.cw .go{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:10px;background:#1F4E8C;color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}.cw .go:disabled{opacity:.5}',
-    '.cw .ghost{font:inherit;border:1px solid #b7cdee;background:#fff;color:#1F4E8C;border-radius:10px;padding:8px 12px;cursor:pointer}',
+    '.cw .go{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;background:#1F4E8C;color:#fff;padding:10px 18px;cursor:pointer;min-height:44px}.cw .go:disabled{opacity:.5}',
+    '.cw .ghost{font:inherit;border:1px solid #b7cdee;background:#fff;color:#1F4E8C;border-radius:12px;padding:8px 12px;cursor:pointer}',
     '.cw .msg{margin:6px 0;font-size:15px;min-height:20px}.cw .msg.ok{color:#1B7F4B;font-weight:700}.cw .msg.bad{color:#B3261E}',
     '.cw .post{background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:10px 12px;margin:10px 0}.cw .post.star{border:2px solid #e6c34a;background:#fffdf3}.cw .post .who{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#46506a}.cw .post .who b{color:#1F4E8C;font-size:16px}',
     '.cw .post .tx{font-size:18px;line-height:1.4;margin:5px 0 8px;overflow-wrap:anywhere}.cw .post.mine .who b::after{content:" (you)";font-weight:400;color:#46506a}',
@@ -33,7 +33,7 @@
     '.cw .warn{background:#fdecea;border:1px solid #f1b8b2;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px}',
     '#ec-askp{position:fixed;left:0;right:0;bottom:0;max-height:88vh;z-index:2147483300;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;font-size:16px}',
     '@media(min-width:800px){#ec-askp{left:auto;right:16px;bottom:16px;width:440px;border-radius:16px;max-height:84vh}}',
-    '#ec-askp .mh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#1b3a8c;color:#fff;font-size:16px}#ec-askp .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}',
+    '#ec-askp .mh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#1F4E8C;color:#fff;font-size:16px}#ec-askp .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}',
     '#ec-askp .bd{padding:10px 12px 14px;overflow:auto}#ec-askp .ctx{background:#EAF1FB;border-radius:10px;padding:6px 10px;font-size:14px;color:#1d2433;margin-bottom:8px;overflow-wrap:anywhere}',
     '#ec-askp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#ec-askp .chip{font:inherit;font-size:15px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}#ec-askp .chip.on{background:#1F4E8C;color:#fff}',
     '#ec-askp textarea{width:100%;min-height:84px;font:inherit;font-size:17px;padding:8px 10px;border:1px solid #b9c4d8;border-radius:10px;resize:vertical}',
@@ -63,7 +63,7 @@
   function needLogin(r) { return r && (r.error === 'login' || r.error === 'expired'); }
   function loginBox(why) {
     var expired = why === 'expired';
-    return '<div class="card"><b>' + (expired ? 'Please check in again.' : 'Check in with your class to use this.') + '</b><div class="sub" style="margin:4px 0 8px">You need your class, school ID and PIN. Guests can use the lessons, but not the Class Wall.</div><button type="button" class="go" data-act="login" style="background:#1F4E8C;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;min-height:44px">Check in</button></div>';
+    return '<div class="card"><b>' + (expired ? 'Please check in again.' : 'Check in with your class to use this.') + '</b><div class="sub" style="margin:4px 0 8px">You need your class, school ID and PIN. Guests can use the lessons, but not the Class Wall.</div><button type="button" class="go" data-act="login" style="background:#1F4E8C;color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;min-height:44px">Check in</button></div>';
   }
   function mayUse() {                                   // null = fine, otherwise the reason
     var p = EC.profile();

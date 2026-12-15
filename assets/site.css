@@ -8,7 +8,7 @@ header.top h1{margin:0 0 4px;font-size:24px}header.top p{margin:0;opacity:.92;fo
 .card h2{margin:0 0 8px;font-size:19px;color:var(--blue)}
 .pts{background:#fff8dc;border:2px solid #e6c34a;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.btn{display:block;text-decoration:none;background:var(--soft);color:var(--blue);border:1px solid #b7cdee;border-radius:10px;padding:10px 12px;font-weight:700}
+.btn{display:block;text-decoration:none;background:var(--soft);color:var(--blue);border:1px solid #b7cdee;border-radius:12px;padding:10px 12px;font-weight:700}
 .btn small{display:block;font-weight:400;color:var(--muted);font-size:14px}
 .btn:hover{background:#dbe8fa}
 .btn.main{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.main small{color:#dbe6f7}

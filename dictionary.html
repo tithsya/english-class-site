@@ -12,7 +12,7 @@
    sticky look-up bar, entries as ruled rows; red marks key language exactly as on the Language sheets. */
 :root{
   --bg:#f5f7fb; --surface:#ffffff; --ink:#14213d; --muted:#5a667f; --line:#d9e0ec;
-  --navy:#1b3a8c; --navy-ink:#ffffff; --chip:#e8eefa; --key:#c4122f; --key-bg:#fdeaec; --ok:#1f7a4d;
+  --navy:#1F4E8C; --navy-ink:#ffffff; --chip:#e8eefa; --key:#c4122f; --key-bg:#fdeaec; --ok:#1f7a4d;
   --f-display:"Bricolage Grotesque","Noto Sans",system-ui,sans-serif;
   --f-body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-km:"Hanuman","Noto Sans Khmer","Khmer OS","Leelawadee UI",serif;
@@ -444,6 +444,7 @@ html.mini .bar{top:0}
 .vr.x.irr .vh b{color:var(--key)}
 html.mini #levels{display:none}
 .vr .vs mark{background:var(--key-bg);color:var(--key);border-radius:3px;padding:0 2px}
+.chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}
 </style>
 
 </head>
