@@ -6,6 +6,14 @@
   var soft = me && me.hasAttribute('data-soft');          // dictionary: no blocking pop-up
   var MINI = /[?&]mini=1/.test(location.search);          // the dictionary inside the small pop-up: no tracking, no bar
   var ROOT = new URL('../', me.src).href;                 // site root (this file lives in /assets/)
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+  var ICON = {
+    dict: SV('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'),
+    ask: SV('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8"/><path d="M12 17h.01"/>'),
+    home: SV('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>'),
+    lesson: SV('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
+    wall: SV('<path d="M4 5h16v11H10l-4 4v-4H4z"/>')
+  };
   var page = location.href.slice(ROOT.length).split(/[?#]/)[0];    // e.g. g9/practice1-unit1a.html (folder included, so grades never clash)
   if (!page || /\/$/.test(page)) page += 'index.html';
 
@@ -395,7 +403,7 @@
   function undock() { var d = document.getElementById('ec-dock'); if (d && !d.children.length) { d.remove(); document.body.classList.remove('ec-has-dock'); } }
   function miniButton() {
     if (MINI || /^dictionary/.test(page) || document.getElementById('ec-dbtn')) return;   // on every page except the dictionary itself
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud'; b.innerHTML = '<span class="ic">📖</span>Dictionary';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud'; b.innerHTML = ICON.dict + '<span>Dictionary</span>';
     b.onclick = openMini; dock().appendChild(b);
     document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
   }
@@ -444,11 +452,17 @@
     'html.ec-read .btn,html.ec-read .act,html.ec-read button.main,html.ec-read .go,html.ec-read .ghost{border-radius:12px}' +
     'html.ec-read select{min-height:40px}html.ec-read label.opt{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}html.ec-read .pt label{display:flex;align-items:center;min-height:40px}html.ec-read input[type=radio],html.ec-read input[type=checkbox]{width:20px;height:20px;margin-right:6px;flex:none}' +
     '.kmc{position:relative}.kmc::after{content:"";position:absolute;inset:-12px -8px}' +
-    '#ec-dock{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;gap:8px;justify-content:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d0d7e2;box-shadow:0 -3px 12px rgba(0,0,0,.12)}' +
-    '#ec-dock>*{flex:1 1 0;max-width:190px;min-height:52px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:12px;font:700 12.5px/1.2 Helvetica,Arial,sans-serif;text-decoration:none;cursor:pointer;padding:4px 2px}' +
-    '#ec-dock .ic{font-size:21px;line-height:1}#ec-dbtn{order:1;background:#EAF1FB;color:#1F4E8C}#ec-askf{order:2;background:#e6f5ec;color:#14663c}#ec-wallf{order:3;background:#f1e9f8;color:#6b3590}' +
-    'body.ec-has-dock{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.ec-has-dock #ec-pill{bottom:calc(68px + env(safe-area-inset-bottom))}body.ec-has-dock #ec-toast{bottom:92px}body.ec-has-dock #ec-ed{bottom:calc(66px + env(safe-area-inset-bottom))}' +
-    '#ec-askf i{position:absolute;top:2px;right:calc(50% - 30px);background:#B3261E;color:#fff;font:700 12px/18px Helvetica,Arial,sans-serif;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}' +
+    '#ec-dock{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;justify-content:center;padding:0 6px env(safe-area-inset-bottom);background:rgba(255,255,255,.96);border-top:1px solid #e4e9f1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
+    '#ec-dock>*{flex:1 1 0;max-width:200px;height:46px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:#1F4E8C;font:600 13px/1 Helvetica,Arial,sans-serif;text-decoration:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}' +
+    '#ec-dock>*:active{background:#EAF1FB}#ec-dock svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#ec-dbtn{order:1}#ec-askf{order:2}#ec-wallf{order:3}' +
+    '#ec-dock>*+*::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:#e4e9f1}' +
+    'body.ec-has-dock{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.ec-has-dock #ec-pill{bottom:calc(56px + env(safe-area-inset-bottom))}body.ec-has-dock #ec-toast{bottom:68px}body.ec-has-dock #ec-ed{bottom:calc(54px + env(safe-area-inset-bottom))}' +
+    '#ec-askf i{background:#B3261E;color:#fff;font:700 11px/16px Helvetica,Arial,sans-serif;min-width:16px;height:16px;border-radius:8px;text-align:center;font-style:normal;padding:0 4px}' +
+    '#ec-bar{background:#fff;border-bottom:1px solid #e6ebf3}#ec-bar a{display:inline-flex;align-items:center;gap:5px}#ec-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#ec-bar .z{border:1px solid #c9d6ea;border-radius:8px;font-weight:600;background:#fff}' +
+    '.card,#ec-cont .pn{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}header.top{border-radius:14px;padding:14px 18px}header.top h1{font-size:22px}.card h2{font-size:18px}' +
+    '#ec-cont .pn h3{background:none!important;border-bottom:0!important;padding:12px 14px 2px;font-size:15px}#ec-cont .pn.news h3,#ec-cont .pn.cls h3{color:#1F4E8C}' +
+    '#ec-cont li a,#ec-cont li.soon,#ec-cont li.cl{background:none;border:0;border-radius:0;border-bottom:1px solid #eef1f6;padding:7px 2px}#ec-cont li:last-child>a,#ec-cont li.cl:last-child,#ec-cont li.soon:last-child{border-bottom:0}#ec-cont li.cl .ci{font-size:17px}' +
+    '#ec-cont a.nw{border:0;border-left:4px solid #e6c34a;border-radius:8px;background:#fffdf3}.btn.main{padding:9px 14px}.btn.main small{font-size:13px}.btn{border-color:#d3def0}' +
     '@media print{#ec-dock,#ec-mini{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1F4E8C;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
@@ -468,9 +482,9 @@
   }
   function navLinks() {
     var h = page === 'index.html' ? '' : '<button type="button" class="z" id="ec-back" title="Back">← Back</button> ';
-    h += '<a href="' + ROOT + 'index.html" title="Home">🏠<span class="t"> Home</span></a>';
-    var l = lessonUrl(); if (l) h += '<a href="' + l + '" title="Lesson">📘 Lesson</a>';
-    return h + '<a href="' + ROOT + 'dictionary.html" id="ec-dic" title="Dictionary and read aloud">📖<span class="t"> Dictionary</span></a>';
+    h += '<a href="' + ROOT + 'index.html" title="Home">' + ICON.home + '<span class="t"> Home</span></a>';
+    var l = lessonUrl(); if (l) h += '<a href="' + l + '" title="Lesson">' + ICON.lesson + ' Lesson</a>';
+    return h;                                                       // the Dictionary lives in the bottom bar now
   }
   function wireBack() {
     var b = document.getElementById('ec-back'); if (b) b.onclick = goBack;
@@ -750,7 +764,7 @@
     var ok = !MINI && !/^dictionary|^wall\.html/.test(page) && tracked() && profile.wall === true && !!profile.tok;
     if (!ok) { if (old) { old.remove(); undock(); } return; }
     if (old) return;
-    var a = document.createElement('a'); a.id = 'ec-wallf'; a.href = ROOT + 'wall.html'; a.title = 'Class Wall'; a.setAttribute('aria-label', 'Class Wall'); a.innerHTML = '<span class="ic">💬</span>Class Wall';
+    var a = document.createElement('a'); a.id = 'ec-wallf'; a.href = ROOT + 'wall.html'; a.title = 'Class Wall'; a.setAttribute('aria-label', 'Class Wall'); a.innerHTML = ICON.wall + '<span>Class Wall</span>';
     dock().appendChild(a);
   }
   function askButton() {
@@ -758,7 +772,7 @@
     var old = document.getElementById('ec-askf');
     if (MINI || /^dictionary/.test(page) || !canAsk()) { if (old) { old.remove(); undock(); } return; }
     if (!old) {
-      var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-askf'; b.title = 'Ask the teacher'; b.setAttribute('aria-label', 'Ask the teacher'); b.innerHTML = '<span class="ic">🙋</span>Ask teacher';
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-askf'; b.title = 'Ask the teacher'; b.setAttribute('aria-label', 'Ask the teacher'); b.innerHTML = ICON.ask + '<span>Ask teacher</span>';
       b.onclick = function () { askOpen({}); };
       dock().appendChild(b);
     }
