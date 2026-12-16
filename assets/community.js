@@ -59,7 +59,8 @@
     '.cw .av{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}.cw .wn{display:flex;align-items:center;gap:8px;min-width:0}.cw .post .who{align-items:center}',
     '.cw .avp{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px}.cw .avprev{flex:none;padding-top:2px}.cw .avr{flex:1;min-width:0}.cw .avg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.cw .avb{font-size:22px;line-height:1;min-height:42px;border:1px solid #e1e7f1;background:#fff;border-radius:12px;cursor:pointer;padding:0}.cw .avb.on{border:2px solid #1F4E8C;background:#EAF1FB}',
     '.cw .avc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.cw .avd{height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd8e6;cursor:pointer;padding:0}.cw .avd.on{box-shadow:0 0 0 3px #1F4E8C}',
-    '.cw .me{display:flex;align-items:center;gap:12px;margin:2px 2px 4px}.cw .me b{font-size:18px;color:#1F4E8C;display:block}.cw .me .sub{margin:2px 0 0}.cw .me .sub a{color:#1F4E8C}.cw .meav{position:relative;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent}.cw .meav::after{content:"✎";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#1F4E8C;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #f4f6fa}'
+    '.cw .me{display:flex;align-items:center;gap:12px;margin:2px 2px 4px}.cw .me b{font-size:18px;color:#1F4E8C;display:block}.cw .me .sub{margin:2px 0 0}.cw .me .sub a{color:#1F4E8C}.cw .meav{position:relative;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent}.cw .meav::after{content:"✎";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#1F4E8C;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #f4f6fa}',
+    '.cw .avph{margin-top:10px}.cw .avup{display:inline-flex;align-items:center;gap:6px;border:1px solid #1F4E8C;color:#1F4E8C;background:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;cursor:pointer}.cw .avph .sub{margin-top:6px;font-size:13px}.cw .phw{display:flex;align-items:center;gap:6px;color:#8a5a00;font-size:13px;font-weight:600;margin-top:4px}.cw .phw svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .phw.no{color:#B3261E}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -187,19 +188,25 @@
   var ANIMALS = ['🐶','🐱','🐰','🐼','🦊','🐯','🐨','🐸','🐵','🦁','🐮','🐷','🐥','🦄','🐙','🐢','🐬','🦋','🐝','🐞','🦉','🐘','🦒','🐳'];
   var COLORS = ['#FFD0CC','#FFDDB8','#FFF0A8','#DDF0A8','#BFEBC6','#B3EADF','#BFE3F8','#BFD0F8','#D6C4F3','#F8C6E2','#E3CDB8','#D5DAE4'];
   function avParse(k) { var m = String(k || '').match(/^a(\d+)c(\d+)$/); return m ? { n: +m[1], c: +m[2] } : null; }
+  var PHC = {}, PHTRY = {};
+  function phKey(nick, ver) { var p = EC.profile(); return 'ec_ph_' + (p && p.cls || '') + '_' + nick + '_' + ver; }
+  function phGet(nick, ver) { var k = nick + '|' + ver; if (!PHC[k]) { var v = EC.lsGet(phKey(nick, ver)); if (v) PHC[k] = v; } return PHC[k] || ''; }
   function avHtml(k, nick, size) {
-    var a = avParse(k), st = size ? ' style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .58) + 'px;' : ' style="';
-    if (a && ANIMALS[a.n - 1]) return '<span class="av"' + st + 'background:' + (COLORS[a.c - 1] || COLORS[0]) + '">' + ANIMALS[a.n - 1] + '</span>';
-    var h = 0, t = String(nick || '?'); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 12;      // no avatar yet: a coloured circle with the first letter
-    return '<span class="av"' + st + 'background:' + COLORS[h] + ';font-weight:700;color:#1F4E8C">' + esc(Array.from(t)[0] || '?').toUpperCase() + '</span>';
+    var a = avParse(k), pm = /^p(\d+)$/.exec(String(k || '')), sz = size ? 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .58) + 'px;' : '';
+    if (pm) { var d = phGet(nick, pm[1]); if (d) return '<span class="av" style="' + sz + 'background:#e8eef8 url(data:image/jpeg;base64,' + d + ') center/cover"></span>'; }
+    if (a && ANIMALS[a.n - 1]) return '<span class="av" style="' + sz + 'background:' + (COLORS[a.c - 1] || COLORS[0]) + '">' + ANIMALS[a.n - 1] + '</span>';
+    var h = 0, t = String(nick || '?'); for (var q = 0; q < t.length; q++) h = (h * 31 + t.charCodeAt(q)) % 12;      // no avatar yet: a coloured circle with the first letter
+    return '<span class="av"' + (pm ? ' data-ph="' + esc(t) + '|' + pm[1] + '"' : '') + ' style="' + sz + 'background:' + COLORS[h] + ';font-weight:700;color:#1F4E8C">' + esc(Array.from(t)[0] || '?').toUpperCase() + '</span>';
   }
-  var AVS = { n: 1, c: 1, set: false };
-  function avInit(force, key) { if (AVS.set && !force) return; var a = avParse(key); AVS.n = a ? a.n : 1 + Math.floor(Math.random() * 24); AVS.c = a ? a.c : 1 + Math.floor(Math.random() * 12); AVS.set = true; }
+  var AVS = { n: 1, c: 1, set: false, photo: '', pv: '' };
+  function avInit(force, key) { if (AVS.set && !force) return; AVS.photo = ''; AVS.pv = ''; var a = avParse(key); AVS.n = a ? a.n : 1 + Math.floor(Math.random() * 24); AVS.c = a ? a.c : 1 + Math.floor(Math.random() * 12); AVS.set = true; }
   function avKey() { return 'a' + AVS.n + 'c' + AVS.c; }
+  function avPrev() { return AVS.pv ? '<span class="av" style="width:60px;height:60px;background:#e8eef8 url(' + AVS.pv + ') center/cover"></span>' : avHtml(avKey(), '', 60); }
   function avPicker() {
-    return '<div class="avp"><div class="avprev" id="avprev">' + avHtml(avKey(), '', 60) + '</div><div class="avr"><div class="avg">' +
+    return '<div class="avp"><div class="avprev" id="avprev">' + avPrev() + '</div><div class="avr"><div class="avg">' +
       ANIMALS.map(function (e, i) { return '<button type="button" class="avb' + (i + 1 === AVS.n ? ' on' : '') + '" data-act="avn" data-i="' + (i + 1) + '">' + e + '</button>'; }).join('') +
-      '</div><div class="avc">' + COLORS.map(function (c, i) { return '<button type="button" class="avd' + (i + 1 === AVS.c ? ' on' : '') + '" style="background:' + c + '" data-act="avc" data-i="' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>'; }).join('') + '</div></div></div>';
+      '</div><div class="avc">' + COLORS.map(function (c, i) { return '<button type="button" class="avd' + (i + 1 === AVS.c ? ' on' : '') + '" style="background:' + c + '" data-act="avc" data-i="' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
+      '<div class="avph"><label class="avup" for="av-file">📷 Use my own photo</label><input type="file" id="av-file" accept="image/*" hidden><div class="sub" id="av-phn">Any photo you like. Your teacher checks it first.</div></div></div></div>';
   }
   var NICK_MSG = {
     'unknown action': 'Avatars are not switched on yet. Please try again later.',
@@ -216,6 +223,7 @@
         '<li>Write in English. Be kind.<span class="kh">សរសេរជាភាសាអង់គ្លេស។ និយាយពាក្យសុភាព។</span></li>' +
         '<li>Never write your phone number, address or social media.<span class="kh">កុំសរសេរលេខទូរស័ព្ទ អាសយដ្ឋាន ឬគណនីបណ្តាញសង្គមរបស់អ្នក។</span></li>' +
         '<li>Your teacher reads every post before your classmates can see it.<span class="kh">គ្រូអានរាល់សាររបស់អ្នក មុនពេលមិត្តរួមថ្នាក់អាចមើលឃើញ។</span></li>' +
+        '<li>Your avatar can be any photo you like. Your teacher checks it first.<span class="kh">អ្នកអាចប្រើរូបថតអ្វីក៏បាន ជារូបតំណាងរបស់អ្នក។ គ្រូនឹងពិនិត្យជាមុន។</span></li>' +
         '<li>Use your nickname, not your real name.<span class="kh">ប្រើឈ្មោះហៅក្រៅ មិនមែនឈ្មោះពិតរបស់អ្នកទេ។</span></li>' +
         '<li>You can write about anything: your day, family, hobbies, food, music, sport.<span class="kh">អ្នកអាចសរសេរអំពីអ្វីក៏បាន ដូចជា ថ្ងៃរបស់អ្នក គ្រួសារ ចំណូលចិត្ត អាហារ តន្ត្រី កីឡា។</span></li>' +
         '<li>Say something kind to a classmate.<span class="kh">និយាយពាក្យល្អៗជូនមិត្តរួមថ្នាក់។</span></li></ul></details>';
@@ -280,7 +288,8 @@
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
       if (!W.nick) { show(nickCard(false) + rulesCard()); return; }
-      h += '<div class="me"><button type="button" class="meav" data-act="avchange" aria-label="Change avatar" title="Change avatar">' + avHtml(W.av, W.nick, 46) + '</button><div><b>' + esc(W.nick) + '</b><div class="sub"><a href="#" data-act="avchange">Change avatar</a>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div></div></div>';
+      h += '<div class="me"><button type="button" class="meav" data-act="avchange" aria-label="Change avatar" title="Change avatar">' + avHtml(W.av, W.nick, 46) + '</button><div><b>' + esc(W.nick) + '</b><div class="sub"><a href="#" data-act="avchange">Change avatar</a>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div>' +
+        (W.ph === 'Waiting' ? '<div class="phw">' + IC.clock + 'Photo waiting for your teacher</div>' : W.ph === 'Hide' ? '<div class="phw no">Your last photo was not accepted. You can try another.</div>' : '') + '</div></div>';
       h += '<div class="card"><h2>Share something in English</h2><div class="sub">Write about anything you like. It is your class wall.</div>' +
         '<div class="chips">' + TOPICS.map(function (t, i) { return '<button type="button" class="chip tool" data-act="topic" data-i="' + i + '">' + t[0] + '</button>'; }).join('') + '</div></div>';
       if (pr) h += '<div class="task"><span class="sub">💡 Idea for this week (you can choose your own topic)</span><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') + '</div>';
@@ -307,7 +316,7 @@
       thisWeek.forEach(function (p) { h += postHtml(p, false); });
       if (earlier.length) { h += '<div class="grp2">Earlier</div>'; earlier.forEach(function (p) { h += postHtml(p, p.star); }); }
       h += rulesCard();
-      show(h);
+      show(h); loadPhotos();
       var t = $('#cw-text', root); if (t) { updateCount(); }
     }
     function updateCount() { var t = $('#cw-text', root), c = $('#cw-cnt', root); if (justSent && t && t.value) { justSent = false; var sm = $('#cw-msg', root); if (sm && sm.classList.contains('sent')) { sm.innerHTML = ''; sm.className = 'msg'; } } if (t && c) c.textContent = t.value.length + ' / 240'; if (t) EC.lsSet(draftKey(), t.value); }
@@ -348,7 +357,7 @@
         else box.innerHTML = '<div class="sub">' + esc(needLogin(r) ? 'Please check in again.' : errText(r)) + '</div>';
       }).catch(function () { box.innerHTML = '<div class="sub">Cannot reach the server.</div>'; });
     }
-    function replacePost(p) { var el = document.getElementById('p-' + p.id); if (el) { var d = document.createElement('div'); d.innerHTML = postHtml(p, !!p.star && p.w === W.week); el.replaceWith(d.firstChild); } }
+    function replacePost(p) { var el = document.getElementById('p-' + p.id); if (el) { var d = document.createElement('div'); d.innerHTML = postHtml(p, !!p.star && p.w === W.week); el.replaceWith(d.firstChild); loadPhotos(); } }
     function send() {
       var ta = $('#cw-text', root), btn = $('#cw-send', root), msg = $('#cw-msg', root), t = ta.value.replace(/\s+/g, ' ').trim();
       if (t.length < 2) { setMsg(msg, 'Please write your sentence first.', 'bad'); return; }
@@ -362,7 +371,50 @@
         setMsg(msg, errText(r), 'bad');
       }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your sentence is still here. Try again.', 'bad'); });
     }
+    function avNoPhoto() { if (AVS.photo) { AVS.photo = ''; AVS.pv = ''; var n = $('#av-phn', root); if (n) n.textContent = 'Any photo you like. Your teacher checks it first.'; } }
+    function photoPick(file) {
+      var n = $('#av-phn', root); if (!file || !n) return;
+      if (!/^image\//.test(file.type || 'image/')) { n.textContent = 'Please choose a photo.'; return; }
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var S = 160, c = document.createElement('canvas'), x; c.width = c.height = S; x = c.getContext('2d');
+        var m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = (img.height - m) / 2;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(img, sx, sy, m, m, 0, 0, S, S); URL.revokeObjectURL(url);
+        var d = c.toDataURL('image/jpeg', 0.72); if (d.length > 30000) d = c.toDataURL('image/jpeg', 0.5);
+        AVS.photo = d.split(',')[1]; AVS.pv = d; AVS.set = true; avPick(); n.textContent = 'Photo ready. Press Save. Your teacher checks it first.';
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); n.textContent = 'This photo cannot be opened. Please choose a JPG or PNG photo.'; };
+      img.src = url;
+    }
+    function loadPhotos() {
+      var need = {}; [].forEach.call(root.querySelectorAll('[data-ph]'), function (el) { var k = el.getAttribute('data-ph'); if (!PHTRY[k] && !phGet(k.split('|')[0], k.split('|')[1])) need[k] = 1; });
+      var keys = Object.keys(need).slice(0, 24); if (!keys.length) { fillPhotos(); return; }
+      keys.forEach(function (k) { PHTRY[k] = 1; });
+      var names = keys.map(function (k) { return k.split('|')[0]; });
+      for (var i = 0; i < names.length; i += 8) (function (part) {
+        EC.api('photos', { n: part.join(',') }).then(function (r) {
+          if (r && r.ok && r.ph) Object.keys(r.ph).forEach(function (nm) { var o = r.ph[nm]; PHC[nm + '|' + o.v] = o.d; try { EC.lsSet(phKey(nm, o.v), o.d); } catch (e) {} });
+          fillPhotos();
+        }).catch(function () {});
+      })(names.slice(i, i + 8));
+    }
+    function fillPhotos() {
+      [].forEach.call(root.querySelectorAll('[data-ph]'), function (el) {
+        var k = el.getAttribute('data-ph').split('|'), d = phGet(k[0], k[1]);
+        if (d) { el.removeAttribute('data-ph'); el.textContent = ''; el.style.background = '#e8eef8 url(data:image/jpeg;base64,' + d + ') center/cover'; }
+      });
+    }
     function avSave() {
+      if (AVS.photo) {
+        var pm = $('#cw-nm', root), pb = $('#cw-ns', root); pb.disabled = true; setMsg(pm, 'Sending…');
+        EC.api('ph_set', { img: AVS.photo }).then(function (r) {
+          pb.disabled = false;
+          if (r && r.ok) { W.ph = 'Waiting'; AVS.photo = ''; AVS.pv = ''; AVS.set = false; render(); load(true); return; }
+          if (needLogin(r)) { show(loginBox(r.error)); return; }
+          setMsg(pm, r && r.error === 'photo' ? 'This photo cannot be used. Please try another one.' : r && r.error === 'slow' ? 'Too many tries. Please wait one hour.' : (NICK_MSG[r && r.error] || errText(r)), 'bad');
+        }).catch(function () { pb.disabled = false; setMsg(pm, 'Cannot reach the server. Try again.', 'bad'); });
+        return;
+      }
       var m = $('#cw-nm', root), btn = $('#cw-ns', root); btn.disabled = true; setMsg(m, 'Saving…');
       EC.api('av_set', { av: avKey() }).then(function (r) {
         btn.disabled = false;
@@ -372,7 +424,7 @@
       }).catch(function () { btn.disabled = false; setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
     }
     function avPick() {
-      var pv = $('#avprev', root); if (pv) pv.innerHTML = avHtml(avKey(), '', 60);
+      var pv = $('#avprev', root); if (pv) pv.innerHTML = avPrev();
       [].forEach.call(root.querySelectorAll('.avb'), function (b) { b.classList.toggle('on', +b.getAttribute('data-i') === AVS.n); });
       [].forEach.call(root.querySelectorAll('.avd'), function (b) { b.classList.toggle('on', +b.getAttribute('data-i') === AVS.c); });
     }
@@ -384,6 +436,7 @@
         btn.disabled = false;
         if (r && r.ok) {
           W.nick = r.nick; W.av = r.av || avKey(); AVS.set = false; W.nleft = r.left || 0; W.nuntil = r.until || 0; try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {}
+          if (AVS.photo) { var ph0 = AVS.photo; AVS.photo = ''; AVS.pv = ''; EC.api('ph_set', { img: ph0 }).then(function (rr) { if (rr && rr.ok) { W.ph = 'Waiting'; render(); } }).catch(function () {}); }
           render();                                                    // no waiting: show the wall with the new name, refresh quietly
           load(true); return;
         }
@@ -413,11 +466,12 @@
       else if (a === 'nickchange') { show(nickCard(true) + rulesCard()); }
       else if (a === 'avchange') { show(nickCard('av')); }
       else if (a === 'avsave') avSave();
-      else if (a === 'avn') { AVS.n = +b.getAttribute('data-i'); AVS.set = true; avPick(); }
-      else if (a === 'avc') { AVS.c = +b.getAttribute('data-i'); AVS.set = true; avPick(); }
+      else if (a === 'avn') { AVS.n = +b.getAttribute('data-i'); AVS.set = true; avNoPhoto(); avPick(); }
+      else if (a === 'avc') { AVS.c = +b.getAttribute('data-i'); AVS.set = true; avNoPhoto(); avPick(); }
       else if (a === 'nickno') { AVS.set = false; render(); }
     });
     on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); });
+    on(root, 'change', function (e) { if (e.target.id === 'av-file') photoPick(e.target.files && e.target.files[0]); });
     window.addEventListener('ec-checkin', function () { load(); });
     clearInterval(timer);
     timer = setInterval(function () { var t = $('#cw-text', root); if (document.visibilityState !== 'visible' || !W || !W.nick || (t && (t === document.activeElement || t.value.trim()))) return; load(true); }, 60000);
