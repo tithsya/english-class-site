@@ -58,7 +58,8 @@
     '.cw .msg.sent{display:flex;align-items:center;gap:8px;color:#8a5a00;font-weight:600;font-size:14px;background:#fff6dd;border-radius:10px;padding:8px 10px}.cw .msg.sent svg,.cw .stt.w svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .stt.w{display:inline-flex;align-items:center;gap:5px}.cw .nkc{text-align:center;margin:6px 0 0}.cw .nkc a{color:#5b6780;font-size:13px}',
     '.cw .av{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}.cw .wn{display:flex;align-items:center;gap:8px;min-width:0}.cw .post .who{align-items:center}',
     '.cw .avp{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px}.cw .avprev{flex:none;padding-top:2px}.cw .avr{flex:1;min-width:0}.cw .avg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.cw .avb{font-size:22px;line-height:1;min-height:42px;border:1px solid #e1e7f1;background:#fff;border-radius:12px;cursor:pointer;padding:0}.cw .avb.on{border:2px solid #1F4E8C;background:#EAF1FB}',
-    '.cw .avc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.cw .avd{height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd8e6;cursor:pointer;padding:0}.cw .avd.on{box-shadow:0 0 0 3px #1F4E8C}'
+    '.cw .avc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.cw .avd{height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd8e6;cursor:pointer;padding:0}.cw .avd.on{box-shadow:0 0 0 3px #1F4E8C}',
+    '.cw .me{display:flex;align-items:center;gap:12px;margin:2px 2px 4px}.cw .me b{font-size:18px;color:#1F4E8C;display:block}.cw .me .sub{margin:2px 0 0}.cw .me .sub a{color:#1F4E8C}.cw .meav{position:relative;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent}.cw .meav::after{content:"✎";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#1F4E8C;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #f4f6fa}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -201,6 +202,7 @@
       '</div><div class="avc">' + COLORS.map(function (c, i) { return '<button type="button" class="avd' + (i + 1 === AVS.c ? ' on' : '') + '" style="background:' + c + '" data-act="avc" data-i="' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>'; }).join('') + '</div></div></div>';
   }
   var NICK_MSG = {
+    'unknown action': 'Avatars are not switched on yet. Please try again later.',
     avtaken: 'A classmate already has this avatar. Please choose another animal or colour.',
     space: 'Use one word with no spaces.', chars: 'Use English letters, Khmer letters and numbers only.', letters: 'Add at least one letter.', length: 'Use 2 to 12 letters or numbers.',
     reserved: 'Please choose a different nickname.', taken: 'This nickname is already used. Please choose another nickname.', locked: 'Your nickname is locked now. Ask your teacher if you need help.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
@@ -278,6 +280,7 @@
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
       if (!W.nick) { show(nickCard(false) + rulesCard()); return; }
+      h += '<div class="me"><button type="button" class="meav" data-act="avchange" aria-label="Change avatar" title="Change avatar">' + avHtml(W.av, W.nick, 46) + '</button><div><b>' + esc(W.nick) + '</b><div class="sub"><a href="#" data-act="avchange">Change avatar</a>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div></div></div>';
       h += '<div class="card"><h2>Share something in English</h2><div class="sub">Write about anything you like. It is your class wall.</div>' +
         '<div class="chips">' + TOPICS.map(function (t, i) { return '<button type="button" class="chip tool" data-act="topic" data-i="' + i + '">' + t[0] + '</button>'; }).join('') + '</div></div>';
       if (pr) h += '<div class="task"><span class="sub">💡 Idea for this week (you can choose your own topic)</span><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') + '</div>';
@@ -286,7 +289,7 @@
       if (pr && pr.bank.length) h += '<div class="sub" style="margin-top:6px">Word bank:</div><div class="chips">' + pr.bank.map(function (s, i) { return '<button type="button" class="chip bank" data-act="bank" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
       h += '<div class="chips"><button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div>';
       h += '<textarea id="cw-text" maxlength="240" placeholder="Write your sentence in English…">' + esc(keep) + '</textarea>' +
-        '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Send to my teacher</button></div>' +
+        '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Post</button></div>' +
         '<div class="msg' + (justSent ? ' sent' : '') + '" id="cw-msg">' + (justSent ? sentHtml() : '') + '</div></div>';
       var mine = (W.mine || []);
       if (mine.length) {
@@ -304,7 +307,6 @@
       thisWeek.forEach(function (p) { h += postHtml(p, false); });
       if (earlier.length) { h += '<div class="grp2">Earlier</div>'; earlier.forEach(function (p) { h += postHtml(p, p.star); }); }
       h += rulesCard();
-      h += '<div class="sub nkc">' + (W.nleft > 0 ? '<a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a> · ' : '') + '<a href="#" data-act="avchange">Change avatar</a></div>';
       show(h);
       var t = $('#cw-text', root); if (t) { updateCount(); }
     }
