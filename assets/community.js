@@ -45,7 +45,15 @@
     '#ec-askp .cnt{background:#e3ecf9;color:#1F4E8C;border-radius:10px;padding:0 8px;font-size:13px}#ec-askp .qa.wait{border-left:5px solid #e6c34a}#ec-askp .qa.done{border-left:5px solid #1B7F4B}#ec-askp .qa.fresh{background:#f1fbf5;box-shadow:0 0 0 2px #bfe5cf}#ec-askp .qq{font-weight:600}',
     '#ec-askp .qa .a{display:flex;gap:8px;align-items:flex-start;margin-top:6px}#ec-askp .qa .w{display:flex;gap:8px;align-items:center;margin-top:5px;color:#6f5200;font-size:14px;background:#fff8dc;border-radius:8px;padding:4px 8px}#ec-askp .ic{font-size:20px;line-height:1}#ec-askp em{background:#B3261E;color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px}',
     '#ec-askp details.fold{margin:8px 0;border:1px solid #d0d7e2;border-radius:10px;padding:6px 10px;background:#fff}#ec-askp details.fold summary{cursor:pointer;font-weight:700;color:#1F4E8C;font-size:14.5px}',
-    '@media print{#ec-askp{display:none!important}}'
+    '@media print{#ec-askp{display:none!important}}',
+    '.cw .fr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;min-height:40px}.cw .rxw{position:relative}',
+    '.cw .rxb{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 Helvetica,Arial,sans-serif;color:#5b6780;background:none;border:0;border-radius:10px;padding:0 10px 0 4px;min-height:40px;cursor:pointer}.cw .rxb svg,.cw .fl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cw .rxb:active{background:#EAF1FB}.cw .rxb.on{padding:0 8px}.cw .rxb .e{font-size:22px;line-height:1}',
+    '.cw .rxpop{position:absolute;left:0;bottom:46px;z-index:5;display:flex;gap:2px;background:#fff;border:1px solid #e1e7f1;border-radius:999px;padding:4px 6px;box-shadow:0 6px 20px rgba(20,40,80,.22)}.cw .rxpop[hidden]{display:none}.cw .rxpop button{font-size:26px;line-height:1;width:46px;height:46px;border:0;background:none;border-radius:50%;cursor:pointer;padding:0}.cw .rxpop button:active,.cw .rxpop button.sel{background:#EAF1FB}',
+    '.cw .rxs{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#5b6780;font:600 14px/1 Helvetica,Arial,sans-serif;min-height:40px;padding:0 4px 0 8px;cursor:pointer;border-radius:10px}.cw .rxs:active{background:#EAF1FB}.cw .rcs{display:inline-flex}.cw .rcs i{font-style:normal;font-size:14px;line-height:1;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1px #dbe3f0;display:inline-flex;align-items:center;justify-content:center;margin-left:-7px;background:#f3f7fd}.cw .rcs i:first-child{margin-left:0}',
+    '.cw .wbox{margin-top:6px;background:#f7f9fd;border:0;border-radius:10px}.cw .wr{display:flex;gap:8px;align-items:baseline}.cw .wr .we{font-size:17px}',
+    '.cw .fl{display:flex;align-items:center;justify-content:center;gap:8px;color:#5b6780;font-size:13px;margin-top:10px;background:#f4f7fc;border-radius:12px;padding:8px 6px}.cw .fl span{display:inline-flex;align-items:center;gap:4px;font-weight:600}.cw .fl .wt{color:#a8680a}.cw .fl b{color:#b7c3d8;font-size:16px}',
+    '.cw .msg:empty{display:none}',
+    '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -215,16 +223,25 @@
         '<input id="cw-nick" maxlength="24" autocomplete="off" autocapitalize="off" value="' + (change ? esc(W.nick) : '') + '" placeholder="2 to 12 letters or numbers (English or Khmer)">' +
         '<div class="msg" id="cw-nm"></div><div class="row"><button type="button" class="go" data-act="nicksave" id="cw-ns">Save</button>' + (change ? '<button type="button" class="ghost" data-act="nickno">Cancel</button>' : '') + '</div></div>';
     }
+    var IC = {
+      smile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>',
+      pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',
+      clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="10" r="2.3"/><path d="M17 14.5c2.5 0 4 1.7 4 4.5"/></svg>'
+    };
     function postHtml(p, isStar) {
-      var rx = '';
-      RX.forEach(function (r) {
-        var n = (p.r && p.r[r[0]]) || 0;
-        if (p.own) { if (n) rx += '<button type="button" class="ro" data-act="who" data-p="' + esc(p.id) + '" title="Who? ' + esc(r[2]) + '">' + r[1] + ' ' + n + '</button>'; }
-        else rx += '<button type="button" class="' + (p.my === r[0] ? 'me' : '') + '" data-act="react" data-p="' + esc(p.id) + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + (n ? ' ' + n : '') + '</button>';
-      });
-      var total = 0; RX.forEach(function (r) { total += (p.r && p.r[r[0]]) || 0; });
-      var wh = total ? '<div class="whol"><button type="button" class="lk" data-act="who" data-p="' + esc(p.id) + '">👥 Who reacted (' + total + ')</button><div class="wbox" id="wb-' + esc(p.id) + '" hidden></div></div>' : '';
-      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + esc(p.id) + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div><div class="rx">' + rx + '</div>' + wh + '</div>';
+      var id = esc(p.id), total = 0, list = [];
+      RX.forEach(function (r) { var n = (p.r && p.r[r[0]]) || 0; if (n) { total += n; list.push([r, n]); } });
+      list.sort(function (x, y) { return y[1] - x[1]; });
+      var mine = '';
+      if (!p.own) {
+        var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
+        mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-act="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : IC.smile + '<span>React</span>') + '</button>' +
+          '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '</button>'; }).join('') + '</div></div>';
+      } else mine = '<span></span>';
+      var sum = total ? '<button type="button" class="rxs" data-act="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
+      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
+        '<div class="fr">' + mine + sum + '</div><div class="wbox" id="wb-' + id + '" hidden></div></div>';
     }
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
@@ -238,7 +255,8 @@
       h += '<div class="chips"><button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div>';
       h += '<textarea id="cw-text" maxlength="240" placeholder="Write your sentence in English…">' + esc(keep) + '</textarea>' +
         '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Send to my teacher</button></div>' +
-        '<div class="msg" id="cw-msg"></div><div class="sub">Your teacher reads it first. Then your classmates can see it. Posting as <b>' + esc(W.nick) + '</b>.' + (W.nleft > 0 ? ' <a href="#" data-act="nickchange" style="color:#1F4E8C">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div></div>';
+        '<div class="msg" id="cw-msg"></div><div class="fl"><span>' + IC.pen + 'Write</span><b>›</b><span class="wt">' + IC.clock + 'Teacher checks</span><b>›</b><span>' + IC.users + 'Class sees</span></div>' +
+        '<div class="sub" style="margin-top:8px">Posting as <b>' + esc(W.nick) + '</b>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange" style="color:#1F4E8C">Change (' + W.nleft + ' left)</a>' : '') + '</div></div>';
       var mine = (W.mine || []);
       if (mine.length) {
         h += '<div class="grp2">My posts</div>';
@@ -250,7 +268,6 @@
       }
       var stars = W.posts.filter(function (p) { return p.star && p.w === W.week; }), thisWeek = W.posts.filter(function (p) { return p.w === W.week && !(p.star); }), earlier = W.posts.filter(function (p) { return p.w !== W.week && !p.star || (p.star && p.w !== W.week); });
       h += '<div class="grp2" style="display:flex;justify-content:space-between;align-items:center"><span>Class posts</span><button type="button" class="ghost" data-act="retry" style="font-size:14px;padding:4px 10px">↻ Refresh</button></div>';
-      h += '<div class="legend">' + RX.map(function (r) { return r[1] + ' ' + r[2]; }).join(' · ') + '</div>';
       if (stars.length) { h += '<div class="grp2" style="margin-top:6px">⭐ Star of the week</div>'; stars.forEach(function (p) { h += postHtml(p, true); }); }
       if (!W.posts.length) h += '<div class="card sub">No posts yet. Be the first to say hello! 👋</div>';
       thisWeek.forEach(function (p) { h += postHtml(p, false); });
@@ -287,7 +304,7 @@
       if (!box.hidden) { box.hidden = true; return; }
       function fill(w) {
         var h = '', any = false;
-        RX.forEach(function (r) { var l = w[r[0]]; if (l && l.length) { any = true; h += '<div class="wr"><span>' + r[1] + '</span> <b>' + esc(r[2]) + '</b> · ' + l.map(esc).join(', ') + '</div>'; } });
+        RX.forEach(function (r) { var l = w[r[0]]; if (l && l.length) { any = true; h += '<div class="wr"><span class="we">' + r[1] + '</span>' + l.map(esc).join(', ') + '</div>'; } });
         box.innerHTML = any ? h : '<div class="sub">Nobody yet.</div>'; box.hidden = false;
       }
       if (whoMemo[pid] && Date.now() - whoMemo[pid].t < 30000) { fill(whoMemo[pid].w); return; }
@@ -305,7 +322,7 @@
       btn.disabled = true; setMsg(msg, 'Sending…');
       EC.api('wall_post', { text: t, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
         btn.disabled = false;
-        if (r && r.ok) { ta.value = ''; EC.lsSet(draftKey(), ''); load(true); setTimeout(function () { var m = $('#cw-msg', root); setMsg(m, r.status === 'Fix' ? '' : '✓ Sent. Your teacher will read it first.', 'ok'); }, 400); return; }
+        if (r && r.ok) { ta.value = ''; EC.lsSet(draftKey(), ''); load(true); setTimeout(function () { var m = $('#cw-msg', root); setMsg(m, r.status === 'Fix' ? '' : '✓ Sent. Waiting for your teacher.', 'ok'); }, 400); return; }
         if (needLogin(r)) { show(loginBox(r.error)); return; }
         if (r && r.error === 'nick') { load(); return; }
         setMsg(msg, errText(r), 'bad');
@@ -328,7 +345,9 @@
       }).catch(function () { btn.disabled = false; setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
     }
     on(root, 'click', function (e) {
-      var b = e.target.closest('[data-act]'); if (!b) return; if (b.tagName === 'A') e.preventDefault();
+      var b = e.target.closest('[data-act]'), keep = b && b.getAttribute('data-act') === 'rxopen' ? b.getAttribute('data-p') : '';
+      [].forEach.call(root.querySelectorAll('.rxpop:not([hidden])'), function (el) { if (el.id !== 'rp-' + keep) el.hidden = true; });
+      if (!b) return; if (b.tagName === 'A') e.preventDefault();
       var a = b.getAttribute('data-act');
       if (a === 'login') EC.checkIn();
       else if (a === 'retry') load(a === 'retry' && !!W);
@@ -338,6 +357,7 @@
       else if (a === 'hello') insert('Hello! I am ' + W.nick + '. I like ___.', true);
       else if (a === 'thanks') insert('Thank you, ___, for helping me.', true);
       else if (a === 'send') send();
+      else if (a === 'rxopen') { var pp = document.getElementById('rp-' + b.getAttribute('data-p')); if (pp) pp.hidden = !pp.hidden; }
       else if (a === 'react') react(b);
       else if (a === 'who') showWho(b);
       else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
