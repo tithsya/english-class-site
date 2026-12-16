@@ -55,7 +55,10 @@
     '.cw .msg:empty{display:none}',
     '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}',
     '.cw .post{padding:8px 12px;margin:8px 0}.cw .post .tx{font-size:17px;line-height:1.3;margin:2px 0 2px}.cw .post .who{line-height:1.2}.cw .fr{min-height:32px;margin-top:0}.cw .rxb,.cw .rxs{min-height:32px}.cw .rxb{padding:0 8px 0 0}.cw .rxb svg{width:18px;height:18px}.cw .rxb .e{font-size:20px}.cw .rcs i{width:22px;height:22px;font-size:13px;margin-left:-6px}.cw .rxpop{bottom:38px}.cw .rxpop button{width:44px;height:44px}',
-    '.cw .msg.sent{display:flex;align-items:center;gap:8px;color:#8a5a00;font-weight:600;font-size:14px;background:#fff6dd;border-radius:10px;padding:8px 10px}.cw .msg.sent svg,.cw .stt.w svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .stt.w{display:inline-flex;align-items:center;gap:5px}.cw .nkc{text-align:center;margin:6px 0 0}.cw .nkc a{color:#5b6780;font-size:13px}'
+    '.cw .msg.sent{display:flex;align-items:center;gap:8px;color:#8a5a00;font-weight:600;font-size:14px;background:#fff6dd;border-radius:10px;padding:8px 10px}.cw .msg.sent svg,.cw .stt.w svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .stt.w{display:inline-flex;align-items:center;gap:5px}.cw .nkc{text-align:center;margin:6px 0 0}.cw .nkc a{color:#5b6780;font-size:13px}',
+    '.cw .av{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}.cw .wn{display:flex;align-items:center;gap:8px;min-width:0}.cw .post .who{align-items:center}',
+    '.cw .avp{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px}.cw .avprev{flex:none;padding-top:2px}.cw .avr{flex:1;min-width:0}.cw .avg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.cw .avb{font-size:22px;line-height:1;min-height:42px;border:1px solid #e1e7f1;background:#fff;border-radius:12px;cursor:pointer;padding:0}.cw .avb.on{border:2px solid #1F4E8C;background:#EAF1FB}',
+    '.cw .avc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.cw .avd{height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd8e6;cursor:pointer;padding:0}.cw .avd.on{box-shadow:0 0 0 3px #1F4E8C}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -180,7 +183,25 @@
      ====================================================================== */
   var TOPICS = [['😀 My day', 'Today I '], ['👨‍👩‍👧 My family', 'In my family, '], ['⚽ My hobby', 'I like '], ['🍜 Food', 'My favourite food is '], ['🎵 Music', 'I like listening to '], ['📚 I learned', 'Today I learned '], ['🤝 Advice', 'Can you help me? '], ['🎉 Good news', 'I am happy because ']];
   var RX = [['clap', '👏', 'Great sentence'], ['star', '❤️', 'Love it'], ['me', '😆', 'Fun!'], ['idea', '💡', 'Good idea!'], ['well', '🎉', 'Well done!']];
+  var ANIMALS = ['🐶','🐱','🐰','🐼','🦊','🐯','🐨','🐸','🐵','🦁','🐮','🐷','🐥','🦄','🐙','🐢','🐬','🦋','🐝','🐞','🦉','🐘','🦒','🐳'];
+  var COLORS = ['#FFD0CC','#FFDDB8','#FFF0A8','#DDF0A8','#BFEBC6','#B3EADF','#BFE3F8','#BFD0F8','#D6C4F3','#F8C6E2','#E3CDB8','#D5DAE4'];
+  function avParse(k) { var m = String(k || '').match(/^a(\d+)c(\d+)$/); return m ? { n: +m[1], c: +m[2] } : null; }
+  function avHtml(k, nick, size) {
+    var a = avParse(k), st = size ? ' style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .58) + 'px;' : ' style="';
+    if (a && ANIMALS[a.n - 1]) return '<span class="av"' + st + 'background:' + (COLORS[a.c - 1] || COLORS[0]) + '">' + ANIMALS[a.n - 1] + '</span>';
+    var h = 0, t = String(nick || '?'); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 12;      // no avatar yet: a coloured circle with the first letter
+    return '<span class="av"' + st + 'background:' + COLORS[h] + ';font-weight:700;color:#1F4E8C">' + esc(Array.from(t)[0] || '?').toUpperCase() + '</span>';
+  }
+  var AVS = { n: 1, c: 1, set: false };
+  function avInit(force, key) { if (AVS.set && !force) return; var a = avParse(key); AVS.n = a ? a.n : 1 + Math.floor(Math.random() * 24); AVS.c = a ? a.c : 1 + Math.floor(Math.random() * 12); AVS.set = true; }
+  function avKey() { return 'a' + AVS.n + 'c' + AVS.c; }
+  function avPicker() {
+    return '<div class="avp"><div class="avprev" id="avprev">' + avHtml(avKey(), '', 60) + '</div><div class="avr"><div class="avg">' +
+      ANIMALS.map(function (e, i) { return '<button type="button" class="avb' + (i + 1 === AVS.n ? ' on' : '') + '" data-act="avn" data-i="' + (i + 1) + '">' + e + '</button>'; }).join('') +
+      '</div><div class="avc">' + COLORS.map(function (c, i) { return '<button type="button" class="avd' + (i + 1 === AVS.c ? ' on' : '') + '" style="background:' + c + '" data-act="avc" data-i="' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>'; }).join('') + '</div></div></div>';
+  }
   var NICK_MSG = {
+    avtaken: 'A classmate already has this avatar. Please choose another animal or colour.',
     space: 'Use one word with no spaces.', chars: 'Use English letters, Khmer letters and numbers only.', letters: 'Add at least one letter.', length: 'Use 2 to 12 letters or numbers.',
     reserved: 'Please choose a different nickname.', taken: 'This nickname is already used. Please choose another nickname.', locked: 'Your nickname is locked now. Ask your teacher if you need help.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
   };
@@ -219,11 +240,17 @@
     }
     function untilText(ms) { var d = new Date(ms), h = d.getHours(), m = d.getMinutes(); return WK[d.getDay()] + ' ' + (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' am' : ' pm'); }
     function nickCard(change) {
+      if (change === 'av') {
+        avInit(true, W.av);
+        return '<div class="card nick"><h2>Choose your avatar</h2><div class="sub">Pick an animal and a colour. Nobody else in your class has the same one.</div>' + avPicker() +
+          '<div class="msg" id="cw-nm"></div><div class="row"><button type="button" class="go" data-act="avsave" id="cw-ns">Save</button><button type="button" class="ghost" data-act="nickno">Cancel</button></div></div>';
+      }
+      avInit(false, change ? W.av : '');
       var info = change ? '<div class="warn">You can change your nickname <b>' + W.nleft + ' more time' + (W.nleft > 1 ? 's' : '') + '</b>, until ' + esc(untilText(W.nuntil)) + '. Then it is locked.</div>'
         : '<div class="warn"><b>You can change your nickname 2 times in the first 24 hours.</b> After that it is locked.<span class="kh">អ្នកអាចប្តូរឈ្មោះហៅក្រៅបាន ២ដង ក្នុងរយៈពេល ២៤ម៉ោងដំបូង។ បន្ទាប់ពីនោះ វានឹងត្រូវចាក់សោ។</span></div>';
       return '<div class="card nick"><h2>' + (change ? 'Change your nickname' : 'Choose your nickname') + '</h2><div class="sub">Your classmates will see this name on your posts.</div>' + info +
         '<input id="cw-nick" maxlength="24" autocomplete="off" autocapitalize="off" value="' + (change ? esc(W.nick) : '') + '" placeholder="2 to 12 letters or numbers (English or Khmer)">' +
-        '<div class="msg" id="cw-nm"></div><div class="row"><button type="button" class="go" data-act="nicksave" id="cw-ns">Save</button>' + (change ? '<button type="button" class="ghost" data-act="nickno">Cancel</button>' : '') + '</div></div>';
+        avPicker() + '<div class="msg" id="cw-nm"></div><div class="row"><button type="button" class="go" data-act="nicksave" id="cw-ns">Save</button>' + (change ? '<button type="button" class="ghost" data-act="nickno">Cancel</button>' : '') + '</div></div>';
     }
     var IC = {
       smile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>',
@@ -245,7 +272,7 @@
           '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '</button>'; }).join('') + '</div></div>';
       } else mine = '<span></span>';
       var sum = total ? '<button type="button" class="rxs" data-act="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
-      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
+      return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
         ((!p.own || total) ? '<div class="fr">' + mine + sum + '</div>' : '') + '<div class="wbox" id="wb-' + id + '" hidden></div></div>';
     }
     function render() {
@@ -277,7 +304,7 @@
       thisWeek.forEach(function (p) { h += postHtml(p, false); });
       if (earlier.length) { h += '<div class="grp2">Earlier</div>'; earlier.forEach(function (p) { h += postHtml(p, p.star); }); }
       h += rulesCard();
-      if (W.nleft > 0) h += '<div class="sub nkc"><a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a></div>';
+      h += '<div class="sub nkc">' + (W.nleft > 0 ? '<a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a> · ' : '') + '<a href="#" data-act="avchange">Change avatar</a></div>';
       show(h);
       var t = $('#cw-text', root); if (t) { updateCount(); }
     }
@@ -333,14 +360,28 @@
         setMsg(msg, errText(r), 'bad');
       }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your sentence is still here. Try again.', 'bad'); });
     }
+    function avSave() {
+      var m = $('#cw-nm', root), btn = $('#cw-ns', root); btn.disabled = true; setMsg(m, 'Saving…');
+      EC.api('av_set', { av: avKey() }).then(function (r) {
+        btn.disabled = false;
+        if (r && r.ok) { W.av = r.av; AVS.set = false; (W.posts || []).forEach(function (p) { if (p.own) p.a = r.av; }); try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {} render(); load(true); return; }
+        if (needLogin(r)) { show(loginBox(r.error)); return; }
+        setMsg(m, NICK_MSG[r && r.error] || errText(r), 'bad');
+      }).catch(function () { btn.disabled = false; setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
+    }
+    function avPick() {
+      var pv = $('#avprev', root); if (pv) pv.innerHTML = avHtml(avKey(), '', 60);
+      [].forEach.call(root.querySelectorAll('.avb'), function (b) { b.classList.toggle('on', +b.getAttribute('data-i') === AVS.n); });
+      [].forEach.call(root.querySelectorAll('.avd'), function (b) { b.classList.toggle('on', +b.getAttribute('data-i') === AVS.c); });
+    }
     function nickSave() {
       var inp = $('#cw-nick', root), m = $('#cw-nm', root), btn = $('#cw-ns', root), v = inp.value.trim();
       if (!v) { setMsg(m, 'Type a nickname first.', 'bad'); return; }
       btn.disabled = true; setMsg(m, 'Saving…');
-      EC.api('nick_set', { nick: v }).then(function (r) {
+      EC.api('nick_set', { nick: v, av: avKey() }).then(function (r) {
         btn.disabled = false;
         if (r && r.ok) {
-          W.nick = r.nick; W.nleft = r.left || 0; W.nuntil = r.until || 0; try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {}
+          W.nick = r.nick; W.av = r.av || avKey(); AVS.set = false; W.nleft = r.left || 0; W.nuntil = r.until || 0; try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {}
           render();                                                    // no waiting: show the wall with the new name, refresh quietly
           load(true); return;
         }
@@ -368,7 +409,11 @@
       else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
       else if (a === 'nicksave') nickSave();
       else if (a === 'nickchange') { show(nickCard(true) + rulesCard()); }
-      else if (a === 'nickno') render();
+      else if (a === 'avchange') { show(nickCard('av')); }
+      else if (a === 'avsave') avSave();
+      else if (a === 'avn') { AVS.n = +b.getAttribute('data-i'); AVS.set = true; avPick(); }
+      else if (a === 'avc') { AVS.c = +b.getAttribute('data-i'); AVS.set = true; avPick(); }
+      else if (a === 'nickno') { AVS.set = false; render(); }
     });
     on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); });
     window.addEventListener('ec-checkin', function () { load(); });
