@@ -365,7 +365,7 @@
     d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html' + (q ? '?q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
       '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
     document.body.appendChild(d);
-    var fb = document.getElementById('ec-dbtn'); if (fb) fb.style.display = 'none';
+    var fb = document.getElementById('ec-dock'); if (fb) fb.style.display = 'none';
     var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false;
     if (q && q.length > 200) fr.addEventListener('load', function () { try { fr.contentWindow.postMessage({ ecq: q.slice(0, 60), ect: q.slice(0, 1500) }, location.origin); } catch (e) {} });
     function onAck(ev) { if (ev.origin === location.origin && ev.data && ev.data.ecack) acked = true; }
@@ -387,10 +387,16 @@
     d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
   }
 
+  function dock() {                                                     // the bar at the bottom: Dictionary, Ask the teacher, Class Wall
+    var d = document.getElementById('ec-dock');
+    if (!d) { d = document.createElement('div'); d.id = 'ec-dock'; document.body.appendChild(d); document.body.classList.add('ec-has-dock'); }
+    return d;
+  }
+  function undock() { var d = document.getElementById('ec-dock'); if (d && !d.children.length) { d.remove(); document.body.classList.remove('ec-has-dock'); } }
   function miniButton() {
     if (MINI || /^dictionary/.test(page) || document.getElementById('ec-dbtn')) return;   // on every page except the dictionary itself
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud'; b.innerHTML = '📖';
-    b.onclick = openMini; document.body.appendChild(b);
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud'; b.innerHTML = '<span class="ic">📖</span>Dictionary';
+    b.onclick = openMini; dock().appendChild(b);
     document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
   }
 
@@ -431,18 +437,19 @@
     '#ec-pill{position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;max-width:460px;margin:0 auto;background:#1F4E8C;color:#fff;border-radius:12px;padding:10px 14px;font:15px/1.4 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.3)}' +
     '#ec-pill button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1F4E8C;cursor:pointer;white-space:nowrap}' +
     '#ec-sent{margin:8px 0;padding:8px 12px;border-radius:10px;background:#e6f5ec;color:#1B7F4B;font-weight:700;font-size:15px}' +
-    '#ec-dbtn{position:fixed;right:12px;bottom:76px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1F4E8C;color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
     '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1F4E8C;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
 'html.ec-read body{font-size:17px}html.ec-read .wrap{max-width:860px}' +
     'html.ec-read .btn,html.ec-read .act,html.ec-read button.main,html.ec-read .go,html.ec-read .ghost{border-radius:12px}' +
-    'html.ec-read select{min-height:40px}html.ec-read label.opt{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}html.ec-read .pt label{display:flex;align-items:center;min-height:40px}html.ec-read input[type=radio],html.ec-read input[type=checkbox]{width:20px;height:20px;margin-right:6px}' +
+    'html.ec-read select{min-height:40px}html.ec-read label.opt{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}html.ec-read .pt label{display:flex;align-items:center;min-height:40px}html.ec-read input[type=radio],html.ec-read input[type=checkbox]{width:20px;height:20px;margin-right:6px;flex:none}' +
     '.kmc{position:relative}.kmc::after{content:"";position:absolute;inset:-12px -8px}' +
-    '#ec-askf{position:fixed;right:12px;bottom:138px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#1B7F4B;color:#fff;font-size:25px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
-    '#ec-wallf{position:fixed;right:12px;bottom:200px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:#7b3fa0;color:#fff;font-size:24px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;text-decoration:none}' +
-    '#ec-askf i{position:absolute;top:-3px;right:-3px;background:#B3261E;color:#fff;font:700 12px/18px Helvetica,Arial,sans-serif;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}' +
-    '@media print{#ec-dbtn,#ec-mini,#ec-askf,#ec-wallf{display:none!important}}' +
+    '#ec-dock{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;gap:8px;justify-content:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d0d7e2;box-shadow:0 -3px 12px rgba(0,0,0,.12)}' +
+    '#ec-dock>*{flex:1 1 0;max-width:190px;min-height:52px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:12px;font:700 12.5px/1.2 Helvetica,Arial,sans-serif;text-decoration:none;cursor:pointer;padding:4px 2px}' +
+    '#ec-dock .ic{font-size:21px;line-height:1}#ec-dbtn{order:1;background:#EAF1FB;color:#1F4E8C}#ec-askf{order:2;background:#e6f5ec;color:#14663c}#ec-wallf{order:3;background:#f1e9f8;color:#6b3590}' +
+    'body.ec-has-dock{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.ec-has-dock #ec-pill{bottom:calc(68px + env(safe-area-inset-bottom))}body.ec-has-dock #ec-toast{bottom:92px}body.ec-has-dock #ec-ed{bottom:calc(66px + env(safe-area-inset-bottom))}' +
+    '#ec-askf i{position:absolute;top:2px;right:calc(50% - 30px);background:#B3261E;color:#fff;font:700 12px/18px Helvetica,Arial,sans-serif;min-width:18px;height:18px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}' +
+    '@media print{#ec-dock,#ec-mini{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1F4E8C;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -741,19 +748,19 @@
   function wallButton() {                                               // the purple 💬 button: Class Wall, above 🙋
     var old = document.getElementById('ec-wallf');
     var ok = !MINI && !/^dictionary|^wall\.html/.test(page) && tracked() && profile.wall === true && !!profile.tok;
-    if (!ok) { if (old) old.remove(); return; }
+    if (!ok) { if (old) { old.remove(); undock(); } return; }
     if (old) return;
-    var a = document.createElement('a'); a.id = 'ec-wallf'; a.href = ROOT + 'wall.html'; a.title = 'Class Wall'; a.setAttribute('aria-label', 'Class Wall'); a.textContent = '💬';
-    document.body.appendChild(a);
+    var a = document.createElement('a'); a.id = 'ec-wallf'; a.href = ROOT + 'wall.html'; a.title = 'Class Wall'; a.setAttribute('aria-label', 'Class Wall'); a.innerHTML = '<span class="ic">💬</span>Class Wall';
+    dock().appendChild(a);
   }
   function askButton() {
     wallButton();                                                // the green 🙋 button above the 📖 button
     var old = document.getElementById('ec-askf');
-    if (MINI || /^dictionary/.test(page) || !canAsk()) { if (old) old.remove(); return; }
+    if (MINI || /^dictionary/.test(page) || !canAsk()) { if (old) { old.remove(); undock(); } return; }
     if (!old) {
-      var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-askf'; b.title = 'Ask the teacher'; b.setAttribute('aria-label', 'Ask the teacher'); b.innerHTML = '🙋';
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-askf'; b.title = 'Ask the teacher'; b.setAttribute('aria-label', 'Ask the teacher'); b.innerHTML = '<span class="ic">🙋</span>Ask teacher';
       b.onclick = function () { askOpen({}); };
-      document.body.appendChild(b);
+      dock().appendChild(b);
     }
     var n = parseInt(lsGet('ec_askn') || '0', 10) || 0; askDot(n);
     var last = parseInt(lsGet('ec_askchk') || '0', 10) || 0;
