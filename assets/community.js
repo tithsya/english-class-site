@@ -268,7 +268,7 @@
       clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
       users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="10" r="2.3"/><path d="M17 14.5c2.5 0 4 1.7 4 4.5"/></svg>'
     };
-    var justSent = false, sentTm = null;
+    var justSent = false, sentTm = null, fixId = '';
     function sentHtml() { return IC.clock + '<span>Sent. Your teacher checks it first.</span>'; }
     function markSent() { justSent = true; clearTimeout(sentTm); sentTm = setTimeout(function () { justSent = false; var m = $('#cw-msg', root); if (m && m.classList.contains('sent')) { m.innerHTML = ''; m.className = 'msg'; } }, 12000); }
     function postHtml(p, isStar) {
@@ -363,9 +363,9 @@
       if (t.length < 2) { setMsg(msg, 'Please write your sentence first.', 'bad'); return; }
       if (W.waiting >= W.maxWaiting) { setMsg(msg, 'You already have ' + W.waiting + ' posts waiting. Please wait for your teacher.', 'bad'); return; }
       btn.disabled = true; setMsg(msg, 'Sending…');
-      EC.api('wall_post', { text: t, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
+      var sendFix = fixId; EC.api('wall_post', { text: t, fix: sendFix, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
         btn.disabled = false;
-        if (r && r.ok) { ta.value = ''; EC.lsSet(draftKey(), ''); if (r.status !== 'Fix') { markSent(); msg.className = 'msg sent'; msg.innerHTML = sentHtml(); } load(true); return; }
+        if (r && r.ok) { fixId = ''; ta.value = ''; EC.lsSet(draftKey(), ''); if (r.status !== 'Fix') { markSent(); msg.className = 'msg sent'; msg.innerHTML = sentHtml(); } load(true); return; }
         if (needLogin(r)) { show(loginBox(r.error)); return; }
         if (r && r.error === 'nick') { load(); return; }
         setMsg(msg, errText(r), 'bad');
@@ -461,7 +461,7 @@
       else if (a === 'rxopen') { var pp = document.getElementById('rp-' + b.getAttribute('data-p')); if (pp) pp.hidden = !pp.hidden; }
       else if (a === 'react') react(b);
       else if (a === 'who') showWho(b);
-      else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+      else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (W.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); var ta = $('#cw-text', root); if (ta) { fixId = id; ta.value = t; updateCount(); ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
       else if (a === 'nicksave') nickSave();
       else if (a === 'nickchange') { show(nickCard(true) + rulesCard()); }
       else if (a === 'avchange') { show(nickCard('av')); }
