@@ -26,7 +26,7 @@
     '.cw .rx button.ro{cursor:pointer;min-height:34px;min-width:0;font-size:15px;padding:2px 10px}.cw .whol{margin-top:6px}.cw .lk{font:inherit;font-size:14px;border:0;background:none;color:#1F4E8C;text-decoration:underline;padding:4px 0;cursor:pointer}.cw .wbox{background:#f7f9fd;border:1px solid #dbe5f5;border-radius:10px;padding:6px 10px;margin-top:4px;font-size:15px}.cw .wr{margin:3px 0;overflow-wrap:anywhere}',
     '.cw .rx button.me{background:#1F4E8C;color:#fff;border-color:#1F4E8C}.cw .rx span{cursor:default;min-height:30px;min-width:0;background:#f7f7f7;font-size:14px;padding:2px 9px}',
     '.cw .legend{font-size:13.5px;color:#46506a;margin:2px 0 6px}.cw .grp2{margin:14px 2px 2px;font-weight:700;color:#1F4E8C}',
-    '.cw .st{display:inline-block;font-size:13px;border-radius:8px;padding:1px 8px;margin-right:6px}.cw .st.w{background:#fff3a0;color:#5a4a00}.cw .st.f{background:#fde7e4;color:#B3261E}.cw .st.h{background:#eee;color:#555}',
+    '.cw .stt{display:inline-block;font-size:13px;border-radius:8px;padding:1px 8px;margin-right:6px}.cw .stt.w{background:#fff3a0;color:#5a4a00}.cw .stt.f{background:#fde7e4;color:#B3261E}.cw .stt.h{background:#eee;color:#555}',
     '.cw .mine-row{border:1px dashed #b9c4d8;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fbfcfe}.cw .mine-row .tx{margin:3px 0}',
     '.cw details{background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:8px 12px;margin:12px 0}.cw summary{cursor:pointer;font-weight:700;color:#1F4E8C}.cw details ul{margin:6px 0 2px;padding-left:20px}.cw details li{margin:4px 0}',
     '.cw .nick input{width:100%;font:inherit;font-size:19px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:10px;margin:6px 0}',
@@ -54,7 +54,8 @@
     '.cw .fl{display:flex;align-items:center;justify-content:center;gap:8px;color:#5b6780;font-size:13px;margin-top:10px;background:#f4f7fc;border-radius:12px;padding:8px 6px}.cw .fl span{display:inline-flex;align-items:center;gap:4px;font-weight:600}.cw .fl .wt{color:#a8680a}.cw .fl b{color:#b7c3d8;font-size:16px}',
     '.cw .msg:empty{display:none}',
     '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}',
-    '.cw .post{padding:8px 12px;margin:8px 0}.cw .post .tx{font-size:17px;line-height:1.3;margin:2px 0 2px}.cw .post .who{line-height:1.2}.cw .fr{min-height:32px;margin-top:0}.cw .rxb,.cw .rxs{min-height:32px}.cw .rxb{padding:0 8px 0 0}.cw .rxb svg{width:18px;height:18px}.cw .rxb .e{font-size:20px}.cw .rcs i{width:22px;height:22px;font-size:13px;margin-left:-6px}.cw .rxpop{bottom:38px}.cw .rxpop button{width:44px;height:44px}'
+    '.cw .post{padding:8px 12px;margin:8px 0}.cw .post .tx{font-size:17px;line-height:1.3;margin:2px 0 2px}.cw .post .who{line-height:1.2}.cw .fr{min-height:32px;margin-top:0}.cw .rxb,.cw .rxs{min-height:32px}.cw .rxb{padding:0 8px 0 0}.cw .rxb svg{width:18px;height:18px}.cw .rxb .e{font-size:20px}.cw .rcs i{width:22px;height:22px;font-size:13px;margin-left:-6px}.cw .rxpop{bottom:38px}.cw .rxpop button{width:44px;height:44px}',
+    '.cw .msg.sent{display:flex;align-items:center;gap:8px;color:#8a5a00;font-weight:600;font-size:14px;background:#fff6dd;border-radius:10px;padding:8px 10px}.cw .msg.sent svg,.cw .stt.w svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .stt.w{display:inline-flex;align-items:center;gap:5px}.cw .nkc{text-align:center;margin:6px 0 0}.cw .nkc a{color:#5b6780;font-size:13px}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -230,6 +231,9 @@
       clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
       users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="10" r="2.3"/><path d="M17 14.5c2.5 0 4 1.7 4 4.5"/></svg>'
     };
+    var justSent = false, sentTm = null;
+    function sentHtml() { return IC.clock + '<span>Sent. Your teacher checks it first.</span>'; }
+    function markSent() { justSent = true; clearTimeout(sentTm); sentTm = setTimeout(function () { justSent = false; var m = $('#cw-msg', root); if (m && m.classList.contains('sent')) { m.innerHTML = ''; m.className = 'msg'; } }, 12000); }
     function postHtml(p, isStar) {
       var id = esc(p.id), total = 0, list = [];
       RX.forEach(function (r) { var n = (p.r && p.r[r[0]]) || 0; if (n) { total += n; list.push([r, n]); } });
@@ -256,13 +260,12 @@
       h += '<div class="chips"><button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div>';
       h += '<textarea id="cw-text" maxlength="240" placeholder="Write your sentence in English…">' + esc(keep) + '</textarea>' +
         '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Send to my teacher</button></div>' +
-        '<div class="msg" id="cw-msg"></div><div class="fl"><span>' + IC.pen + 'Write</span><b>›</b><span class="wt">' + IC.clock + 'Teacher checks</span><b>›</b><span>' + IC.users + 'Class sees</span></div>' +
-        '<div class="sub" style="margin-top:8px">Posting as <b>' + esc(W.nick) + '</b>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange" style="color:#1F4E8C">Change (' + W.nleft + ' left)</a>' : '') + '</div></div>';
+        '<div class="msg' + (justSent ? ' sent' : '') + '" id="cw-msg">' + (justSent ? sentHtml() : '') + '</div></div>';
       var mine = (W.mine || []);
       if (mine.length) {
         h += '<div class="grp2">My posts</div>';
         mine.forEach(function (m) {
-          var s = m.st === 'Fix' ? '<span class="st f">✏️ Please fix</span>' : m.st === 'Hide' ? '<span class="st h">Not shown</span>' : '<span class="st w">⏳ Waiting for your teacher</span>';
+          var s = m.st === 'Fix' ? '<span class="stt f">✏️ Please fix</span>' : m.st === 'Hide' ? '<span class="stt h">Not shown</span>' : '<span class="stt w">' + IC.clock + 'Waiting for your teacher</span>';
           h += '<div class="mine-row">' + s + '<span class="sub">' + esc(fmtDay(m.d)) + '</span><div class="tx">' + esc(m.t) + '</div>' +
             (m.st === 'Fix' ? '<div class="sub" style="color:#B3261E">' + esc(m.note || 'Please check your sentence and send it again.') + '</div><button type="button" class="ghost" data-act="edit" data-id="' + esc(m.id) + '" style="margin-top:6px">Edit and send again</button>' : '') + '</div>';
         });
@@ -274,10 +277,11 @@
       thisWeek.forEach(function (p) { h += postHtml(p, false); });
       if (earlier.length) { h += '<div class="grp2">Earlier</div>'; earlier.forEach(function (p) { h += postHtml(p, p.star); }); }
       h += rulesCard();
+      if (W.nleft > 0) h += '<div class="sub nkc"><a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a></div>';
       show(h);
       var t = $('#cw-text', root); if (t) { updateCount(); }
     }
-    function updateCount() { var t = $('#cw-text', root), c = $('#cw-cnt', root); if (t && c) c.textContent = t.value.length + ' / 240'; if (t) EC.lsSet(draftKey(), t.value); }
+    function updateCount() { var t = $('#cw-text', root), c = $('#cw-cnt', root); if (justSent && t && t.value) { justSent = false; var sm = $('#cw-msg', root); if (sm && sm.classList.contains('sent')) { sm.innerHTML = ''; sm.className = 'msg'; } } if (t && c) c.textContent = t.value.length + ' / 240'; if (t) EC.lsSet(draftKey(), t.value); }
     function insert(txt, blank) {
       var ta = $('#cw-text', root); if (!ta) return;
       var s = ta.selectionStart || 0, e = ta.selectionEnd || 0, v = ta.value, pre = v.slice(0, s), post = v.slice(e), add = (pre && !/\s$/.test(pre) ? ' ' : '') + txt;
@@ -323,7 +327,7 @@
       btn.disabled = true; setMsg(msg, 'Sending…');
       EC.api('wall_post', { text: t, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
         btn.disabled = false;
-        if (r && r.ok) { ta.value = ''; EC.lsSet(draftKey(), ''); load(true); setTimeout(function () { var m = $('#cw-msg', root); setMsg(m, r.status === 'Fix' ? '' : '✓ Sent. Waiting for your teacher.', 'ok'); }, 400); return; }
+        if (r && r.ok) { ta.value = ''; EC.lsSet(draftKey(), ''); if (r.status !== 'Fix') { markSent(); msg.className = 'msg sent'; msg.innerHTML = sentHtml(); } load(true); return; }
         if (needLogin(r)) { show(loginBox(r.error)); return; }
         if (r && r.error === 'nick') { load(); return; }
         setMsg(msg, errText(r), 'bad');
