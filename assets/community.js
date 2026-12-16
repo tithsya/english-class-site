@@ -13,6 +13,7 @@
     '.cw{padding-bottom:110px}.cw .card{margin:12px 0}.cw h2{margin:0 0 6px;font-size:18px;color:#1F4E8C}.cw .sub{color:#46506a;font-size:14px;margin:0 0 6px}',
     '.cw .kh{display:block;color:#46506a;font-size:13.5px;margin-top:1px}',
     '.cw .task{background:#fff8dc;border:2px solid #e6c34a;border-radius:12px;padding:10px 14px;margin:12px 0}.cw .task b{font-size:18px;display:block;line-height:1.3}.cw .task .ex{color:#46506a;font-size:15px;margin-top:3px}',
+    '.cwcrop{position:fixed;inset:0;z-index:2147483400;background:rgba(20,30,50,.6);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}.cwcb{background:#fff;border-radius:18px;padding:16px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}.cwcb h3{margin:0 0 10px;font-size:18px;color:#1F4E8C}.cws{position:relative;overflow:hidden;margin:0 auto;border-radius:12px;background:#222;touch-action:none;cursor:grab;user-select:none}.cws img{position:absolute;left:0;top:0;max-width:none;pointer-events:none}.cwm{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(255,255,255,.72);pointer-events:none;outline:2px solid #fff}.cwz{display:flex;align-items:center;gap:8px;margin:12px 0 6px}.cwz input{flex:1;min-width:0}.cwz button{width:40px;height:40px;border-radius:50%;border:1px solid #9DB7DD;background:#fff;color:#1F4E8C;font-size:22px;line-height:1;cursor:pointer}.cwcb .sub{font-size:13px;color:#46506a;margin:4px 0 10px}.cwa{display:flex;gap:10px;justify-content:center}.cwa .go{background:#1F4E8C;color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;min-height:44px;cursor:pointer}.cwa .ghost{font:inherit;border:1px solid #9DB7DD;background:#fff;color:#1F4E8C;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}',
     '.cw .seg{display:flex;gap:3px;background:#EEF2F8;border-radius:12px;padding:3px;margin:8px 0 4px}.cw .seg button{flex:1;font:inherit;font-weight:700;font-size:15px;border:0;background:transparent;color:#5b6577;border-radius:9px;padding:8px 6px;min-height:40px;cursor:pointer}.cw .seg button.on{background:#fff;color:#1F4E8C;box-shadow:0 1px 3px rgba(31,78,140,.2)}.cw .wp[hidden]{display:none}.cw .wp .task{margin:8px 0 6px}',
     '.cw .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.cw .chip{font:inherit;font-size:15px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}',
     '.cw .chip.bank{border-color:#9DB7DD;background:#f2f6fc}.cw .chip.tool{background:#EAF1FB;border-color:#9DB7DD}.cw .chip:active{background:#dbe8fa}',
@@ -381,15 +382,50 @@
       var n = $('#av-phn', root); if (!file || !n) return;
       if (!/^image\//.test(file.type || 'image/')) { n.textContent = 'Please choose a photo.'; return; }
       var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var S = 160, c = document.createElement('canvas'), x; c.width = c.height = S; x = c.getContext('2d');
-        var m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = (img.height - m) / 2;
-        x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(img, sx, sy, m, m, 0, 0, S, S); URL.revokeObjectURL(url);
-        var d = c.toDataURL('image/jpeg', 0.72); if (d.length > 30000) d = c.toDataURL('image/jpeg', 0.5);
-        AVS.photo = d.split(',')[1]; AVS.pv = d; AVS.set = true; avPick(); n.textContent = 'Photo ready. Press Save. Your teacher checks it first.';
-      };
+      img.onload = function () { cropOpen(img, url, n); };
       img.onerror = function () { URL.revokeObjectURL(url); n.textContent = 'This photo cannot be opened. Please choose a JPG or PNG photo.'; };
       img.src = url;
+      var fi = $('#av-file', root); if (fi) fi.value = '';           // so the same photo can be chosen again
+    }
+    /* the move-and-zoom window: drag to move, pinch / slider / wheel to zoom; what is inside the circle becomes the avatar */
+    function cropOpen(img, url, note) {
+      var old = document.getElementById('cwcrop'); if (old) old.remove();
+      var ST = Math.max(200, Math.min(300, window.innerWidth - 80)), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, base = ST / Math.min(w, h), z = 1, ox = 0, oy = 0;
+      var ov = document.createElement('div'); ov.id = 'cwcrop'; ov.className = 'cwcrop';
+      ov.innerHTML = '<div class="cwcb" role="dialog" aria-label="Move and zoom your photo"><h3>Move and zoom your photo</h3><div class="cws" id="cws" style="width:' + ST + 'px;height:' + ST + 'px"><img id="cwi" alt="" draggable="false"><div class="cwm"></div></div>' +
+        '<div class="cwz"><button type="button" id="cwzo" aria-label="Zoom out">−</button><input type="range" id="cwr" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><button type="button" id="cwzi" aria-label="Zoom in">+</button></div>' +
+        '<div class="sub">Drag the photo to move it. Pinch or use the slider to zoom. Classmates see what is inside the circle.</div><div class="cwa"><button type="button" class="go" id="cwok">Use this photo</button><button type="button" class="ghost" id="cwno">Cancel</button></div></div>';
+      document.body.appendChild(ov);
+      var im = ov.querySelector('#cwi'), st = ov.querySelector('#cws'), rg = ov.querySelector('#cwr'); im.src = url;
+      function clamp() { var s = base * z, mx = Math.max(0, (w * s - ST) / 2), my = Math.max(0, (h * s - ST) / 2); ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy)); }
+      function draw() { clamp(); var s = base * z; im.style.width = (w * s) + 'px'; im.style.height = (h * s) + 'px'; im.style.transform = 'translate(' + (ST / 2 + ox - w * s / 2) + 'px,' + (ST / 2 + oy - h * s / 2) + 'px)'; rg.value = z; }
+      function setZ(nz) { nz = Math.max(1, Math.min(4, nz)); var k = nz / z; ox *= k; oy *= k; z = nz; draw(); }
+      draw();
+      var pts = {}, last = null;
+      function dist() { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+      st.addEventListener('pointerdown', function (e) { try { st.setPointerCapture(e.pointerId); } catch (x) {} pts[e.pointerId] = { x: e.clientX, y: e.clientY }; last = dist(); e.preventDefault(); });
+      st.addEventListener('pointermove', function (e) {
+        var p = pts[e.pointerId]; if (!p) return; var n = Object.keys(pts).length;
+        if (n >= 2) { var d = dist(); if (last && d) setZ(z * d / last); last = d; pts[e.pointerId] = { x: e.clientX, y: e.clientY }; return; }
+        ox += e.clientX - p.x; oy += e.clientY - p.y; pts[e.pointerId] = { x: e.clientX, y: e.clientY }; draw();
+      });
+      function up(e) { delete pts[e.pointerId]; last = dist(); }
+      st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+      st.addEventListener('wheel', function (e) { e.preventDefault(); setZ(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+      rg.addEventListener('input', function () { setZ(parseFloat(rg.value) || 1); });
+      ov.querySelector('#cwzo').addEventListener('click', function () { setZ(z / 1.2); });
+      ov.querySelector('#cwzi').addEventListener('click', function () { setZ(z * 1.2); });
+      function close() { URL.revokeObjectURL(url); ov.remove(); }
+      ov.querySelector('#cwno').addEventListener('click', close);
+      ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+      ov.querySelector('#cwok').addEventListener('click', function () {
+        var S = 160, c = document.createElement('canvas'), x, s = base * z; c.width = c.height = S; x = c.getContext('2d');
+        var ix = ST / 2 + ox - w * s / 2, iy = ST / 2 + oy - h * s / 2;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(img, -ix / s, -iy / s, ST / s, ST / s, 0, 0, S, S);
+        var d = c.toDataURL('image/jpeg', 0.72); if (d.length > 30000) d = c.toDataURL('image/jpeg', 0.5);
+        AVS.photo = d.split(',')[1]; AVS.pv = d; AVS.set = true; close(); avPick();
+        var nn = $('#av-phn', root); if (nn) nn.textContent = 'Photo ready. Press Save. Your teacher checks it first.';
+      });
     }
     function loadPhotos() {
       var need = {}; [].forEach.call(root.querySelectorAll('[data-ph]'), function (el) { var k = el.getAttribute('data-ph'); if (!PHTRY[k] && !phGet(k.split('|')[0], k.split('|')[1])) need[k] = 1; });
