@@ -53,7 +53,8 @@
     '.cw .wbox{margin-top:6px;background:#f7f9fd;border:0;border-radius:10px}.cw .wr{display:flex;gap:8px;align-items:baseline}.cw .wr .we{font-size:17px}',
     '.cw .fl{display:flex;align-items:center;justify-content:center;gap:8px;color:#5b6780;font-size:13px;margin-top:10px;background:#f4f7fc;border-radius:12px;padding:8px 6px}.cw .fl span{display:inline-flex;align-items:center;gap:4px;font-weight:600}.cw .fl .wt{color:#a8680a}.cw .fl b{color:#b7c3d8;font-size:16px}',
     '.cw .msg:empty{display:none}',
-    '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}'
+    '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}',
+    '.cw .post{padding:8px 12px;margin:8px 0}.cw .post .tx{font-size:17px;line-height:1.3;margin:2px 0 2px}.cw .post .who{line-height:1.2}.cw .fr{min-height:32px;margin-top:0}.cw .rxb,.cw .rxs{min-height:32px}.cw .rxb{padding:0 8px 0 0}.cw .rxb svg{width:18px;height:18px}.cw .rxb .e{font-size:20px}.cw .rcs i{width:22px;height:22px;font-size:13px;margin-left:-6px}.cw .rxpop{bottom:38px}.cw .rxpop button{width:44px;height:44px}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -101,7 +102,7 @@
     if (document.getElementById('ec-askp')) { var ex = $('#ec-askp textarea'); if (ex && opt.text) { ex.value = opt.text; ex.focus(); } return; }
     var panel = document.createElement('div'); panel.id = 'ec-askp';
     var kind = opt.kind || 'other', label = pageLabel(), selected = (opt.about !== undefined ? opt.about : (EC.sel() || '')).slice(0, 120), unit = unitKey();
-    panel.innerHTML = '<div class="mh"><b>🙋 Ask the teacher</b><button type="button" aria-label="Close" id="ask-x">✕</button></div><div class="bd" id="ask-bd"></div>';
+    panel.innerHTML = '<div class="mh"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8M12 17h.01"/></svg>Ask the teacher</b><button type="button" aria-label="Close" id="ask-x">✕</button></div><div class="bd" id="ask-bd"></div>';
     document.body.appendChild(panel);
     var bd = $('#ask-bd', panel);
     on($('#ask-x', panel), 'click', function () { panel.remove(); });
@@ -176,8 +177,8 @@
   /* ======================================================================
      CLASS WALL
      ====================================================================== */
-  var TOPICS = [['😀 My day', 'Today I '], ['👨‍👩‍👧 My family', 'In my family, '], ['⚽ My hobby', 'I like '], ['🍜 Food', 'My favourite food is '], ['🎵 Music', 'I like listening to '], ['📚 I learned', 'Today I learned '], ['🙋 Advice', 'Can you help me? '], ['🎉 Good news', 'I am happy because ']];
-  var RX = [['clap', '👏', 'Great sentence'], ['star', '⭐', 'I like it'], ['me', '🙋', 'Me too'], ['idea', '💡', 'Good idea!'], ['well', '🎉', 'Well done!']];
+  var TOPICS = [['😀 My day', 'Today I '], ['👨‍👩‍👧 My family', 'In my family, '], ['⚽ My hobby', 'I like '], ['🍜 Food', 'My favourite food is '], ['🎵 Music', 'I like listening to '], ['📚 I learned', 'Today I learned '], ['🤝 Advice', 'Can you help me? '], ['🎉 Good news', 'I am happy because ']];
+  var RX = [['clap', '👏', 'Great sentence'], ['star', '❤️', 'Love it'], ['me', '😆', 'Fun!'], ['idea', '💡', 'Good idea!'], ['well', '🎉', 'Well done!']];
   var NICK_MSG = {
     space: 'Use one word with no spaces.', chars: 'Use English letters, Khmer letters and numbers only.', letters: 'Add at least one letter.', length: 'Use 2 to 12 letters or numbers.',
     reserved: 'Please choose a different nickname.', taken: 'This nickname is already used. Please choose another nickname.', locked: 'Your nickname is locked now. Ask your teacher if you need help.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
@@ -241,7 +242,7 @@
       } else mine = '<span></span>';
       var sum = total ? '<button type="button" class="rxs" data-act="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
       return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><b>' + esc(p.n) + '</b><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
-        '<div class="fr">' + mine + sum + '</div><div class="wbox" id="wb-' + id + '" hidden></div></div>';
+        ((!p.own || total) ? '<div class="fr">' + mine + sum + '</div>' : '') + '<div class="wbox" id="wb-' + id + '" hidden></div></div>';
     }
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
