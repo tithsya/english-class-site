@@ -219,12 +219,12 @@
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/outline.js'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   var NEWS = {                                                       // newest issue first; add a line here for each new Teen News
-    g7: [{ p: 'g7/news-1.html', n: 'Issue 1', topic: 'English and Jobs and Careers', h: '35,000 jobs at one big fair. What do employers want?' }],
-    g9: [{ p: 'g9/news-1.html', n: 'Issue 1', topic: 'English and Jobs and Careers', h: '35,000 jobs, 47,000 people. What are employers really looking for?' }]
+    g7: [{ p: 'g7/news-1.html', n: 'Issue 1', img: 'assets/news/cover-1.svg', topic: 'English and Jobs and Careers', h: '35,000 jobs at one big fair. What do employers want?' }],
+    g9: [{ p: 'g9/news-1.html', n: 'Issue 1', img: 'assets/news/cover-1.svg', topic: 'English and Jobs and Careers', h: '35,000 jobs, 47,000 people. What are employers really looking for?' }]
   };
   function ourClass(g) {
     var it = (NEWS[g] || [])[0]; if (!it) return '';
-    return '<section class="pn news"><h3><span>📰 Interesting News</span><small>Teen News · ' + esc(it.n) + '</small></h3><div class="pb"><a class="nw" href="' + esc(ROOT + it.p) + '"><b>' + esc(it.h) + '</b><span class="tx2">' + esc(it.topic) + ' · Read · 3 quick questions</span><span class="go2">Read the news ▸</span></a></div></section>';
+    return '<section class="pn news mag"><a class="nw" href="' + esc(ROOT + it.p) + '">' + (it.img ? '<img src="' + esc(ROOT + it.img) + '" alt="" loading="lazy">' : '') + '<span class="mb"><span class="kk">Interesting News · Teen News ' + esc(it.n) + '</span><b>' + esc(it.h) + '</b><span class="tx2">' + esc(it.topic) + ' · Read · 3 quick questions</span><span class="go2">Read the news ▸</span></span></a></section>';
   }
   var KI = { h: '🎉', s: '🏫', c: '📌' };
   function comingUp() {                                             // the next dates from the calendar (holidays, school, our class)
@@ -462,6 +462,7 @@
     '.card,#ec-cont .pn{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}header.top{border-radius:14px;padding:14px 18px}header.top h1{font-size:22px}.card h2{font-size:18px}' +
     '#ec-cont .pn h3{background:none!important;border-bottom:0!important;padding:12px 14px 2px;font-size:15px}#ec-cont .pn.news h3,#ec-cont .pn.cls h3{color:#1F4E8C}' +
     '#ec-cont li a,#ec-cont li.soon,#ec-cont li.cl{background:none;border:0;border-radius:0;border-bottom:1px solid #eef1f6;padding:7px 2px}#ec-cont li:last-child>a,#ec-cont li.cl:last-child,#ec-cont li.soon:last-child{border-bottom:0}#ec-cont li.cl .ci{font-size:17px}' +
+    '#ec-cont .pn.mag{border:0;background:none;box-shadow:0 2px 10px rgba(31,78,140,.14);border-radius:16px}#ec-cont .pn.mag a.nw{padding:0;border:0;border-radius:16px;overflow:hidden;background:#fff}#ec-cont .pn.mag img{display:block;width:100%;height:auto;aspect-ratio:800/340;object-fit:cover;background:#1F4E8C}#ec-cont .pn.mag .mb{display:block;padding:10px 14px 12px}#ec-cont .pn.mag .kk{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B8860B}#ec-cont .pn.mag b{font-size:19px;margin-top:3px}' +
     '#ec-cont a.nw{border:0;border-left:4px solid #e6c34a;border-radius:8px;background:#fffdf3}.btn.main{padding:9px 14px}.btn.main small{font-size:13px}.btn{border-color:#d3def0}' +
     '@media print{#ec-dock,#ec-mini{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1F4E8C;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +

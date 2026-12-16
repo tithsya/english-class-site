@@ -13,6 +13,7 @@
     '.cw{padding-bottom:110px}.cw .card{margin:12px 0}.cw h2{margin:0 0 6px;font-size:18px;color:#1F4E8C}.cw .sub{color:#46506a;font-size:14px;margin:0 0 6px}',
     '.cw .kh{display:block;color:#46506a;font-size:13.5px;margin-top:1px}',
     '.cw .task{background:#fff8dc;border:2px solid #e6c34a;border-radius:12px;padding:10px 14px;margin:12px 0}.cw .task b{font-size:18px;display:block;line-height:1.3}.cw .task .ex{color:#46506a;font-size:15px;margin-top:3px}',
+    '.cw .seg{display:flex;gap:3px;background:#EEF2F8;border-radius:12px;padding:3px;margin:8px 0 4px}.cw .seg button{flex:1;font:inherit;font-weight:700;font-size:15px;border:0;background:transparent;color:#5b6577;border-radius:9px;padding:8px 6px;min-height:40px;cursor:pointer}.cw .seg button.on{background:#fff;color:#1F4E8C;box-shadow:0 1px 3px rgba(31,78,140,.2)}.cw .wp[hidden]{display:none}.cw .wp .task{margin:8px 0 6px}',
     '.cw .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.cw .chip{font:inherit;font-size:15px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}',
     '.cw .chip.bank{border-color:#9DB7DD;background:#f2f6fc}.cw .chip.tool{background:#EAF1FB;border-color:#9DB7DD}.cw .chip:active{background:#dbe8fa}',
     '.cw textarea{width:100%;min-height:92px;font:inherit;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:10px;resize:vertical}',
@@ -268,7 +269,7 @@
       clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
       users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="10" r="2.3"/><path d="M17 14.5c2.5 0 4 1.7 4 4.5"/></svg>'
     };
-    var justSent = false, sentTm = null, fixId = '';
+    var justSent = false, sentTm = null, fixId = '', wmode = '';
     function sentHtml() { return IC.clock + '<span>Sent. Your teacher checks it first.</span>'; }
     function markSent() { justSent = true; clearTimeout(sentTm); sentTm = setTimeout(function () { justSent = false; var m = $('#cw-msg', root); if (m && m.classList.contains('sent')) { m.innerHTML = ''; m.className = 'msg'; } }, 12000); }
     function postHtml(p, isStar) {
@@ -290,13 +291,17 @@
       if (!W.nick) { show(nickCard(false) + rulesCard()); return; }
       h += '<div class="me"><button type="button" class="meav" data-act="avchange" aria-label="Change avatar" title="Change avatar">' + avHtml(W.av, W.nick, 46) + '</button><div><b>' + esc(W.nick) + '</b><div class="sub"><a href="#" data-act="avchange">Change avatar</a>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div>' +
         (W.ph === 'Waiting' ? '<div class="phw">' + IC.clock + 'Photo waiting for your teacher</div>' : W.ph === 'Hide' ? '<div class="phw no">Your last photo was not accepted. You can try another.</div>' : '') + '</div></div>';
-      h += '<div class="card"><h2>Share something in English</h2><div class="sub">Write about anything you like. It is your class wall.</div>' +
-        '<div class="chips">' + TOPICS.map(function (t, i) { return '<button type="button" class="chip tool" data-act="topic" data-i="' + i + '">' + t[0] + '</button>'; }).join('') + '</div></div>';
-      if (pr) h += '<div class="task"><span class="sub">💡 Idea for this week (you can choose your own topic)</span><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') + '</div>';
+      var hasTask = !!pr, mode = hasTask ? (wmode || 'task') : 'own';
       h += '<div class="card"><h2>Write a post</h2>';
-      if (pr && pr.starters.length) h += '<div class="sub">Start with:</div><div class="chips">' + pr.starters.map(function (s, i) { return '<button type="button" class="chip" data-act="starter" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
-      if (pr && pr.bank.length) h += '<div class="sub" style="margin-top:6px">Word bank:</div><div class="chips">' + pr.bank.map(function (s, i) { return '<button type="button" class="chip bank" data-act="bank" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
-      h += '<div class="chips"><button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div>';
+      if (hasTask) h += '<div class="seg" role="tablist"><button type="button" role="tab" data-act="wmode" data-m="task" class="' + (mode === 'task' ? 'on' : '') + '" aria-selected="' + (mode === 'task') + '">This week\'s task</button><button type="button" role="tab" data-act="wmode" data-m="own" class="' + (mode === 'own' ? 'on' : '') + '" aria-selected="' + (mode === 'own') + '">My own topic</button></div>';
+      if (hasTask) {
+        h += '<div class="wp" id="wp-task"' + (mode === 'task' ? '' : ' hidden') + '><div class="task"><b>' + esc(pr.task) + '</b>' + (pr.ex ? '<div class="ex">Example: ' + esc(pr.ex) + '</div>' : '') + '</div>';
+        if (pr.starters.length) h += '<div class="sub">Start with:</div><div class="chips">' + pr.starters.map(function (s, i) { return '<button type="button" class="chip" data-act="starter" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+        if (pr.bank.length) h += '<div class="sub" style="margin-top:6px">Word bank:</div><div class="chips">' + pr.bank.map(function (s, i) { return '<button type="button" class="chip bank" data-act="bank" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+        h += '</div>';
+      }
+      h += '<div class="wp" id="wp-own"' + (mode === 'own' ? '' : ' hidden') + '><div class="sub">Write about anything you like. Pick a topic to start:</div><div class="chips">' + TOPICS.map(function (t, i) { return '<button type="button" class="chip tool" data-act="topic" data-i="' + i + '">' + t[0] + '</button>'; }).join('') +
+        '<button type="button" class="chip tool" data-act="hello">👋 Say hello</button><button type="button" class="chip tool" data-act="thanks">🙏 Thank a classmate</button></div></div>';
       h += '<textarea id="cw-text" maxlength="240" placeholder="Write your sentence in English…">' + esc(keep) + '</textarea>' +
         '<div class="row"><span class="cnt" id="cw-cnt">0 / 240</span><button type="button" class="go" data-act="send" id="cw-send">Post</button></div>' +
         '<div class="msg' + (justSent ? ' sent' : '') + '" id="cw-msg">' + (justSent ? sentHtml() : '') + '</div></div>';
@@ -453,6 +458,7 @@
       if (a === 'login') EC.checkIn();
       else if (a === 'retry') load(a === 'retry' && !!W);
       else if (a === 'starter') insert(W.prompt.starters[+b.getAttribute('data-i')].replace(/\s*…\??\s*$/, ' ').replace(/\s*\.\.\.\??\s*$/, ' '));
+      else if (a === 'wmode') { wmode = b.getAttribute('data-m'); [].forEach.call(root.querySelectorAll('.seg button'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); var wt = $('#wp-task', root), wo = $('#wp-own', root); if (wt) wt.hidden = wmode !== 'task'; if (wo) wo.hidden = wmode !== 'own'; }
       else if (a === 'topic') insert(TOPICS[+b.getAttribute('data-i')][1]);
       else if (a === 'bank') insert(W.prompt.bank[+b.getAttribute('data-i')]);
       else if (a === 'hello') insert('Hello! I am ' + W.nick + '. I like ___.', true);

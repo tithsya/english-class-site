@@ -188,6 +188,7 @@ details.entry.topic[open]>summary .gloss{display:none}
 .topic .hw{font-size:1.08rem}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
 .ecask{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;background:#1B7F4B;color:#fff;padding:10px 16px;min-height:44px;cursor:pointer}
+.ecask.done,.ecask:disabled{background:#cfe3d7;color:#4d6b5a;cursor:default}
 .morebtn{display:block;width:100%;margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-weight:600}
 .morebtn:hover{border-color:var(--navy)}
 .morebtn[hidden],[hidden]{display:none!important}
@@ -738,7 +739,15 @@ function filtered(){
 var missT=null;
 function ecAPI(){try{return window.EC||(window.parent&&window.parent.EC)||null}catch(e){return null}}
 function ecCan(){var E=ecAPI();return !!(E&&E.canAsk&&E.canAsk())}
-function ecAskWord(w){var E=ecAPI();if(E&&E.ask)E.ask({kind:'word',text:'What does “'+w+'” mean? Please add it to the dictionary.',about:''})}
+const ecTold={};
+function ecAskWord(btn){const w=btn.getAttribute('data-w'),E=ecAPI();if(ecTold[w.toLowerCase()])return;const txt='What does “'+w+'” mean? Please add it to the dictionary.';
+  if(!E||!E.api){if(E&&E.ask)E.ask({kind:'word',text:txt,about:''});return}
+  const old=btn.innerHTML;btn.disabled=true;btn.textContent='Sending…';
+  E.api('ask_send',{text:txt,kind:'word',page:E.page||'dictionary.html',rid:Math.random().toString(36).slice(2)+Date.now().toString(36)}).then(function(r){
+    if(r&&r.ok){ecTold[w.toLowerCase()]=1;btn.classList.add('done');btn.textContent='✓ Sent to your teacher';return}
+    btn.disabled=false;btn.innerHTML=old;if(E.ask)E.ask({kind:'word',text:txt,about:''});   // not signed in, or the teacher has Ask switched off: the panel explains why
+  }).catch(function(){btn.disabled=false;btn.innerHTML=old;if(E.ask)E.ask({kind:'word',text:txt,about:''})})}
+$('list').addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('.ecask');if(b&&!b.disabled)ecAskWord(b)});
 function noteMiss(m,q,n){
   clearTimeout(missT);
   if(n||!q||m!=='dictionary'||S.grade||S.level||S.src||S.saved)return;
@@ -767,7 +776,7 @@ function render(){
     }else h=items.map(o=>topicHTML(o,open||(q&&n<=2))).join('');
   }
   if(!n&&m==='grammar'&&S.topic!==-2&&(S.level||S.src||S.grade))h='<div class="empty">No grammar topics match these filters. Try All grades, All levels or All topics.</div>';
-  else if(!n&&!(m==='grammar'&&S.topic===-2))h='<div class="empty">'+(S.saved?'No saved words yet. Tap ☆ beside a word to keep it here.':'Nothing found'+(q?' for “'+esc(q)+'”':'')+'. Try another spelling'+(S.grade?' or choose All grades':'')+'.')+(q&&m==='dictionary'&&ecCan()?'<div style="margin-top:8px"><button type="button" class="ecask" data-w="'+esc(q.slice(0,60))+'" onclick="ecAskWord(this.getAttribute(\'data-w\'))">🙋 Ask the teacher about “'+esc(q.slice(0,40))+'”</button></div>':'')+'</div>';
+  else if(!n&&!(m==='grammar'&&S.topic===-2))h='<div class="empty">'+(S.saved?'No saved words yet. Tap ☆ beside a word to keep it here.':'Nothing found'+(q?' for “'+esc(q)+'”':'')+'. Try another spelling'+(S.grade?' or choose All grades':'')+'.')+(q&&m==='dictionary'&&ecCan()?'<div style="margin-top:8px"><button type="button" class="ecask'+(ecTold[q.slice(0,60).toLowerCase()]?' done':'')+'" data-w="'+esc(q.slice(0,60))+'"'+(ecTold[q.slice(0,60).toLowerCase()]?' disabled':'')+'>'+(ecTold[q.slice(0,60).toLowerCase()]?'✓ Sent to your teacher':'Tell the teacher about “'+esc(q.slice(0,40))+'”')+'</button></div>':'')+'</div>';
   $('list').innerHTML=h;
   noteMiss(m,q,n);
   let ct=esc(n.toLocaleString()+' '+unit+(m==='grammar'&&S.topic===-2?'':S.grade?' in Grade '+S.grade:'')+(S.letter&&!q?' · '+S.letter:'')+(q?' for “'+q+'”':''));
