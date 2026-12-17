@@ -319,6 +319,7 @@
 
   /* ---------- "My points": the student sees their own online points this month (PIN asked again, never stored) ---------- */
   function bar_(v, mx) { var p = mx > 0 ? Math.max(0, Math.min(100, Math.round(v / mx * 100))) : 0; return '<div style="height:8px;background:#e3e9f4;border-radius:6px;margin:3px 0 8px"><div style="height:8px;width:' + p + '%;background:#1F4E8C;border-radius:6px"></div></div>'; }
+  var SHOW_SEM = false;                                               // semester score: hidden until the teacher decides how the semester exam counts
   function tokOk() { return !!(configured && profile && !profile.guest && profile.tok && !(profile.exp && profile.exp < Date.now())); }
   function savePts(r) {                                               // remember the website points for the top bar
     if (!r || !r.ok || !profile) return;
@@ -386,7 +387,7 @@
       var mk = r.marks && r.marks.parts;
       if (!mk) {                                                        // the sheet sends website points only
         body.innerHTML = head_(r.rounded, t.totalMax, 'Total (' + r.total + ')') + site +
-          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>' + semester_();
+          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>' + (SHOW_SEM ? semester_() : '');
       } else {                                                          // the whole monthly score: teacher marks + website points
         var P = {}; mk.forEach(function (x) { P[x.key] = x; });
         function part(ic, en, x) {
@@ -405,7 +406,7 @@
           row('💻', 'Website', '', 'Updates every hour', r.rounded, siteMax, r.rounded, siteMax) +
           '<div style="margin:-4px 0 0 14px;padding-left:10px;border-left:3px solid #e3e9f4;font-size:13px">' + site + '</div>' +
           (P.bonus ? row('⭐', 'Good manners bonus', '', bon ? '' : 'Not given yet', '+' + bon, P.bonus.max, bon, P.bonus.max) : '') +
-          semester_();
+          (SHOW_SEM ? semester_() : '');
       }
       savePts(r);
     }
