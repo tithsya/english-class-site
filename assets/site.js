@@ -350,13 +350,37 @@
         }
         var t = r.targets || {};
         function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:10px"><div style="white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + '</b>' + (km ? ' · <span>' + km + '</span>' : '') + '</div><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:14px;color:#46506a"><span>' + line + '</span><span><b style="color:#1d2433">' + v + ' / ' + mx + '</b> points</span></div>' + bar_(bv, bm) + '</div>'; }
-        body.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
-            '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
-            '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + r.rounded + '<span style="font-size:16px;color:#46506a"> / ' + t.totalMax + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">Total (' + r.total + ')</div></div></div>' +
-          row('⏱', 'Study Duration', '', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
+        var site = row('⏱', 'Study Duration', '', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
           row('✍', 'Completed Practices', '', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
-          row('📅', 'Days Visited', '', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays) +
-          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>';
+          row('📅', 'Days Visited', '', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays);
+        function head_(big, mx, sub) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
+            '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
+            '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + big + '<span style="font-size:16px;color:#46506a"> / ' + mx + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">' + sub + '</div></div></div>';
+        }
+        var mk = r.marks && r.marks.parts;
+        if (!mk) {                                                    // the sheet sends website points only
+          body.innerHTML = head_(r.rounded, t.totalMax, 'Total (' + r.total + ')') + site +
+            '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>';
+        } else {                                                      // the whole monthly score: teacher marks + website points
+          var P = {}; mk.forEach(function (x) { P[x.key] = x; });
+          function part(ic, en, x) {
+            if (!x) return '';
+            var has = typeof x.v === 'number';
+            return row(ic, en, '', has ? '' : 'Not marked yet', has ? x.v : '–', x.max, has ? x.v : 0, x.max);
+          }
+          var siteMax = r.marks.siteMax || t.totalMax, sum = Number(r.rounded) || 0, base = siteMax, missing = 0;
+          ['hw', 'ws', 'test'].forEach(function (k) { if (!P[k]) return; base += P[k].max; if (typeof P[k].v === 'number') sum += P[k].v; else missing++; });
+          var bon = P.bonus && typeof P.bonus.v === 'number' ? P.bonus.v : 0;
+          sum = Math.round((sum + bon) * 10) / 10;
+          body.innerHTML = head_(sum, base, missing ? 'Score so far' : 'Monthly score') +
+            part('📝', 'Homework (on paper)', P.hw) +
+            part('📓', 'Worksheet copy', P.ws) +
+            part('🧪', 'Monthly test', P.test) +
+            row('💻', 'Website', '', 'Updates every hour', r.rounded, siteMax, r.rounded, siteMax) +
+            '<div style="margin:-4px 0 0 14px;padding-left:10px;border-left:3px solid #e3e9f4;font-size:13px">' + site + '</div>' +
+            (P.bonus ? row('⭐', 'Good manners bonus', '', bon ? '' : 'Not given yet', '+' + bon, P.bonus.max, bon, P.bonus.max) : '');
+        }
       }).catch(function () { go.disabled = false; go.textContent = 'Try again'; err.style.color = ''; err.textContent = 'Slow or offline'; });
     };
     if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
