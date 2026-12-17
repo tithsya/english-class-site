@@ -319,72 +319,137 @@
 
   /* ---------- "My points": the student sees their own online points this month (PIN asked again, never stored) ---------- */
   function bar_(v, mx) { var p = mx > 0 ? Math.max(0, Math.min(100, Math.round(v / mx * 100))) : 0; return '<div style="height:8px;background:#e3e9f4;border-radius:6px;margin:3px 0 8px"><div style="height:8px;width:' + p + '%;background:#1F4E8C;border-radius:6px"></div></div>'; }
+  function tokOk() { return !!(configured && profile && !profile.guest && profile.tok && !(profile.exp && profile.exp < Date.now())); }
+  function savePts(r) {                                               // remember the website points for the top bar
+    if (!r || !r.ok || !profile) return;
+    var mx = r.targets && r.targets.totalMax;
+    if (typeof r.rounded !== 'number' || !mx) return;
+    lsSet('ec_pts', JSON.stringify({ id: profile.id, cls: profile.cls, v: r.rounded, mx: mx, at: Date.now() }));
+    showPts(true);
+  }
+  var ptsBusy = false;
+  function showPts(noFetch) {                                         // top bar: website points this month (only for the checked-in student)
+    var el = document.getElementById('ec-wp');
+    if (!el || !tracked()) return;
+    var c = null; try { c = JSON.parse(lsGet('ec_pts') || 'null'); } catch (e) {}
+    if (c && (String(c.id) !== String(profile.id) || String(c.cls) !== String(profile.cls))) c = null;
+    el.textContent = c ? '⭐ ' + c.v + '/' + c.mx + ' pts' : '';
+    if (noFetch || ptsBusy || !tokOk() || lsGet('ec_pts_off') === today()) return;
+    if (c && Date.now() - (c.at || 0) < 30 * 60000) return;            // asks the sheet at most every 30 minutes
+    ptsBusy = true;
+    api('mypoints').then(function (r) {
+      ptsBusy = false;
+      if (r && r.ok) savePts(r);
+      else if (r && r.error === 'unknown action') lsSet('ec_pts_off', today());   // the sheet's script is older: try again tomorrow
+    }, function () { ptsBusy = false; });
+  }
   function openPoints() {
     if (document.getElementById('ec-modal') || !tracked()) return;
     var m = document.createElement('div'); m.id = 'ec-modal';
-    m.innerHTML = '<form autocomplete="off"><h2>My points</h2><div id="ec-pb">'+
-      '<label for="ec-pp">Your 4-digit PIN</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+    var pinHtml = '<label for="ec-pp">Your 4-digit PIN</label><input id="ec-pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off">';
+    m.innerHTML = '<form autocomplete="off"><h2>My points</h2><div id="ec-pb">' + pinHtml + '</div>' +
       '<div class="err" id="ec-pe"></div><div class="row"><button type="submit" id="ec-pg">Show</button><button type="button" class="x" id="ec-px">Close</button></div></form>';
     document.body.appendChild(m);
-    var f = m.querySelector('form'), pin = f.querySelector('#ec-pp'), body = f.querySelector('#ec-pb'), err = f.querySelector('#ec-pe'), go = f.querySelector('#ec-pg');
+    var f = m.querySelector('form'), body = f.querySelector('#ec-pb'), err = f.querySelector('#ec-pe'), go = f.querySelector('#ec-pg');
+    var mode = tokOk() ? 'tok' : 'pin';                                 // checked in on this phone: no PIN needed
     f.querySelector('#ec-px').onclick = function () { m.remove(); };
-    f.onsubmit = function (e) {
-      e.preventDefault(); err.textContent = '';
-      var p = pin.value.replace(/\s+/g, '');
-      if (!/^\d{4}$/.test(p)) { err.textContent = 'Type 4 digits'; return; }
+    function toPin(msg) {                                               // falls back to the PIN (older script, or the check-in ran out)
+      mode = 'pin';
+      body.innerHTML = pinHtml;
+      go.disabled = false; go.textContent = 'Show';
+      err.style.color = ''; err.textContent = msg || '';
+      setTimeout(function () { var pin = body.querySelector('#ec-pp'); if (pin) pin.focus(); }, 50);
+    }
+    function render(r) {
+      var t = r.targets || {};
+      function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:10px"><div style="white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + '</b>' + (km ? ' · <span>' + km + '</span>' : '') + '</div><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:14px;color:#46506a"><span>' + line + '</span><span><b style="color:#1d2433">' + v + ' / ' + mx + '</b> points</span></div>' + bar_(bv, bm) + '</div>'; }
+      var site = row('⏱', 'Study Duration', '', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
+        row('✍', 'Completed Practices', '', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
+        row('📅', 'Days Visited', '', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays);
+      function head_(big, mx, sub) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
+          '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
+          '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + big + '<span style="font-size:16px;color:#46506a"> / ' + mx + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">' + sub + '</div></div></div>';
+      }
+      function semester_() {                                            // average of this semester's finished months
+        var se = r.semester;
+        if (!se || !se.name) return '';
+        var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var list = (se.months || []).map(function (x) { var k = Number(String(x.m).split('-')[1]) - 1; return (MN[k] || esc(x.m)) + ' ' + x.t; }).join(' · ');
+        var line = se.avg === null || se.avg === undefined
+          ? '<span style="color:#46506a">Shows after your first month this semester is finished</span>'
+          : '<span style="color:#46506a">' + list + '</span>';
+        return '<div style="margin-top:14px;padding-top:10px;border-top:2px solid #e3e9f4"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px;white-space:nowrap"><b>🎓 ' + esc(se.name) + ' average</b>' +
+          (se.avg === null || se.avg === undefined ? '' : '<span><b style="color:#1d2433">' + se.avg + ' / ' + (se.max || 50) + '</b></span>') + '</div>' +
+          '<div style="font-size:13px;margin-top:2px">' + line + '</div></div>';
+      }
+      var mk = r.marks && r.marks.parts;
+      if (!mk) {                                                        // the sheet sends website points only
+        body.innerHTML = head_(r.rounded, t.totalMax, 'Total (' + r.total + ')') + site +
+          '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>' + semester_();
+      } else {                                                          // the whole monthly score: teacher marks + website points
+        var P = {}; mk.forEach(function (x) { P[x.key] = x; });
+        function part(ic, en, x) {
+          if (!x) return '';
+          var has = typeof x.v === 'number';
+          return row(ic, en, '', has ? '' : 'Not marked yet', has ? x.v : '–', x.max, has ? x.v : 0, x.max);
+        }
+        var siteMax = r.marks.siteMax || t.totalMax, sum = Number(r.rounded) || 0, base = siteMax, missing = 0;
+        ['hw', 'ws', 'test'].forEach(function (k) { if (!P[k]) return; base += P[k].max; if (typeof P[k].v === 'number') sum += P[k].v; else missing++; });
+        var bon = P.bonus && typeof P.bonus.v === 'number' ? P.bonus.v : 0;
+        sum = Math.round((sum + bon) * 10) / 10;
+        body.innerHTML = head_(sum, base, missing ? 'Score so far' : 'Monthly score') +
+          part('📝', 'Homework (on paper)', P.hw) +
+          part('📓', 'Worksheet copy', P.ws) +
+          part('🧪', 'Monthly test', P.test) +
+          row('💻', 'Website', '', 'Updates every hour', r.rounded, siteMax, r.rounded, siteMax) +
+          '<div style="margin:-4px 0 0 14px;padding-left:10px;border-left:3px solid #e3e9f4;font-size:13px">' + site + '</div>' +
+          (P.bonus ? row('⭐', 'Good manners bonus', '', bon ? '' : 'Not given yet', '+' + bon, P.bonus.max, bon, P.bonus.max) : '') +
+          semester_();
+      }
+      savePts(r);
+    }
+    function load() {
+      err.textContent = '';
+      var p = '';
+      if (mode === 'pin') {
+        var pin = body.querySelector('#ec-pp');
+        p = pin ? pin.value.replace(/\s+/g, '') : '';
+        if (!/^\d{4}$/.test(p)) { err.textContent = 'Type 4 digits'; return; }
+      }
       go.disabled = true; go.textContent = '… ';
       err.style.color = '#46506a'; err.textContent = 'Loading…';
       function ask(tries) {
-        return jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 20000).catch(function (e) {
+        var q = mode === 'tok' ? api('mypoints') : jsonp({ action: 'points', cls: profile.cls, id: profile.id, pin: p }, 20000);
+        return q.catch(function (e) {
           if (tries > 0) return ask(tries - 1);                          // one automatic second try (the first call can be a slow "cold start")
           throw e;
         });
       }
-      ask(1).then(function (r) {
+      var was = mode;
+      ask(was === 'tok' ? 0 : 1).then(function (r) {
         err.style.color = ''; err.textContent = '';
         go.disabled = false; go.textContent = 'Refresh';
         if (!r || !r.ok) {
+          if (was === 'tok') {
+            if (r && r.error === 'unknown action') lsSet('ec_pts_off', today());
+            toPin(r && (r.error === 'login' || r.error === 'expired') ? 'Type your PIN to see your points' : '');
+            return;
+          }
           err.textContent = (r && r.error === 'locked') ? 'Wait 15 minutes'
             : (r && r.error === 'unknown action') ? 'Not ready yet' : 'Wrong PIN';
+          go.textContent = 'Show';
           return;
         }
-        var t = r.targets || {};
-        function row(ic, en, km, line, v, mx, bv, bm) { return '<div style="margin-top:10px"><div style="white-space:nowrap;font-size:15px"><b>' + ic + ' ' + en + '</b>' + (km ? ' · <span>' + km + '</span>' : '') + '</div><div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:14px;color:#46506a"><span>' + line + '</span><span><b style="color:#1d2433">' + v + ' / ' + mx + '</b> points</span></div>' + bar_(bv, bm) + '</div>'; }
-        var site = row('⏱', 'Study Duration', '', r.minutes + ' of ' + t.timeMin + ' min', r.timePts, t.timeMax, r.minutes, t.timeMin) +
-          row('✍', 'Completed Practices', '', r.done + ' done · goal ' + t.practiceN, r.practicePts, t.practiceMax, r.credit, t.practiceN) +
-          row('📅', 'Days Visited', '', r.days + ' of ' + t.habitDays + ' days', r.daysPts, t.habitMax, r.days, t.habitDays);
-        function head_(big, mx, sub) {
-          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
-            '<div style="min-width:0;line-height:1.35"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</b><span style="color:#46506a;font-size:14px;white-space:nowrap">' + esc(profile.cls) + ' · ' + esc(r.month) + '</span></div>' +
-            '<div style="flex:none;text-align:center;background:#EAF1FB;border:2px solid #1F4E8C;border-radius:14px;padding:6px 14px;line-height:1.1"><div style="font-size:34px;font-weight:700;color:#1F4E8C">' + big + '<span style="font-size:16px;color:#46506a"> / ' + mx + '</span></div><div style="font-size:12px;color:#46506a;white-space:nowrap">' + sub + '</div></div></div>';
-        }
-        var mk = r.marks && r.marks.parts;
-        if (!mk) {                                                    // the sheet sends website points only
-          body.innerHTML = head_(r.rounded, t.totalMax, 'Total (' + r.total + ')') + site +
-            '<p style="font-size:13px;color:#46506a;margin:10px 0 0;white-space:nowrap">Updates every hour</p>';
-        } else {                                                      // the whole monthly score: teacher marks + website points
-          var P = {}; mk.forEach(function (x) { P[x.key] = x; });
-          function part(ic, en, x) {
-            if (!x) return '';
-            var has = typeof x.v === 'number';
-            return row(ic, en, '', has ? '' : 'Not marked yet', has ? x.v : '–', x.max, has ? x.v : 0, x.max);
-          }
-          var siteMax = r.marks.siteMax || t.totalMax, sum = Number(r.rounded) || 0, base = siteMax, missing = 0;
-          ['hw', 'ws', 'test'].forEach(function (k) { if (!P[k]) return; base += P[k].max; if (typeof P[k].v === 'number') sum += P[k].v; else missing++; });
-          var bon = P.bonus && typeof P.bonus.v === 'number' ? P.bonus.v : 0;
-          sum = Math.round((sum + bon) * 10) / 10;
-          body.innerHTML = head_(sum, base, missing ? 'Score so far' : 'Monthly score') +
-            part('📝', 'Homework (on paper)', P.hw) +
-            part('📓', 'Worksheet copy', P.ws) +
-            part('🧪', 'Monthly test', P.test) +
-            row('💻', 'Website', '', 'Updates every hour', r.rounded, siteMax, r.rounded, siteMax) +
-            '<div style="margin:-4px 0 0 14px;padding-left:10px;border-left:3px solid #e3e9f4;font-size:13px">' + site + '</div>' +
-            (P.bonus ? row('⭐', 'Good manners bonus', '', bon ? '' : 'Not given yet', '+' + bon, P.bonus.max, bon, P.bonus.max) : '');
-        }
+        render(r);
       }).catch(function () { go.disabled = false; go.textContent = 'Try again'; err.style.color = ''; err.textContent = 'Slow or offline'; });
-    };
-    if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
-    setTimeout(function () { pin.focus(); }, 50);
+    }
+    f.onsubmit = function (e) { e.preventDefault(); load(); };
+    if (mode === 'tok') { body.innerHTML = ''; load(); }
+    else {
+      if (configured) jsonp({ action: 'classes' }, 20000).catch(function () {});      // wakes the server while the student types the PIN
+      setTimeout(function () { var pin = body.querySelector('#ec-pp'); if (pin) pin.focus(); }, 50);
+    }
   }
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
@@ -542,9 +607,9 @@
     }
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
     html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
-      '<div class="r2"><span title="ID ' + esc(profile.id) + '"><b>' + esc(who()) + '</b> · ' + esc(profile.cls) + ' &nbsp;' + note + ' &nbsp;<span id="ec-time" title="Study time today"></span></span>' +
+      '<div class="r2"><span title="ID ' + esc(profile.id) + '"><b>' + esc(who()) + '</b> · ' + esc(profile.cls) + ' &nbsp;' + note + ' &nbsp;<span id="ec-time" title="Study time today"></span> <span id="ec-wp" title="Website points this month" style="white-space:nowrap;font-weight:600;color:#1F4E8C"></span></span>' +
       '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z" id="ec-change">Change<span class="t"></span></button></span></div>';
-    bar.innerHTML = html; showTime();
+    bar.innerHTML = html; showTime(); showPts();
     document.getElementById('ec-change').onclick = function () { openModal(true); };
     document.getElementById('ec-pts').onclick = openPoints;
     zoomBtns();
