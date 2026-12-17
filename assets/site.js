@@ -278,7 +278,7 @@
     var ol = outlineHtml(g);
     if (ol) html += ol;
     if (!html) return;
-    var anchor = document.querySelector('header.top'); if (!anchor) return;
+    var anchor = document.getElementById('test-banner') || document.querySelector('header.top'); if (!anchor) return;   // a test banner stays at the top
     anchor.insertAdjacentHTML('afterend', '<div id="ec-cont">' + html + '</div>');
   }
   function decorate() {
