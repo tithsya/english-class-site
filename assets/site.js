@@ -533,8 +533,8 @@
     '@media(max-width:560px){#ec-bar .t{display:none}}' +
     '#ec-bar a{color:#1F4E8C;text-decoration:none;font-weight:600}#ec-bar button{font:inherit;border:0;background:none;color:#1F4E8C;text-decoration:underline;cursor:pointer;padding:0}' +
     '#ec-bar .ok{color:#1B7F4B;font-weight:600}#ec-bar .warn{color:#8a5a00}' +
-    '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
-    '#ec-modal form{background:#fff;color:#1d2433;border-radius:14px;max-width:420px;width:100%;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3)}' +
+    '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:2147483050;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
+    '#ec-modal form{margin:auto;flex-shrink:0;background:#fff;color:#1d2433;border-radius:14px;max-width:420px;width:100%;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3)}' +
     '#ec-modal h2{margin:0 0 4px;font-size:21px;color:#1F4E8C}#ec-modal p{margin:0 0 12px;font-size:15px;color:#46506a}' +
     '#ec-modal label{display:block;font-size:14px;font-weight:700;margin:10px 0 3px}#ec-modal select{width:100%;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:8px;background:#fff}#ec-modal .who{margin-top:12px;padding:12px;border-radius:10px;background:#EAF1FB;font-size:15px;line-height:1.5}#ec-modal .who b{display:block;font-size:20px;color:#1F4E8C;margin:2px 0}#ec-modal .note{margin-top:12px;padding:10px;border-radius:10px;background:#f3f5f9;font-size:14px;color:#46506a}#ec-modal input{width:100%;font-size:17px;padding:9px 10px;border:1px solid #b9c4d8;border-radius:8px}' +
     '#ec-modal .row{display:flex;gap:10px;margin-top:16px;align-items:center}#ec-modal button{font-size:17px;padding:10px 20px;border-radius:8px;border:0;background:#1F4E8C;color:#fff;cursor:pointer}' +
