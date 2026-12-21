@@ -179,7 +179,7 @@
       }
     });
     due.sort(function (a, b) { return a.at - b.at; }); next.sort(function (a, b) { return a.at - b.at; });
-    return { due: due.slice(0, 4), more: Math.max(0, due.length - 4), next: next.slice(0, 3) };
+    return { due: due, next: next };                                // the home page shows one of each and folds the rest
   }
   function revLabel(it) { return 'Unit ' + it.u + ' · Practice ' + it.n; }
   function myGrades(last) {
@@ -258,25 +258,26 @@
     if (last && last.p && last.p !== page && last.p.indexOf(g + '/') === 0)
       html += '<div class="grid"><a class="btn main" href="' + esc(ROOT + last.p) + '">▶ Continue where you left off<small>' + esc(last.t || last.p) + '</small></a></div>';
     html += ourClass(g);
-    if (rv.due.length || rv.next.length) {
-      html += '<section class="pn rev"><h3><span>🔔 Review time</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb"><ul>';
-      rv.due.forEach(function (it) {
-        html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
+    if (rv.due.length || rv.next.length) {                          // two columns on a big screen: review now | coming up; one item each, the rest folded
+      var t0 = dayNum(today());
+      var dueLi = function (it) {
+        return '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
           (it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + (it.dn ? ' · ' + it.dn + ' of ' + PG.length + ' done' : '') + '</small></span><span>▸</span></a></li>';
-      });
-      if (rv.more) html += '<li class="nt">+ ' + rv.more + ' more</li>';
-      if (!rv.due.length) html += '<li class="nt">✅ Nothing to review today.</li>';
-      if (rv.next.length) {
-        html += '<li class="sub">Coming up</li>';
-        rv.next.forEach(function (it) {
-          var dd = it.at - dayNum(today());
-          html += '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' + fmtDay(it.at) + ' · in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</small></span><span>▸</span></a></li>';
-        });
-      }
-      html += '</ul></div></section>';
+      };
+      var nextLi = function (it) {
+        var dd = it.at - t0;
+        return '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' + fmtDay(it.at) + ' · in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</small></span><span>▸</span></a></li>';
+      };
+      var col = function (title, list, li, empty) {
+        var c = '<div class="rc"><div class="sub">' + title + '</div><ul>' + (list.length ? li(list[0]) : '<li class="nt">' + empty + '</li>') + '</ul>';
+        if (list.length > 1) c += '<details class="rm"><summary><span class="o">+ ' + (list.length - 1) + ' more</span><span class="c">Show less</span></summary><ul>' + list.slice(1).map(li).join('') + '</ul></details>';
+        return c + '</div>';
+      };
+      html += '<section class="pn rev"><h3><span>🔔 Review time</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb rv2' + (rv.next.length ? ' two' : '') + '">' +
+        col('Review now', rv.due, dueLi, '✅ Nothing to review today.') + (rv.next.length ? col('Coming up', rv.next, nextLi, '') : '') + '</div></section>';
     }
     var ol = outlineHtml(g);
-    if (ol) html += ol;
+    if (ol) html = ol + html;                                        // In class comes first, right under the test banner
     if (!html) return;
     var anchor = document.getElementById('test-banner') || document.querySelector('header.top'); if (!anchor) return;   // a test banner stays at the top
     anchor.insertAdjacentHTML('afterend', '<div id="ec-cont">' + html + '</div>');
@@ -554,6 +555,9 @@
     '#ec-cont li a,#ec-cont li.soon,#ec-cont li.cl{background:none;border:0;border-radius:0;border-bottom:1px solid #eef1f6;padding:7px 2px}#ec-cont li:last-child>a,#ec-cont li.cl:last-child,#ec-cont li.soon:last-child{border-bottom:0}#ec-cont li.cl .ci{font-size:17px}' +
     '#ec-cont .pn.mag{border:0;background:none;box-shadow:0 2px 10px rgba(31,78,140,.14);border-radius:16px}#ec-cont .pn.mag a.nw{padding:0;border:0;border-radius:16px;overflow:hidden;background:#fff}#ec-cont .pn.mag img{display:block;width:100%;height:auto;aspect-ratio:800/340;object-fit:cover;background:#1F4E8C}#ec-cont .pn.mag .mb{display:block;padding:10px 14px 12px}#ec-cont .pn.mag .kk{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B8860B}#ec-cont .pn.mag b{font-size:19px;margin-top:3px}' +
     '#ec-cont a.nw{border:0;border-left:4px solid #e6c34a;border-radius:8px;background:#fffdf3}.btn.main{padding:9px 14px}.btn.main small{font-size:13px}.btn{border-color:#d3def0}' +
+    '#ec-cont .rv2{display:grid;grid-template-columns:1fr;gap:0 22px}@media(min-width:700px){#ec-cont .rv2.two{grid-template-columns:1fr 1fr}#ec-cont .rv2.two .rc+.rc{border-left:1px solid #eef1f6;padding-left:18px}}#ec-cont .rc .sub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6f5200;font-weight:700;margin-top:8px}' +
+    '#ec-cont details.rm summary{list-style:none;cursor:pointer;font-size:14px;font-weight:700;color:#8a6a00;padding:4px 2px}#ec-cont details.rm summary::-webkit-details-marker{display:none}#ec-cont details.rm .c,#ec-cont details.rm[open] .o{display:none}#ec-cont details.rm[open] .c{display:inline}' +
+    '#ec-cont .pn.cls{border:2px solid #1d6b35;box-shadow:0 3px 12px rgba(29,107,53,.18)}#ec-cont .pn.cls h3{background:#1d6b35!important;color:#fff!important;padding:11px 14px!important;font-size:18px}#ec-cont .pn.cls h3 small{color:#e4f5ea;font-size:14px}#ec-cont .pn.cls .hint{font-size:14px;color:#1d6b35;margin-top:6px}#ec-cont .pn.cls li a{font-size:16px}' +
     '@media print{#ec-dock,#ec-mini{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1F4E8C;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
