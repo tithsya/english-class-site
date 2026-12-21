@@ -202,10 +202,16 @@
     cur.i.forEach(function (x) {
       if (x.k === 'ch') li += '<li class="ch">Chapter ' + x.n + ' · ' + esc(x.t) + '</li>';
       else if (x.k === 'note') li += '<li class="nt">' + esc(x.t) + '</li>';
-      else {
-        var t = 'Unit ' + x.n + ' · Lesson' + (x.l.indexOf('-') > 0 ? 's ' : ' ') + x.l.replace('-', '–') + ' · ' + esc(x.t);
-        li += have.indexOf(x.n) >= 0 ? '<li><a href="' + ROOT + g + '/index.html#u' + x.n + '">' + t + ' <span>▸</span></a></li>'
-          : '<li class="soon"><span>' + t + '</span><em>not on this site yet</em></li>';
+      else {                                                          // lessons by the site's own names: AB / BC (2 sessions a week) or A / B / C (3 sessions); the grade page's buttons switch them
+        var l = String(x.l), on = have.indexOf(x.n) >= 0;
+        var two = l === '1' ? ['ab'] : l === '2' ? ['bc'] : ['ab', 'bc'], three = l === '1' ? ['a', 'b'] : l === '2' ? ['c'] : ['a', 'b', 'c'];
+        var chips = function (L, cl) {
+          return '<span class="lk ' + cl + '">' + L.map(function (v) {
+            var nm = x.n + v.toUpperCase();
+            return on ? '<a class="lc" href="' + ROOT + g + '/unit-' + x.n + v + '.html">' + nm + '</a>' : '<b class="lc">' + nm + '</b>';
+          }).join('') + '</span>';
+        };
+        li += '<li class="ul' + (on ? '' : ' soon') + '"><span class="ut">Unit ' + x.n + ' · ' + esc(x.t) + (on ? '' : ' <em>not on this site yet</em>') + '</span>' + chips(two, 's3hide') + chips(three, 's2hide') + '</li>';
       }
     });
     if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks</li>';
@@ -558,6 +564,9 @@
     '#ec-cont .rv2{display:grid;grid-template-columns:1fr;gap:0 22px}@media(min-width:700px){#ec-cont .rv2.two{grid-template-columns:1fr 1fr}#ec-cont .rv2.two .rc+.rc{border-left:1px solid #eef1f6;padding-left:18px}}#ec-cont .rc .sub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6f5200;font-weight:700;margin-top:8px}' +
     '#ec-cont details.rm summary{list-style:none;cursor:pointer;font-size:14px;font-weight:700;color:#8a6a00;padding:4px 2px}#ec-cont details.rm summary::-webkit-details-marker{display:none}#ec-cont details.rm .c,#ec-cont details.rm[open] .o{display:none}#ec-cont details.rm[open] .c{display:inline}' +
     '#ec-cont .pn.cls{border:2px solid #1d6b35;box-shadow:0 3px 12px rgba(29,107,53,.18)}#ec-cont .pn.cls h3{background:#1d6b35!important;color:#fff!important;padding:11px 14px!important;font-size:18px}#ec-cont .pn.cls h3 small{color:#e4f5ea;font-size:14px}#ec-cont .pn.cls .hint{font-size:14px;color:#1d6b35;margin-top:6px}#ec-cont .pn.cls li a{font-size:16px}' +
+    '#ec-cont li.ul{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;border-bottom:1px solid #eef1f6;padding:7px 2px;font-size:16px}#ec-cont li.ul:last-child{border-bottom:0}#ec-cont li.ul .ut{flex:1 1 220px}#ec-cont li.ul em{font-size:12px;color:#6b7280}#ec-cont li.soon.ul{background:none;border:0;border-bottom:1px solid #eef1f6;color:#6b7280}' +
+    '#ec-cont .lk{display:flex;flex-wrap:wrap;gap:6px}#ec-cont .lk a.lc,#ec-cont .lk b.lc{display:inline-block;min-width:44px;text-align:center;padding:5px 10px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;background:#e4f5ea;color:#1d6b35;border:1px solid #b8e0c4}#ec-cont .lk b.lc{background:#f3f4f6;color:#6b7280;border-color:#e2e2e2}#ec-cont .lk a.lc:hover{background:#1d6b35;color:#fff}' +
+    'body.s2 #ec-cont .s2hide,body.s3 #ec-cont .s3hide,body:not(.s2):not(.s3) #ec-cont .s2hide{display:none}' +
     '@media print{#ec-dock,#ec-mini{display:none!important}}' +
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1F4E8C;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
