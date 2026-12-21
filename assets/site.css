@@ -183,3 +183,7 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .st.sw:hover{background:#fdf0bd}
 @media (max-width:560px){.st.sw{grid-column:1/-1}}
 .wsbox .ws{min-width:560px}
+.st.sx{background:#f4f0fb;border-color:#cdbfe8;border-left-color:#7d5fb2;color:#5b3f8c}
+.st.sx::after{content:"Need more practice? Print and copy";font-size:12px;font-weight:400;color:#6f5a96}
+.st.sx:hover{background:#ebe3f8}
+@media (max-width:560px){.st.sx{grid-column:1/-1}}
