@@ -401,7 +401,7 @@
         sum = Math.round((sum + bon) * 10) / 10;
         body.innerHTML = head_(sum, base, missing ? 'Score so far' : 'Monthly score') +
           part('📝', 'Homework (on paper)', P.hw) +
-          part('📓', 'Worksheet copy', P.ws) +
+          part('📓', 'Unit notes', P.ws) +
           part('🧪', 'Monthly test', P.test) +
           row('💻', 'Website', '', 'Updates every hour', r.rounded, siteMax, r.rounded, siteMax) +
           '<div style="margin:-4px 0 0 14px;padding-left:10px;border-left:3px solid #e3e9f4;font-size:13px">' + site + '</div>' +
