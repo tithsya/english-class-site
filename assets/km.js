@@ -41,6 +41,11 @@
   function own(el) { var c = el.cloneNode(true); [].forEach.call(c.querySelectorAll('.kmc,.kmt'), function (n) { n.remove(); }); return norm(c.textContent); }
   function lesson(box) {
     [].forEach.call(box.querySelectorAll('p.kicker'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k)); });
+    [].forEach.call(box.querySelectorAll('.gbox[data-km]'), function (g) {   // board box: one chip on the title, Khmer under the lines
+      var t = g.firstElementChild, b = t && t.nextElementSibling; if (!b || t.querySelector('.kmc')) return;
+      var L = g.getAttribute('data-km').split('|');
+      mk(t, '<b>' + esc(L[0]) + '</b>' + (L.length > 1 ? '<br>' + L.slice(1).map(esc).join('<br>') : ''), b);
+    });
     [].forEach.call(box.querySelectorAll('h1'), function (e) { var k = D.T[own(e)]; if (k) mk(e, esc(k)); });
     [].forEach.call(box.querySelectorAll('h2,h3'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k)); });
     [].forEach.call(box.querySelectorAll('p.note'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k)); });
