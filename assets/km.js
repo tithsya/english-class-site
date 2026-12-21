@@ -56,6 +56,10 @@
       lines.forEach(function (h) { var t = norm(h.replace(/<[^>]+>/g, '')); if (t && D.G[t]) out.push(esc(D.G[t])); });
       if (!out.length) return;
       var lab = D.L[own(gl)];
+      if (!lab) {                                   // renumbered card (e.g. 4 Present simple): reuse the same label's Khmer with the new number
+        var o = own(gl), mm = o.match(/^(\d+) (.+)$/);
+        if (mm) for (var key in D.L) { var km = key.match(/^\d+ (.+)$/); if (km && km[1] === mm[2]) { lab = D.L[key].replace(/^[០-៩]+/, mm[1].replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; })); break; } }
+      }
       mk(gl, (lab ? '<b>' + esc(lab) + '</b><br>' : '') + out.join('<br>'), c);
     });
   }
