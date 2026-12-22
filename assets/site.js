@@ -225,8 +225,8 @@
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/outline.js'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   var NEWS = {                                                       // newest issue first; add a line here for each new Teen News
-    g7: [{ p: 'g7/news-1.html', n: 'Issue 1', img: 'assets/news/cover-1.svg', topic: 'English and Jobs and Careers', h: '35,000 jobs at one big fair. What do employers want?' }],
-    g9: [{ p: 'g9/news-1.html', n: 'Issue 1', img: 'assets/news/cover-1.svg', topic: 'English and Jobs and Careers', h: '35,000 jobs, 47,000 people. What are employers really looking for?' }]
+    g7: [{ p: 'g7/news-2.html', n: 'Issue 2', img: 'assets/news/cover-2.svg', topic: 'Teens and Social Media', h: 'No social media under 16? Countries make new rules.' }, { p: 'g7/news-1.html', n: 'Issue 1', img: 'assets/news/cover-1.svg', topic: 'English and Jobs and Careers', h: '35,000 jobs at one big fair. What do employers want?' }],
+    g9: [{ p: 'g9/news-2.html', n: 'Issue 2', img: 'assets/news/cover-2.svg', topic: 'Teens and Social Media', h: 'Under 16? No account. Do social media bans really work?' }, { p: 'g9/news-1.html', n: 'Issue 1', img: 'assets/news/cover-1.svg', topic: 'English and Jobs and Careers', h: '35,000 jobs, 47,000 people. What are employers really looking for?' }]
   };
   function ourClass(g) {
     var it = (NEWS[g] || [])[0]; if (!it) return '';
