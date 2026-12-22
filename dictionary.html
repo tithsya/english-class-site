@@ -423,19 +423,6 @@ html.mini .bar{top:0}
 #edlg label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 3px}
 #edlg input,#edlg textarea{width:100%;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #edlg textarea{min-height:76px;font-family:inherit;line-height:1.35}
-#rd{padding:14px 0 30px}
-#rd textarea{width:100%;box-sizing:border-box;min-height:84px;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;resize:vertical}
-#rd .rb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
-#rd #rgo{flex:1 1 180px;font-size:1.1rem;font-weight:700;padding:14px 18px;border-radius:12px;border:0;background:var(--navy);color:var(--navy-ink);cursor:pointer}
-#rd #rgo.on{background:var(--key)}
-#rd .rb label{font-size:.92rem;display:flex;gap:6px;align-items:center;cursor:pointer}
-#rd .rx{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.9rem}
-#rd .rv{font-size:.8rem;color:var(--muted);margin:10px 0 0}
-#rout{white-space:pre-wrap;line-height:1.85;font-size:1.15rem;padding:12px 14px;border:1px solid var(--line);border-radius:10px;min-height:64px}
-#rout .ph{color:var(--muted);font-size:.95rem}
-#rout span.w{padding:1px 0;border-radius:4px;cursor:pointer}
-#rout span.cur{background:#ffe066;color:#1a1a1a;border-radius:5px;box-shadow:0 0 0 2px #ffe066}
-#rd .tip{font-size:.8rem;color:var(--muted);margin-top:8px}
 #edlg .r{display:flex;gap:10px;margin-top:10px;align-items:center;position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 6px;border-top:1px solid var(--line)}
 #edlg button{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--navy);color:#fff;cursor:pointer}
 #edlg button.x{background:none;color:var(--muted);text-decoration:underline}
@@ -460,7 +447,6 @@ html.mini #levels{display:none}
       <button class="tab" role="tab" data-m="phrases" id="t-phrases">Phrases</button>
       <button class="tab" role="tab" data-m="grammar" id="t-grammar">Grammar</button>
       <button class="tab" role="tab" data-m="guide" id="t-guide">Guide</button>
-      <button class="tab" role="tab" data-m="read" id="t-read">🔊 Read · <span class="km">អាន</span></button>
     </nav>
   </div>
 </header>
@@ -482,13 +468,6 @@ html.mini #levels{display:none}
 
 <main>
   <div class="wrap">
-    <section id="rd" hidden>
-      <div class="rb"><button type="button" id="rgo">🔊 Read · អាន</button><label><input type="checkbox" id="rslow"> Slow · យឺត</label><button type="button" class="rx" id="red">✎ Edit</button><button type="button" class="rx" id="rclr">Clear</button></div>
-      <div id="rout" aria-live="off"></div>
-      <textarea id="rin" maxlength="1500" spellcheck="false" placeholder="Type or paste text · វាយ ឬបិទភ្ជាប់អត្ថបទ" hidden></textarea>
-      <div class="rv" id="rv"></div>
-      <div class="tip">Tap a word to look it up. · ចុចលើពាក្យដើម្បីមើលអត្ថន័យ</div>
-    </section>
     <div class="wtip" id="wtip">💡 Tap a word inside an opened entry, or double-click / long-press any word, to see its meaning. · ចុចលើពាក្យ ដើម្បីមើលអត្ថន័យ</div>
     <div class="count" id="count" aria-live="polite"></div>
     <div class="list" id="list"></div>
@@ -518,10 +497,10 @@ const plain=s=>s.replace(/\[\[|\]\]/g,'');
 const bare=h=>String(h||'').replace(/<[^>]+>/g,'');
 const norm=s=>plain(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘]/g,"'").trim();
 const TOTAL={7:33,8:33,9:33,10:35,11:35,12:35};
-const MODES=['dictionary','phrases','grammar','guide','read'];
-const OLDM={english:'dictionary','english-khmer':'dictionary','khmer-english':'dictionary'};
+const MODES=['dictionary','phrases','grammar','guide'];
+const OLDM={read:'dictionary',english:'dictionary','english-khmer':'dictionary','khmer-english':'dictionary'};
 const HAS_KM=/[ក-៿]/;
-const PH={dictionary:'Search English or Khmer · ស្វែងរកពាក្យ',phrases:'Search a phrase in English or Khmer…',grammar:'Search grammar…',guide:'',read:''};
+const PH={dictionary:'Search English or Khmer · ស្វែងរកពាក្យ',phrases:'Search a phrase in English or Khmer…',grammar:'Search grammar…',guide:''};
 let saved=new Set();
 try{saved=new Set(JSON.parse(localStorage.getItem('dict.saved')||'[]'))}catch(e){}
 let kmOn=false;try{kmOn=localStorage.getItem('dict.km')==='1'}catch(e){}
@@ -750,14 +729,21 @@ function ecAskWord(btn){const w=btn.getAttribute('data-w'),E=ecAPI();if(ecTold[w
 $('list').addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('.ecask');if(b&&!b.disabled)ecAskWord(b)});
 function noteMiss(m,q,n){
   clearTimeout(missT);
-  if(n||!q||m!=='dictionary'||S.grade||S.level||S.src||S.saved)return;
+  if(n||!q||(m!=='dictionary'&&m!=='phrases')||S.grade||S.level||S.src||S.saved)return;
   const w=q.trim();
   missT=setTimeout(function(){const E=ecAPI();if(E&&E.miss&&S.q.trim()===w)E.miss(w)},1800);
 }
+function phraseMiss(q){                                        // no phrase matches the words: show the phrases inside them, and a button to send the words to the teacher
+  const w=q.slice(0,60),key=w.toLowerCase(),told=ecTold[key],nw=w.split(/\s+/).length,E=ecAPI();
+  const qb=' '+norm(w).replace(/[^a-z0-9' -]/g,' ').replace(/\s+/g,' ').trim()+' ';
+  const inside=nw>1?D.P.filter(p=>(!S.grade||p.g.has(S.grade))&&p.n.indexOf(' ')>0&&qb.indexOf(p.wb.replace(/\s+/g,' ').trim().replace(/^|$/g,' '))>=0&&p.n!==norm(w)).slice(0,8):[];
+  let h='<div class="empty">Nothing found for “'+esc(w)+'” in Phrases'+(S.grade?' in Grade '+S.grade+'. Try All grades.':'.');
+  if(E&&(E.api||E.ask)&&nw<=8)h+='<div style="margin-top:8px"><button type="button" class="ecask'+(told?' done':'')+'" data-w="'+esc(w)+'"'+(told?' disabled':'')+'>'+(told?'✓ Sent to your teacher':'Submit “'+esc(w.slice(0,40))+'” to your teacher')+'</button></div>';
+  else if(nw>8)h+='<div style="margin-top:6px">Select a shorter phrase, 2 to 8 words.</div>';
+  h+='</div>';
+  if(inside.length)h+='<div class="lab" style="margin:12px 0 4px">Phrases in these words</div>'+inside.map(p=>'<div class="prow"><div class="pe">'+KB(mkq(p.e,'')+(p.t?'<span class="pt">'+esc(p.t)+'</span>':''),p.k)+'</div>'+(p.m?'<div class="pm">'+esc(p.m)+'</div>':'')+(p.x?'<div class="px">'+mk(p.x)+'</div>':'')+'</div>').join('');
+  return h}
 function render(){
-  const rd=S.mode==='read';$('rd').hidden=!rd;
-  ['count','list','more','about','wtip'].forEach(i=>{$(i).style.display=rd?'none':''});
-  if(rd){showRead();return}
   const m=S.mode,items=filtered(),q=S.q.trim();let h='',n=items.length,unit='';
   $('levels').classList.toggle('nosrc',m==='grammar'&&S.topic===-2);
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
@@ -776,6 +762,7 @@ function render(){
     }else h=items.map(o=>topicHTML(o,open||(q&&n<=2))).join('');
   }
   if(!n&&m==='grammar'&&S.topic!==-2&&(S.level||S.src||S.grade))h='<div class="empty">No grammar topics match these filters. Try All grades, All levels or All topics.</div>';
+  else if(!n&&m==='phrases'&&q)h=phraseMiss(q);
   else if(!n&&!(m==='grammar'&&S.topic===-2))h='<div class="empty">'+(S.saved?'No saved words yet. Tap ☆ beside a word to keep it here.':'Nothing found'+(q?' for “'+esc(q)+'”':'')+'. Try another spelling'+(S.grade?' or choose All grades':'')+'.')+(q&&m==='dictionary'&&ecCan()?'<div style="margin-top:8px"><button type="button" class="ecask'+(ecTold[q.slice(0,60).toLowerCase()]?' done':'')+'" data-w="'+esc(q.slice(0,60))+'"'+(ecTold[q.slice(0,60).toLowerCase()]?' disabled':'')+'>'+(ecTold[q.slice(0,60).toLowerCase()]?'✓ Sent to your teacher':'Tell the teacher about “'+esc(q.slice(0,40))+'”')+'</button></div>':'')+'</div>';
   $('list').innerHTML=h;
   noteMiss(m,q,n);
@@ -797,11 +784,10 @@ function unitOpts(){
   $('unit').value=S.unit;
 }
 function bars(){
-  $('bar').style.display=S.mode==='read'?'none':'';
   // grade chips
   const cnt={};for(const g of [7,8,9,10,11,12])cnt[g]=0;
   const m=S.mode;
-  const src=m==='phrases'?D.P:m==='grammar'||m==='guide'||m==='read'?null:EV;
+  const src=m==='phrases'?D.P:m==='grammar'||m==='guide'?null:EV;
   if(src)src.forEach(x=>x.g.forEach(g=>cnt[g]++));else D.G.forEach(x=>cnt[D.L[x.l].g]++);
   let h='<button class="chip" data-g="0" aria-pressed="'+(S.grade===0)+'">All grades</button>';
   for(const g of [7,8,9,10,11,12])h+='<button class="chip" data-g="'+g+'" aria-pressed="'+(S.grade===g)+'">Grade '+g+' <small>'+cnt[g]+'</small></button>';
@@ -834,7 +820,6 @@ function bars(){
 }
 function setMode(m,push){
   m=OLDM[m]||m;if(!MODES.includes(m))m='dictionary';
-  if(S.mode==='read'&&m!=='read'&&window.ECSpeak)ECSpeak.stop();
   if(S.mode!==m){S.letter='';S.limit=60;S.level='';S.src=''}
   S.mode=m;if(m!=='dictionary')S.saved=false;
   if(push){try{history.replaceState(null,'','#'+m)}catch(e){location.hash=m}}
@@ -922,47 +907,11 @@ function guideHTML(){
     return '<b>Grade '+g+'</b><div class="track" role="img" aria-label="'+n+' of '+t+' units"><i style="width:'+Math.min(100,100*n/t)+'%"></i></div><span>'+n+' / '+t+' units · '+(wc[g]||0)+' words</span>'}).join('')})();
 $('ntopics').textContent=D.T.length;
 window.addEventListener('hashchange',()=>setMode(location.hash.slice(1),false));
-// ---- Read tab: reads the text aloud and highlights the sentence and the word ----
-let reading=false;
-function readText(){return $('rin').value.slice(0,1500)}
-function paintRead(wa){
-  const t=readText();let h='',last=0;const re=/\S+/g;let m;
-  if(!t.trim()){$('rout').innerHTML='<span class="ph">Highlight text on the lesson page and it appears here. · ជ្រើសអត្ថបទក្នុងមេរៀន នោះវាមកនៅទីនេះ</span>';return}
-  while((m=re.exec(t))){const s=m.index,e=s+m[0].length;
-    h+=esc(t.slice(last,s));
-    h+='<span class="w'+(wa!=null&&s<=wa&&wa<e?' cur':'')+'" data-a="'+s+'">'+esc(m[0])+'</span>';last=e}
-  $('rout').innerHTML=h+esc(t.slice(last));
-  const c=$('rout').querySelector('.cur');if(c&&reading)c.scrollIntoView({block:'nearest'})
-}
-function readVoices(){
-  const sp=window.ECSpeak;if(!sp){$('rv').textContent='';return}
-  const en=sp.voice(false),km=sp.voice(true);
-  $('rv').textContent='English voice: '+(en||'device default')+' · Khmer voice: '+(km||'none on this device · គ្មានសំឡេងខ្មែរ')+(km?'':' — Android: Settings ▸ Text-to-speech ▸ Google ▸ install Khmer. Computer: use Microsoft Edge.')}
-function readStop(){reading=false;if(window.ECSpeak)ECSpeak.stop();$('rgo').classList.remove('on');$('rgo').innerHTML='🔊 Read · អាន';paintRead()}
-function showRead(){paintRead();readVoices()}
-function readGo(){
-  if(reading){readStop();return}
-  const t=readText();if(!t.trim()||!window.ECSpeak)return;
-  reading=true;$('rgo').classList.add('on');$('rgo').innerHTML='⏹ Stop · ឈប់';
-  if(!$('rin').hidden)toggleEdit(false);ECSpeak.run(t,{chunk:()=>{},word:(a,b)=>paintRead(a),done:()=>{reading=false;$('rgo').classList.remove('on');$('rgo').innerHTML='🔊 Read · អាន';paintRead()}},$('rslow').checked?0.75:1);
-  setTimeout(readVoices,600)}
-function setReadText(t){if(reading)readStop();$('rin').value=String(t||'').slice(0,1500);if(S.mode==='read')paintRead()}
-function toggleEdit(on){$('rin').hidden=!on;$('rout').hidden=on;$('red').textContent=on?'✔ Done':'✎ Edit';if(on){if(reading)readStop();$('rin').focus()}else paintRead()}
-$('red').onclick=()=>toggleEdit($('rin').hidden);
-$('rin').addEventListener('input',()=>{if(reading)readStop()});
-$('rgo').onclick=readGo;
-$('rclr').onclick=()=>{setReadText('');toggleEdit(true)};
-$('rout').addEventListener('click',e=>{const w=e.target.closest('.w');if(!w)return;
-  const word=w.textContent.replace(/^[^\wក-៿]+|[^\wក-៿]+$/g,'');if(!word)return;
-  if(reading)readStop();S.q=word;$('q').value=word;S.limit=60;S.letter='';setMode(/[ក-៿]/.test(word)?'khmer-english':'english-khmer',true)});
-if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{if(S.mode==='read')readVoices()});
 
 // ?q=word opens the dictionary on that word (used by the small pop-up); mini = small version inside a lesson page
 const MINI=document.documentElement.classList.contains('mini');
 (function(){let q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,60)}catch(e){}
-  if(q){const kw=q.split(/\s+/).length;
-    if(kw>3){$('rin').value=q;if(!location.hash)S.mode='read'}
-    else{S.q=q;$('q').value=q}}})();
+  if(q){q=q.replace(/\s+/g,' ');S.q=q;$('q').value=q;if(!location.hash&&q.split(' ').length>1)S.mode='phrases'}})();   // two or more words open the Phrases tab
 // the teacher's own corrections (small file dict-edits.json next to this page)
 function newSense(){return {ipa:'',pos:'',d:'',km:'',r:[],ph:[],ex:[]}}
 function indexEntry(e){if(!e.fs)e.fs=new Set();e.n=norm(e.w);e.l=(e.n.match(/[a-z]/)||['#'])[0].toUpperCase();
@@ -1004,13 +953,11 @@ function applyEdits(ed){
 window.addEventListener('message',ev=>{
   if(ev.origin!==location.origin)return;const d=ev.data||{};const q=d.ecq;if(typeof q!=='string'||!q.trim())return;
   try{ev.source.postMessage({ecack:1},ev.origin)}catch(e){}
-  const full=typeof d.ect==='string'&&d.ect.trim()?d.ect.trim():q.trim();
-  const words=full.split(/\s+/).length;
-  if(words>3){setReadText(full);if(S.mode!=='read')setMode('read');window.scrollTo(0,0);return}   // a sentence: show it in the Read tab
-  if(typeof d.ect==='string')setReadText(full);                    // a word: also ready to read
-  S.q=q.trim().slice(0,60);$('q').value=S.q;S.limit=60;S.letter='';
-  if(S.mode==='read')return;                                       // stay on the Read tab
-  if(S.mode!=='dictionary')setMode('dictionary');else render();
+  let t=q.trim().replace(/\s+/g,' ').slice(0,60);
+  if(typeof d.ect==='string'&&d.ect.replace(/\s+/g,' ').trim().length>t.length&&/\s/.test(t))t=t.replace(/\s+\S*$/,'');   // a cut-off last word is left out
+  S.q=t;$('q').value=t;S.limit=60;S.letter='';S.saved=false;S.level='';S.src='';
+  const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
+  if(S.mode!==want)setMode(want,true);else{bars();render()}
   window.scrollTo(0,0)});
 window.ECDict={D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});

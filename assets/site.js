@@ -480,11 +480,11 @@
     if (q && q.length > 200) fr.addEventListener('load', function () { try { fr.contentWindow.postMessage({ ecq: q.slice(0, 60), ect: q.slice(0, 1500) }, location.origin); } catch (e) {} });
     function onAck(ev) { if (ev.origin === location.origin && ev.data && ev.data.ecack) acked = true; }
     window.addEventListener('message', onAck);
-    function follow() {                                               // a new text highlighted on the page -> the pop-up looks it up (word) or shows it in the Read tab (sentence)
+    function follow() {                                               // a text highlighted on the page -> the pop-up looks it up: one word in English ⇄ ខ្មែរ, two or more words in Phrases
       clearTimeout(tm);
       tm = setTimeout(function () {
         var t = curSel().replace(/^[\s"'“”‘’(\[.,;:!?]+|[\s"'“”‘’)\].,;:!?]+$/g, '');
-        if (!t || t === shown) return;
+        if (!t) return;                                                 // the same word again also counts: it brings the pop-up back to its tab
         shown = t; selWord = t;
         acked = false;
         try { fr.contentWindow.postMessage({ ecq: t.slice(0, 60), ect: (curSel() || t).slice(0, 1500) }, location.origin); } catch (e) {}
@@ -505,7 +505,7 @@
   function undock() { var d = document.getElementById('ec-dock'); if (d && !d.children.length) { d.remove(); document.body.classList.remove('ec-has-dock'); } }
   function miniButton() {
     if (MINI || /^dictionary/.test(page) || document.getElementById('ec-dbtn')) return;   // on every page except the dictionary itself
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary and read aloud'; b.innerHTML = ICON.dict + '<span>Dictionary</span>';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary'; b.innerHTML = ICON.dict + '<span>Dictionary</span>';
     b.onclick = openMini; dock().appendChild(b);
     document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
   }
