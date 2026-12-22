@@ -56,7 +56,7 @@
     '.cw .wbox{margin-top:6px;background:#f7f9fd;border:0;border-radius:10px}.cw .wr{display:flex;gap:8px;align-items:baseline}.cw .wr .we{font-size:17px}',
     '.cw .fl{display:flex;align-items:center;justify-content:center;gap:8px;color:#5b6780;font-size:13px;margin-top:10px;background:#f4f7fc;border-radius:12px;padding:8px 6px}.cw .fl span{display:inline-flex;align-items:center;gap:4px;font-weight:600}.cw .fl .wt{color:#a8680a}.cw .fl b{color:#b7c3d8;font-size:16px}',
     '.cw .msg:empty{display:none}',
-    '.cw.nws{padding-bottom:0}.cw.nws .nwi{background:#f4f7fc;border-radius:12px;padding:10px 12px;color:#46506a;font-size:15px;margin:6px 0}.cw.nws .nwme{display:flex;align-items:center;gap:8px;margin:0 0 8px}.cw.nws .nwme b{color:#1F4E8C;font-size:16px}.cw.nws .nwbox{background:#EEF4FC;border:2px solid #9DB7DD;border-radius:14px;padding:12px;margin:10px 0 4px}.cw.nws .nwbox textarea{background:#fff;border-color:#9DB7DD}.cw.nws .nwbox .mine-row{background:#fff;border-style:solid;border-color:#cfdcf0;margin:0 0 8px}.cw.nws .nwbox .mine-row:last-child{margin-bottom:0}.cw.nws .nwsent{display:inline-block;color:#1B7F4B;font-weight:700;font-size:14px}.cw.nws .nwlist{margin-top:10px}.cw.nws .nwlist .post{border-left:4px solid #b7cdee}.cw.nws a.go{display:inline-block;text-decoration:none;margin-top:6px}.cw.nws .grp2{margin-top:16px}.cw.nws .nwok{color:#1B7F4B;font-weight:700;margin:6px 0}',
+    '.cw.nws{padding-bottom:0}.cw.nws .nwi{background:#f4f7fc;border-radius:12px;padding:10px 12px;color:#46506a;font-size:15px;margin:6px 0}.cw.nws .nwme{display:flex;align-items:center;gap:8px;margin:0 0 8px}.cw.nws .nwme b{color:#1F4E8C;font-size:16px}.cw.nws .nwbox{background:#EEF4FC;border:2px solid #9DB7DD;border-radius:14px;padding:12px;margin:10px 0 4px}.cw.nws .nwbox textarea{background:#fff;border-color:#9DB7DD}.cw.nws .nwbox .mine-row{background:#fff;border-style:solid;border-color:#cfdcf0;margin:0 0 8px}.cw.nws .nwbox .mine-row:last-child{margin-bottom:0}.cw.nws .nwsent{display:inline-block;color:#1B7F4B;font-weight:700;font-size:14px}.cw.nws .nwed{display:block;margin-top:6px;font-size:14px;padding:5px 12px}.cw.nws .nwlist{margin-top:10px}.cw.nws .nwlist .post{border-left:4px solid #b7cdee}.cw.nws a.go{display:inline-block;text-decoration:none;margin-top:6px}.cw.nws .grp2{margin-top:16px}.cw.nws .nwok{color:#1B7F4B;font-weight:700;margin:6px 0}',
     '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}',
     '.cw .post{padding:8px 12px;margin:8px 0}.cw .post .tx{font-size:17px;line-height:1.3;margin:2px 0 2px}.cw .post .who{line-height:1.2}.cw .fr{min-height:32px;margin-top:0}.cw .rxb,.cw .rxs{min-height:32px}.cw .rxb{padding:0 8px 0 0}.cw .rxb svg{width:18px;height:18px}.cw .rxb .e{font-size:20px}.cw .rcs i{width:22px;height:22px;font-size:13px;margin-left:-6px}.cw .rxpop{bottom:38px}.cw .rxpop button{width:44px;height:44px}',
     '.cw .msg.sent{display:flex;align-items:center;gap:8px;color:#8a5a00;font-weight:600;font-size:14px;background:#fff6dd;border-radius:10px;padding:8px 10px}.cw .msg.sent svg,.cw .stt.w svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .stt.w{display:inline-flex;align-items:center;gap:5px}.cw .nkc{text-align:center;margin:6px 0 0}.cw .nkc a{color:#5b6780;font-size:13px}',
@@ -573,13 +573,15 @@
         return;
       }
       (N.mine || []).forEach(function (m) {
+        if (fixId === m.id && m.st !== 'Fix') return;                    // the answer being edited shows in the box below instead
         h += '<div class="mine-row">' + (m.st === 'Fix' ? '<span class="stt f">\u270f\ufe0f Please fix</span>' : '<span class="nwsent">\u2713 Sent! Your teacher will check it.</span>') + '<div class="tx">' + esc(m.t) + '</div>' +
+          (m.st === 'Waiting' ? '<button type="button" class="ghost nwed" data-nw="edit" data-id="' + esc(m.id) + '">\u270e Edit</button>' : '') +
           (m.st === 'Fix' ? '<div class="sub" style="color:#B3261E">' + esc(m.note || 'Please check your sentence and send it again.') + '</div>' + (fixId === m.id ? '' : '<button type="button" class="ghost" data-nw="edit" data-id="' + esc(m.id) + '" style="margin-top:6px">Edit and send again</button>') : '') + '</div>';
       });
       if (!N.done || fixId) {
         h += '<div class="nwme">' + avHtml(N.av, N.nick, 28) + '<b>' + esc(N.nick) + '</b></div>' +
           '<textarea id="nw-text" maxlength="240" placeholder="Write your sentence in English\u2026">' + esc(keep) + '</textarea>' +
-          '<div class="row"><span class="cnt" id="nw-cnt">' + keep.length + ' / 240</span><button type="button" class="go" data-nw="send" id="nw-send">' + (fixId ? 'Send again' : 'Post my answer') + '</button></div><div class="msg" id="nw-msg"></div>';
+          '<div class="row"><span class="cnt" id="nw-cnt">' + keep.length + ' / 240</span><span>' + (fixId ? '<button type="button" class="ghost" data-nw="cancel" style="margin-right:6px">Cancel</button>' : '') + '<button type="button" class="go" data-nw="send" id="nw-send">' + (fixId ? 'Send again' : 'Post my answer') + '</button></span></div><div class="msg" id="nw-msg"></div>';
       }
       h = h ? '<div class="nwbox">' + h + '</div>' : '';
       var posts = N.posts || [];
@@ -655,6 +657,8 @@
         btn.disabled = false;
         if (r && r.ok) { fixId = ''; EC.lsSet(dk(), ''); ta.value = ''; load(); return; }
         if (needLogin(r)) { show(loginBox(r.error)); return; }
+        if (r && r.error === 'once' && fixId) { setMsg(msg, 'Editing opens soon. Please try again later.', 'bad'); return; }   // the sheet still has the script without Edit
+        if (r && r.error === 'locked') { fixId = ''; EC.lsSet(dk(), ''); setMsg(msg, 'Your teacher already checked this answer, so it cannot change now.', 'bad'); setTimeout(load, 2500); return; }
         if (r && (r.error === 'nick' || r.error === 'once')) { setMsg(msg, errText(r), 'bad'); setTimeout(load, 1500); return; }
         setMsg(msg, errText(r), 'bad');
       }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your sentence is still here. Try again.', 'bad'); });
@@ -667,6 +671,7 @@
       var a = b.getAttribute('data-nw');
       if (a === 'retry') load();
       else if (a === 'send') send();
+      else if (a === 'cancel') { fixId = ''; EC.lsSet(dk(), ''); var ot = $('#nw-text', root); if (ot) ot.remove(); render(); }
       else if (a === 'rxopen') { var pp = document.getElementById('nrp-' + b.getAttribute('data-p')); if (pp) pp.hidden = !pp.hidden; }
       else if (a === 'react') react(b);
       else if (a === 'who') showWho(b);
