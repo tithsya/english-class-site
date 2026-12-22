@@ -293,7 +293,7 @@
       if (!W.nick) { show(nickCard(false) + rulesCard()); return; }
       h += '<div class="me"><button type="button" class="meav" data-act="avchange" aria-label="Change avatar" title="Change avatar">' + avHtml(W.av, W.nick, 46) + '</button><div><b>' + esc(W.nick) + '</b><div class="sub"><a href="#" data-act="avchange">Change avatar</a>' + (W.nleft > 0 ? ' · <a href="#" data-act="nickchange">Change nickname (' + W.nleft + ' left)</a>' : '') + '</div>' +
         (W.ph === 'Waiting' ? '<div class="phw">' + IC.clock + 'Photo waiting for your teacher</div>' : W.ph === 'Hide' ? '<div class="phw no">Your last photo was not accepted. You can try another.</div>' : '') + '</div></div>';
-      var hasTask = !!pr, mode = hasTask ? (wmode || 'task') : 'own';
+      var hasTask = false, mode = 'own';   // teacher's choice (22 Dec 2026): no weekly task box on the wall; the topic comes from each Teen News issue (its Class Wall link fills the box)
       h += '<div class="card"><h2>Write a post</h2>';
       if (hasTask) h += '<div class="seg" role="tablist"><button type="button" role="tab" data-act="wmode" data-m="task" class="' + (mode === 'task' ? 'on' : '') + '" aria-selected="' + (mode === 'task') + '">This week\'s task</button><button type="button" role="tab" data-act="wmode" data-m="own" class="' + (mode === 'own' ? 'on' : '') + '" aria-selected="' + (mode === 'own') + '">My own topic</button></div>';
       if (hasTask) {
