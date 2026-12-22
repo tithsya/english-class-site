@@ -467,16 +467,28 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
+  var DICT_V = 95;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
+  function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
   function openMini() {
     if (document.getElementById('ec-mini')) return;
     var q = curSel() || selWord, qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
     var d = document.createElement('div'); d.id = 'ec-mini';
-    d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html' + (q ? '?q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
-      '<iframe src="' + ROOT + 'dictionary.html?mini=1' + qs + '" title="Dictionary"></iframe>';
-    document.body.appendChild(d);
+    d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html?dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
+      '<iframe src="' + dictSrc(q) + '" title="Dictionary"></iframe>';
+    document.body.appendChild(d); sideOn(true);                          // wide screens: a side panel, the page moves left (see #ec-mini css)
     var fb = document.getElementById('ec-dock'); if (fb) fb.style.display = 'none';
-    var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false;
+    var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false, fixing = false;
+    fr.addEventListener('load', function () {                          // an old saved dictionary (old offline helper): update the helper, then load the new one
+      var v = 0; try { v = (fr.contentWindow.ECDict || {}).ver || 0; } catch (e) { return; }
+      if (v >= DICT_V || fixing || !('serviceWorker' in navigator)) return;
+      fixing = true;
+      var again = function () { navigator.serviceWorker.removeEventListener('controllerchange', again); if (document.getElementById('ec-mini')) fr.src = dictSrc(shown); };
+      navigator.serviceWorker.addEventListener('controllerchange', again);
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+      setTimeout(again, 9000);
+    });
     if (q && q.length > 200) fr.addEventListener('load', function () { try { fr.contentWindow.postMessage({ ecq: q.slice(0, 60), ect: q.slice(0, 1500) }, location.origin); } catch (e) {} });
     function onAck(ev) { if (ev.origin === location.origin && ev.data && ev.data.ecack) acked = true; }
     window.addEventListener('message', onAck);
@@ -489,12 +501,12 @@
         acked = false;
         try { fr.contentWindow.postMessage({ ecq: t.slice(0, 60), ect: (curSel() || t).slice(0, 1500) }, location.origin); } catch (e) {}
         setTimeout(function () {                                      // an older saved copy of the dictionary does not answer: open it on the new text instead
-          if (!acked && document.getElementById('ec-mini') && shown === t) fr.src = ROOT + 'dictionary.html?mini=1&q=' + encodeURIComponent(t.slice(0, 200));
+          if (!acked && document.getElementById('ec-mini') && shown === t) fr.src = dictSrc(t);
         }, 700);
       }, 450);
     }
     document.addEventListener('selectionchange', follow);
-    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); selWord = ''; if (fb) fb.style.display = ''; };
+    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); sideOn(false); selWord = ''; if (fb) fb.style.display = ''; };
   }
 
   function dock() {                                                     // the bar at the bottom: Dictionary, Ask the teacher, Class Wall
@@ -550,6 +562,7 @@
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
     '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1F4E8C;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
+    '@media screen and (min-width:1100px){#ec-mini{top:0;right:0;bottom:0;width:420px;height:auto;max-height:none;border-radius:0;box-shadow:-4px 0 18px rgba(0,0,0,.18)}html.ec-side body{padding-right:420px}}' +
 'html.ec-read body{font-size:17px}html.ec-read .wrap{max-width:860px}' +
     'html.ec-read .btn,html.ec-read .act,html.ec-read button.main,html.ec-read .go,html.ec-read .ghost{border-radius:12px}' +
     'html.ec-read select{min-height:40px}html.ec-read label.opt{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}html.ec-read .pt label{display:flex;align-items:center;min-height:40px}html.ec-read input[type=radio],html.ec-read input[type=checkbox]{width:20px;height:20px;margin-right:6px;flex:none}' +
