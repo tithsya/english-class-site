@@ -41,7 +41,7 @@ button.main,.btn{display:inline-block;font-family:inherit;font-size:18px;font-we
 <div class="mark" style="margin-top:10px"><div class="score" id="score"></div><div class="note" id="scd"></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="main" id="check">✔ Check answers</button><button type="button" class="ghost" id="again">↺ Try again</button></div></section>
 <section><h2>4 · Your opinion <small>Write one sentence.</small></h2><p style="margin:0 0 8px">How many hours a day do you use your phone? Is it too much?</p>
-<a class="btn blue" href="../wall.html?say=I%20use%20my%20phone%20about%20___%20hours%20a%20day.%20I%20think%20it%20is%20___.">💬 Write on the Class Wall</a><p class="note" style="margin:8px 0 0">You need to check in. Your teacher reads your sentence first.</p></section>
+<div id="nw-say" data-issue="2" data-say="I use my phone about ___ hours a day. I think it is ___."><p class="note">Check in to write your answer and read your classmates’ answers.</p></div></section>
 <section><h2>Sources</h2><ul class="src"><li>eSafety Commissioner (Australia), January 2026: platforms removed access to about 4.7 million accounts of children under 16.</li><li>Al Jazeera, 9 December 2026: One year on, has Australia’s social media ban for under-16s worked?</li><li>AP / The Jakarta Post, 1 June 2026: Malaysia requires social media age checks barring under-16 accounts (also Indonesia’s rule from March 2026).</li><li>Cambodianess, 17 September 2026: Online child safety in Cambodia comes under microscope.</li></ul>
 <div class="note">The English is simplified for classroom use. Numbers are as reported by these sources.</div></section>
 <div class="noprint" style="margin:14px 0"><a class="btn blue" href="index.html">🏠 Back to Grade 7</a></div>
@@ -79,5 +79,5 @@ document.getElementById('check').addEventListener('click',function(){
 });
 document.getElementById('again').addEventListener('click',build);
 build();
-</script><script src="../assets/config.js"></script><script src="../assets/site.js"></script>
+</script><script src="../assets/config.js"></script><script src="../assets/site.js"></script><script src="../assets/community.js"></script>
 </body></html>

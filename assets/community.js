@@ -56,6 +56,7 @@
     '.cw .wbox{margin-top:6px;background:#f7f9fd;border:0;border-radius:10px}.cw .wr{display:flex;gap:8px;align-items:baseline}.cw .wr .we{font-size:17px}',
     '.cw .fl{display:flex;align-items:center;justify-content:center;gap:8px;color:#5b6780;font-size:13px;margin-top:10px;background:#f4f7fc;border-radius:12px;padding:8px 6px}.cw .fl span{display:inline-flex;align-items:center;gap:4px;font-weight:600}.cw .fl .wt{color:#a8680a}.cw .fl b{color:#b7c3d8;font-size:16px}',
     '.cw .msg:empty{display:none}',
+    '.cw.nws{padding-bottom:0}.cw.nws .nwi{background:#f4f7fc;border-radius:12px;padding:10px 12px;color:#46506a;font-size:15px;margin:6px 0}.cw.nws .nwme{display:flex;align-items:center;gap:8px;font-size:14px;color:#46506a;margin:4px 0 6px}.cw.nws .nwme b{color:#1F4E8C}.cw.nws a.go{display:inline-block;text-decoration:none;margin-top:6px}.cw.nws .grp2{margin-top:16px}.cw.nws .nwok{color:#1B7F4B;font-weight:700;margin:6px 0}',
     '.cw .post{border-color:#e6ebf3;border-radius:14px;box-shadow:0 1px 2px rgba(31,78,140,.05)}.cw .post.star{border:1px solid #e6ebf3;border-left:4px solid #e6c34a;background:#fffdf3}.cw .task{border:0;border-left:4px solid #e6c34a;border-radius:10px}',
     '.cw .post{padding:8px 12px;margin:8px 0}.cw .post .tx{font-size:17px;line-height:1.3;margin:2px 0 2px}.cw .post .who{line-height:1.2}.cw .fr{min-height:32px;margin-top:0}.cw .rxb,.cw .rxs{min-height:32px}.cw .rxb{padding:0 8px 0 0}.cw .rxb svg{width:18px;height:18px}.cw .rxb .e{font-size:20px}.cw .rcs i{width:22px;height:22px;font-size:13px;margin-left:-6px}.cw .rxpop{bottom:38px}.cw .rxpop button{width:44px;height:44px}',
     '.cw .msg.sent{display:flex;align-items:center;gap:8px;color:#8a5a00;font-weight:600;font-size:14px;background:#fff6dd;border-radius:10px;padding:8px 10px}.cw .msg.sent svg,.cw .stt.w svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .stt.w{display:inline-flex;align-items:center;gap:5px}.cw .nkc{text-align:center;margin:6px 0 0}.cw .nkc a{color:#5b6780;font-size:13px}',
@@ -63,7 +64,8 @@
     '.cw .avp{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px}.cw .avprev{flex:none;padding-top:2px}.cw .avr{flex:1;min-width:0}.cw .avg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.cw .avb{font-size:22px;line-height:1;min-height:42px;border:1px solid #e1e7f1;background:#fff;border-radius:12px;cursor:pointer;padding:0}.cw .avb.on{border:2px solid #1F4E8C;background:#EAF1FB}',
     '.cw .avc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.cw .avd{height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd8e6;cursor:pointer;padding:0}.cw .avd.on{box-shadow:0 0 0 3px #1F4E8C}',
     '.cw .me{display:flex;align-items:center;gap:12px;margin:2px 2px 4px}.cw .me b{font-size:18px;color:#1F4E8C;display:block}.cw .me .sub{margin:2px 0 0}.cw .me .sub a{color:#1F4E8C}.cw .meav{position:relative;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent}.cw .meav::after{content:"✎";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#1F4E8C;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #f4f6fa}',
-    '.cw .avph{margin-top:10px}.cw .avup{display:inline-flex;align-items:center;gap:6px;border:1px solid #1F4E8C;color:#1F4E8C;background:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;cursor:pointer}.cw .avph .sub{margin-top:6px;font-size:13px}.cw .phw{display:flex;align-items:center;gap:6px;color:#8a5a00;font-size:13px;font-weight:600;margin-top:4px}.cw .phw svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .phw.no{color:#B3261E}'
+    '.cw .avph{margin-top:10px}.cw .avup{display:inline-flex;align-items:center;gap:6px;border:1px solid #1F4E8C;color:#1F4E8C;background:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;cursor:pointer}.cw .avph .sub{margin-top:6px;font-size:13px}.cw .phw{display:flex;align-items:center;gap:6px;color:#8a5a00;font-size:13px;font-weight:600;margin-top:4px}.cw .phw svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .phw.no{color:#B3261E}',
+    '.cw .rxpop{padding:4px 4px 2px;border-radius:16px;gap:0;max-width:calc(100vw - 28px)}.cw .rxpop button{width:42px;height:50px;border-radius:12px;font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.cw .rxpop button small{font:600 10px/1 Helvetica,Arial,sans-serif;color:#5b6780}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -75,7 +77,7 @@
     busy: 'The server is busy. Please try again in a moment.', server: 'Something went wrong. Please try again.', slow: 'Please wait a few seconds, then send again.',
     empty: 'Please write a little more.', off: 'This is not open for your class yet. Your teacher will open it soon.', gone: 'That post is not available any more.',
     link: 'Please do not write links or social media names.', phone: 'Please do not write phone numbers or ID numbers.', address: 'Please do not write your address.',
-    full: 'You already have some waiting. Please wait for your teacher to read them.', nick: 'Choose your nickname first.', own: 'You cannot react to your own post.'
+    full: 'You already have some waiting. Please wait for your teacher to read them.', nick: 'Choose your nickname first.', own: 'You cannot react to your own post.', once: 'You already answered this question. Your teacher reads it first.', bad: 'Something went wrong. Please reload the page.'
   };
   function errText(r) { return (r && (r.note || ERR[r.error])) || ERR.server; }
   function needLogin(r) { return r && (r.error === 'login' || r.error === 'expired'); }
@@ -187,7 +189,7 @@
      CLASS WALL
      ====================================================================== */
   var TOPICS = [['😀 My day', 'Today I '], ['👨‍👩‍👧 My family', 'In my family, '], ['⚽ My hobby', 'I like '], ['🍜 Food', 'My favourite food is '], ['🎵 Music', 'I like listening to '], ['📚 I learned', 'Today I learned '], ['🤝 Advice', 'Can you help me? '], ['🎉 Good news', 'I am happy because ']];
-  var RX = [['clap', '👏', 'Great sentence'], ['star', '❤️', 'Love it'], ['me', '😆', 'Fun!'], ['idea', '💡', 'Good idea!'], ['well', '🎉', 'Well done!']];
+  var RX = [['clap', '👏', 'Great sentence', 'Clap'], ['star', '❤️', 'Love it', 'Love'], ['me', '😆', 'Fun!', 'Funny'], ['idea', '💡', 'Good idea!', 'Idea'], ['well', '🎉', 'Well done!', 'Party'], ['wow', '😮', 'Wow!', 'Wow'], ['hug', '🤗', 'Sending a hug', 'Hug']];   // [key, emoji, tooltip, word under the emoji]
   var ANIMALS = ['🐶','🐱','🐰','🐼','🦊','🐯','🐨','🐸','🐵','🦁','🐮','🐷','🐥','🦄','🐙','🐢','🐬','🦋','🐝','🐞','🦉','🐘','🦒','🐳'];
   var COLORS = ['#FFD0CC','#FFDDB8','#FFF0A8','#DDF0A8','#BFEBC6','#B3EADF','#BFE3F8','#BFD0F8','#D6C4F3','#F8C6E2','#E3CDB8','#D5DAE4'];
   function avParse(k) { var m = String(k || '').match(/^a(\d+)c(\d+)$/); return m ? { n: +m[1], c: +m[2] } : null; }
@@ -217,6 +219,25 @@
     space: 'Use one word with no spaces.', chars: 'Use English letters, Khmer letters and numbers only.', letters: 'Add at least one letter.', length: 'Use 2 to 12 letters or numbers.',
     reserved: 'Please choose a different nickname.', taken: 'This nickname is already used. Please choose another nickname.', locked: 'Your nickname is locked now. Ask your teacher if you need help.', bad: 'Please choose a kind, simple nickname.', real: 'Please use a nickname, not a real name.', off: ERR.off
   };
+  /* classmates' approved avatar photos (Class Wall and Teen News answers) */
+  function loadPhotos() {
+    var need = {}; [].forEach.call(document.querySelectorAll('[data-ph]'), function (el) { var k = el.getAttribute('data-ph'); if (!PHTRY[k] && !phGet(k.split('|')[0], k.split('|')[1])) need[k] = 1; });
+    var keys = Object.keys(need).slice(0, 60); if (!keys.length) { fillPhotos(); return; }
+    keys.forEach(function (k) { PHTRY[k] = 1; });
+    var names = keys.map(function (k) { return k.split('|')[0]; });
+    for (var i = 0; i < names.length; i += 8) (function (part) {
+      EC.api('photos', { n: part.join(',') }).then(function (r) {
+        if (r && r.ok && r.ph) Object.keys(r.ph).forEach(function (nm) { var o = r.ph[nm]; PHC[nm + '|' + o.v] = o.d; try { EC.lsSet(phKey(nm, o.v), o.d); } catch (e) {} });
+        fillPhotos();
+      }).catch(function () {});
+    })(names.slice(i, i + 8));
+  }
+  function fillPhotos() {
+    [].forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
+      var k = el.getAttribute('data-ph').split('|'), d = phGet(k[0], k[1]);
+      if (d) { el.removeAttribute('data-ph'); el.textContent = ''; el.style.background = '#e8eef8 url(data:image/jpeg;base64,' + d + ') center/cover'; }
+    });
+  }
   function initWall(root) {
     var W = null, timer = null, nickOk = '';
     function draftKey() { var p = EC.profile(); return 'ec_wd_' + (p && p.id || ''); }
@@ -282,7 +303,7 @@
       if (!p.own) {
         var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
         mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-act="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : IC.smile + '<span>React</span>') + '</button>' +
-          '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '</button>'; }).join('') + '</div></div>';
+          '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small>' + r[3] + '</small></button>'; }).join('') + '</div></div>';
       } else mine = '<span></span>';
       var sum = total ? '<button type="button" class="rxs" data-act="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
       return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
@@ -441,24 +462,6 @@
         var nn = $('#av-phn', root); if (nn) nn.textContent = 'Photo ready. Press Save. Your teacher checks it first.';
       });
     }
-    function loadPhotos() {
-      var need = {}; [].forEach.call(document.querySelectorAll('[data-ph]'), function (el) { var k = el.getAttribute('data-ph'); if (!PHTRY[k] && !phGet(k.split('|')[0], k.split('|')[1])) need[k] = 1; });
-      var keys = Object.keys(need).slice(0, 60); if (!keys.length) { fillPhotos(); return; }
-      keys.forEach(function (k) { PHTRY[k] = 1; });
-      var names = keys.map(function (k) { return k.split('|')[0]; });
-      for (var i = 0; i < names.length; i += 8) (function (part) {
-        EC.api('photos', { n: part.join(',') }).then(function (r) {
-          if (r && r.ok && r.ph) Object.keys(r.ph).forEach(function (nm) { var o = r.ph[nm]; PHC[nm + '|' + o.v] = o.d; try { EC.lsSet(phKey(nm, o.v), o.d); } catch (e) {} });
-          fillPhotos();
-        }).catch(function () {});
-      })(names.slice(i, i + 8));
-    }
-    function fillPhotos() {
-      [].forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-        var k = el.getAttribute('data-ph').split('|'), d = phGet(k[0], k[1]);
-        if (d) { el.removeAttribute('data-ph'); el.textContent = ''; el.style.background = '#e8eef8 url(data:image/jpeg;base64,' + d + ') center/cover'; }
-      });
-    }
     function avSave() {
       if (AVS.photo) {
         var pm = $('#cw-nm', root), pb = $('#cw-ns', root); pb.disabled = true; setMsg(pm, 'Sending…');
@@ -537,8 +540,151 @@
     if (say) { try { say = decodeURIComponent(say.replace(/\+/g, ' ')).slice(0, 200); } catch (e) { say = ''; } if (say) EC.lsSet(draftKey(), say); }
   }
 
-  window.ECCommunity = { openAsk: openAsk, askBadge: askBadge, initWall: initWall };
+
+  /* ======================================================================
+     TEEN NEWS ANSWERS: the issue's opinion question is answered on the news page itself.
+     The teacher checks every answer first; approved answers show to the student's own class, on this page only (never on the Class Wall).
+     ====================================================================== */
+  function initNews(root) {
+    var issue = +root.getAttribute('data-issue') || 0, start = root.getAttribute('data-say') || '', N = null, fixId = '';
+    var CLK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    root.classList.add('cw', 'nws');
+    function dk() { var p = EC.profile(); return 'ec_nd_' + issue + '_' + (p && p.id || ''); }
+    function show(h) { root.innerHTML = h; }
+    function info(t) { return '<div class="nwi">' + t + '</div>'; }
+    function load() {
+      var why = mayUse();
+      if (why) { show(why === 'demo' ? info('Answers are not set up yet.') : loginBox(why).replace('Guests can use the lessons, but not the Class Wall.', 'Then you can write your answer and read your classmates\u2019 answers.')); return; }
+      if (!N) show(info('Loading your class\u2019s answers\u2026'));
+      EC.api('news_list', { issue: issue }).then(function (r) {
+        if (!r || !r.ok) {
+          if (needLogin(r)) { show(loginBox(r.error)); return; }
+          if (r && r.error === 'unknown action') { show(info('Writing your answer here opens soon. Your teacher is updating the site.')); return; }
+          if (r && r.error === 'off') { show(info('Answers open when your teacher opens the Class Wall for your class.')); return; }
+          show(info(esc(errText(r))) + '<button type="button" class="ghost" data-nw="retry">Try again</button>'); return;
+        }
+        N = r; render();
+      }).catch(function () { if (!N) show(info('Cannot reach the server. Check your internet.') + '<button type="button" class="ghost" data-nw="retry">Try again</button>'); });
+    }
+    function render() {
+      var h = '', ta = $('#nw-text', root), keep = ta ? ta.value : (EC.lsGet(dk()) || start);
+      if (!N.nick) {
+        show(info('Choose your nickname on the Class Wall first. Your classmates see your nickname, not your real name.') + '<a class="go" href="' + esc(EC.ROOT + 'wall.html') + '">Open the Class Wall</a>');
+        return;
+      }
+      (N.mine || []).forEach(function (m) {
+        h += '<div class="mine-row">' + (m.st === 'Fix' ? '<span class="stt f">\u270f\ufe0f Please fix</span>' : '<span class="stt w">' + CLK + 'Waiting for your teacher</span>') + '<span class="sub">' + esc(fmtDay(m.d)) + '</span><div class="tx">' + esc(m.t) + '</div>' +
+          (m.st === 'Fix' ? '<div class="sub" style="color:#B3261E">' + esc(m.note || 'Please check your sentence and send it again.') + '</div>' + (fixId === m.id ? '' : '<button type="button" class="ghost" data-nw="edit" data-id="' + esc(m.id) + '" style="margin-top:6px">Edit and send again</button>') : '') + '</div>';
+      });
+      var own = (N.posts || []).some(function (p) { return p.own; });
+      if (!N.done || fixId) {
+        h += '<div class="nwme">' + avHtml(N.av, N.nick, 26) + '<span>You write as <b>' + esc(N.nick) + '</b></span></div>' +
+          '<textarea id="nw-text" maxlength="240" placeholder="Write your sentence in English\u2026">' + esc(keep) + '</textarea>' +
+          '<div class="row"><span class="cnt" id="nw-cnt">' + keep.length + ' / 240</span><button type="button" class="go" data-nw="send" id="nw-send">' + (fixId ? 'Send again' : 'Post my answer') + '</button></div><div class="msg" id="nw-msg"></div>' +
+          '<p class="sub" style="margin-top:4px">Your teacher reads your sentence first. Then your class can see it here.</p>';
+      } else if (own) h += '<div class="nwok">\u2713 You answered. Thank you!</div>';
+      var posts = N.posts || [];
+      h += '<div class="grp2">Answers from your class' + (posts.length ? ' (' + posts.length + ')' : '') + '</div>';
+      if (!posts.length) h += info('No answers yet. Be the first!');
+      posts.forEach(function (p) { h += postN(p); });
+      show(h); loadPhotos();
+    }
+    /* reactions: the same five buttons as the Class Wall (tap React, pick one; tap the count to see who reacted) */
+    var SMILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>';
+    function postN(p) {
+      var id = esc(p.id || ''), total = 0, list = [], r0 = p.r || {};
+      RX.forEach(function (r) { var n = r0[r[0]] || 0; if (n) { total += n; list.push([r, n]); } });
+      list.sort(function (x, y) { return y[1] - x[1]; });
+      var mine = '<span></span>';
+      if (!p.own && p.id) {
+        var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
+        mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-nw="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : SMILE + '<span>React</span>') + '</button>' +
+          '<div class="rxpop" id="nrp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-nw="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small>' + r[3] + '</small></button>'; }).join('') + '</div></div>';
+      }
+      var sum = total ? '<button type="button" class="rxs" data-nw="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
+      return '<div class="post' + (p.own ? ' mine' : '') + '" id="np-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
+        ((!p.own || total) && p.id ? '<div class="fr">' + mine + sum + '</div>' : '') + '</div>';
+    }
+    function redraw(p) { var el = document.getElementById('np-' + p.id); if (el) { var d = document.createElement('div'); d.innerHTML = postN(p); el.replaceWith(d.firstChild); loadPhotos(); } }
+    function react(btn) {
+      var pid = btn.getAttribute('data-p'), type = btn.getAttribute('data-t'), p = null;
+      (N.posts || []).forEach(function (x) { if (x.id === pid) p = x; });
+      if (!p) return;
+      p.r = p.r || {};
+      var before = JSON.stringify([p.my || '', p.r]);
+      function dec(k) { if (k && p.r[k]) { p.r[k]--; if (!p.r[k]) delete p.r[k]; } }
+      if (p.my === type) { dec(type); p.my = ''; } else { dec(p.my); p.r[type] = (p.r[type] || 0) + 1; p.my = type; }
+      redraw(p); delete whoMemo[pid];
+      EC.api('react', { post: pid, type: type }).then(function (r) {
+        if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; redraw(p); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
+      }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; redraw(p); EC.toast('Cannot reach the server.'); });
+    }
+    var whoMemo = {};
+    function showWho(btn) {
+      var pid = btn.getAttribute('data-p'), old = document.getElementById('cwsheet'); if (old) old.remove();
+      var sh = document.createElement('div'); sh.id = 'cwsheet'; sh.className = 'cwsheet';
+      sh.innerHTML = '<div class="cwsb" role="dialog" aria-label="Who reacted"><div class="cwgrab"></div><div class="cwsh"><b>Reactions</b><button type="button" class="cwx" aria-label="Close">\u2715</button></div><div class="cwtabs" id="cwtabs"></div><div class="cwlist" id="cwlist"><div class="sub" style="padding:14px">Loading\u2026</div></div></div>';
+      document.body.appendChild(sh);
+      function close() { sh.remove(); document.removeEventListener('keydown', esc2); }
+      function esc2(e) { if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', esc2);
+      sh.addEventListener('click', function (e) { if (e.target === sh || e.target.className === 'cwx') close(); });
+      function fill(w, av) {
+        var rows = [], cnt = {}; RX.forEach(function (r) { (w[r[0]] || []).forEach(function (nm) { rows.push([nm, r[1], r[0]]); cnt[r[0]] = (cnt[r[0]] || 0) + 1; }); });
+        var tabs = $('#cwtabs', sh), list = $('#cwlist', sh);
+        if (!rows.length) { tabs.innerHTML = ''; list.innerHTML = '<div class="sub" style="padding:14px">Nobody yet.</div>'; return; }
+        function draw(sel) {
+          tabs.innerHTML = '<button type="button" class="cwtab' + (sel === 'all' ? ' on' : '') + '" data-t="all">All ' + rows.length + '</button>' + RX.filter(function (r) { return cnt[r[0]]; }).map(function (r) { return '<button type="button" class="cwtab' + (sel === r[0] ? ' on' : '') + '" data-t="' + r[0] + '">' + r[1] + ' ' + cnt[r[0]] + '</button>'; }).join('');
+          list.innerHTML = rows.filter(function (r) { return sel === 'all' || r[2] === sel; }).map(function (r) {
+            return '<div class="cwrow">' + avHtml(av && av[r[0]], r[0], 38) + '<b>' + esc(r[0]) + (N && r[0] === N.nick ? ' <span class="sub">(you)</span>' : '') + '</b><span class="cwre">' + r[1] + '</span></div>';
+          }).join('');
+          list.scrollTop = 0; loadPhotos();
+        }
+        tabs.onclick = function (e) { var t = e.target.closest && e.target.closest('.cwtab'); if (t) draw(t.getAttribute('data-t')); };
+        draw('all');
+      }
+      if (whoMemo[pid] && Date.now() - whoMemo[pid].t < 30000) { fill(whoMemo[pid].w, whoMemo[pid].av); return; }
+      EC.api('rx_who', { post: pid }).then(function (r) {
+        if (r && r.ok) { whoMemo[pid] = { t: Date.now(), w: r.who, av: r.av || {} }; fill(r.who, r.av || {}); }
+        else $('#cwlist', sh).innerHTML = '<div class="sub" style="padding:14px">' + esc(needLogin(r) ? 'Please check in again.' : errText(r)) + '</div>';
+      }).catch(function () { $('#cwlist', sh).innerHTML = '<div class="sub" style="padding:14px">Cannot reach the server.</div>'; });
+    }
+    function send() {
+      var ta = $('#nw-text', root), btn = $('#nw-send', root), msg = $('#nw-msg', root), t = ta.value.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) { setMsg(msg, 'Please write your sentence first.', 'bad'); return; }
+      if (/___/.test(t)) { setMsg(msg, 'Please fill in the ___ first.', 'bad'); ta.focus(); return; }
+      btn.disabled = true; setMsg(msg, 'Sending\u2026');
+      EC.api('news_post', { issue: issue, text: t, fix: fixId, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
+        btn.disabled = false;
+        if (r && r.ok) { fixId = ''; EC.lsSet(dk(), ''); ta.value = ''; load(); return; }
+        if (needLogin(r)) { show(loginBox(r.error)); return; }
+        if (r && (r.error === 'nick' || r.error === 'once')) { setMsg(msg, errText(r), 'bad'); setTimeout(load, 1500); return; }
+        setMsg(msg, errText(r), 'bad');
+      }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your sentence is still here. Try again.', 'bad'); });
+    }
+    on(root, 'click', function (e) {
+      var b = e.target.closest('[data-nw],[data-act="login"]'), keep = b && b.getAttribute('data-nw') === 'rxopen' ? b.getAttribute('data-p') : '';
+      [].forEach.call(root.querySelectorAll('.rxpop:not([hidden])'), function (el) { if (el.id !== 'nrp-' + keep) el.hidden = true; });
+      if (!b) return;
+      if (b.getAttribute('data-act') === 'login') { EC.checkIn(); return; }
+      var a = b.getAttribute('data-nw');
+      if (a === 'retry') load();
+      else if (a === 'send') send();
+      else if (a === 'rxopen') { var pp = document.getElementById('nrp-' + b.getAttribute('data-p')); if (pp) pp.hidden = !pp.hidden; }
+      else if (a === 'react') react(b);
+      else if (a === 'who') showWho(b);
+      else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (N.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); fixId = id; EC.lsSet(dk(), t); var old = $('#nw-text', root); if (old) old.remove(); render(); var ta = $('#nw-text', root); if (ta) ta.focus(); }
+    });
+    on(root, 'input', function (e) { if (e.target.id === 'nw-text') { var c = $('#nw-cnt', root); if (c) c.textContent = e.target.value.length + ' / 240'; EC.lsSet(dk(), e.target.value); } });
+    on(root, 'focusin', function (e) { var t = e.target; if (t.id === 'nw-text' && !t.getAttribute('data-f')) { t.setAttribute('data-f', '1'); var i = t.value.indexOf('___'); if (i >= 0) setTimeout(function () { try { t.setSelectionRange(i, i + 3); } catch (x) {} }, 0); } });
+    window.addEventListener('ec-checkin', function () { N = null; load(); });
+    load();
+  }
+
+  window.ECCommunity = { openAsk: openAsk, askBadge: askBadge, initWall: initWall, initNews: initNews };
   var wall = document.getElementById('cw-app');
   function boot() { var w = document.getElementById('cw-app'); if (w) initWall(w); }
   if (wall) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot(); }
+  function bootNews() { var n = document.getElementById('nw-say'); if (n && !n.getAttribute('data-on')) { n.setAttribute('data-on', '1'); initNews(n); } }
+  if (document.getElementById('nw-say')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootNews); else bootNews(); }
 })();

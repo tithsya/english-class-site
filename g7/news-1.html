@@ -41,7 +41,7 @@ button.main,.btn{display:inline-block;font-family:inherit;font-size:18px;font-we
 <div class="mark" style="margin-top:10px"><div class="score" id="score"></div><div class="note" id="scd"></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="main" id="check">✔ Check answers</button><button type="button" class="ghost" id="again">↺ Try again</button></div></section>
 <section><h2>4 · Your opinion <small>Write one sentence.</small></h2><p style="margin:0 0 8px">Do you think English can help you get a job? Write about your future job.</p>
-<a class="btn blue" href="../wall.html?say=In%20the%20future%2C%20I%20want%20to%20be%20a%20___.%20I%20need%20English%20to%20___.">💬 Write on the Class Wall</a><p class="note" style="margin:8px 0 0">You need to check in. Your teacher reads your sentence first.</p></section>
+<div id="nw-say" data-issue="1" data-say="In the future, I want to be a ___. I need English to ___."><p class="note">Check in to write your answer and read your classmates’ answers.</p></div></section>
 <section><h2>Sources</h2><ul class="src"><li>ILO: National Career and Productivity Fair 2026, Phnom Penh, 12–13 September 2026.</li><li>Ministry of Labour and Vocational Training: Occupational Outlook, Skills Demand and Jobs for Youth, 1st semester 2026 (30 January 2026).</li><li>Xinhua / The Star, 19 March 2026: Cambodia tourism jobs in 2025.</li><li>Cambodianess: employers on skills of fresh graduates.</li></ul>
 <div class="note">The English is simplified for classroom use. Numbers are as reported by these sources.</div></section>
 <div class="noprint" style="margin:14px 0"><a class="btn blue" href="index.html">🏠 Back to Grade 7</a></div>
@@ -79,5 +79,5 @@ document.getElementById('check').addEventListener('click',function(){
 });
 document.getElementById('again').addEventListener('click',build);
 build();
-</script><script src="../assets/config.js"></script><script src="../assets/site.js"></script>
+</script><script src="../assets/config.js"></script><script src="../assets/site.js"></script><script src="../assets/community.js"></script>
 </body></html>
