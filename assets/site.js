@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 113;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 114;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
