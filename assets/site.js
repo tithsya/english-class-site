@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 129;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 130;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -478,7 +478,22 @@
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
   function autoOn() { try { return localStorage.getItem('dict.auto') !== '0'; } catch (e) { return true; } }
-  function autoSay(t) { if (autoOn() && window.ECSpeak && t) window.ECSpeak.say(String(t).slice(0, 600)); }   // auto voice: read aloud what the student selected (the switch is in the pop-up)
+  function ukVoice() {                                                // auto voice: a British female voice, like the dictionary's UK sound button
+    var vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (e) {}
+    var best = null, bs = -1;
+    vs.forEach(function (v) { var l = String(v.lang || '').replace('_', '-').toLowerCase(), n = String(v.name || '').toLowerCase(), sc = 0;
+      if (l.indexOf('en') !== 0) return; if (l === 'en-gb') sc += 100; else return;
+      if (/sonia|libby|maisie|hazel|susan|serena|kate|stephanie|martha|female|uk english female/.test(n)) sc += 40;
+      if (/ryan|thomas|george|daniel|arthur|oliver|male\b/.test(n) && !/female/.test(n)) sc -= 30;
+      if (/natural|neural|online|google|premium|enhanced/.test(n)) sc += 20;
+      if (sc > bs) { bs = sc; best = v; } });
+    return best;
+  }
+  function autoSay(t) {
+    if (!autoOn() || !t || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
+    var v = ukVoice(); if (!v) { if (window.ECSpeak) window.ECSpeak.say(String(t).slice(0, 600)); return; }   // no British voice on this device: the usual voice
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(t).slice(0, 600)); u.voice = v; u.lang = v.lang; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
+  }   // auto voice: read aloud what the student selected (the switch is in the pop-up)
   function openMini(auto) {
     if (document.getElementById('ec-mini')) return;
     var q = auto === true ? (function () { try { return sessionStorage.getItem('ec_dict_q') || ''; } catch (e) { return ''; } })() : (curSel() || selWord), qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
