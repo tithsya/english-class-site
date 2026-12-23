@@ -528,6 +528,11 @@ html.mini #levels{display:none}
 @media (max-width:420px){#dnav .chip{padding:4px 9px}.hb{min-width:34px}}
 .entry:not(.topic)[open]{box-shadow:inset 4px 0 0 var(--navy)}
 .entry:not(.topic)[open] .dfn{border-left:0;border-radius:10px}
+.wm>.ovw{border:0!important;padding:0!important;background:none!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ovw .lab{margin:0 4px 0 0}
+.ovb{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:.85rem;cursor:pointer}
+.ovb b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--navy);color:var(--navy-ink);font-size:.74rem;padding:0 5px;margin-right:2px}
+.ovb:hover{border-color:var(--navy)}
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -803,26 +808,28 @@ function formsHTML(e,list,done){
         '<div class="vexp">'+rule+'</div></div>'}});
   return o}
 function meaningHTML(e,s,si,num,tag,head){
-  let h='<div class="mn"><div class="dfn">'+(head||'')+'<div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div></div>';
+  let h='<div class="mn" data-n="'+num+'"><div class="dfn">'+(head||'')+'<div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div></div>';
   const xs=[s.dx,s.dx2].filter(Boolean);
   const xl=xs.map(x=>'<li>'+mk(x)+'</li>').concat(s.ex.map(x=>'<li>'+mk(x)+gsrc(s.r)+'</li>'));
   if(xl.length)h+='<div><div class="lab">'+(xl.length>1?'Examples':'Example')+'</div><ul class="exs">'+xl.join('')+'</ul></div>';
   h+=ppList(e,phPlan(e).sense.get(si)||[],'Phrases');
   if(ADMIN)h+='<div class="adm1"><button type="button" class="ed" data-edit="'+e.i+':'+si+'">✎ Edit this meaning</button></div>';
   return h+'</div>'}
-function secHTML(e,list,done,k){
+function secHTML(e,list,done,k,base,tot){
   const s0=list[0][0],cs=[...new Set(list.map(([s])=>tagKey(s)))],one=cs.length===1&&cs[0];
   const pr=s0.ipa&&(s0.ipa!==e.s[0].ipa||s0.us!==e.s[0].us)?pron(s0):'';
   const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tagOf(one):'')+((vf=>vf?(vf.ir?IRR_V:REG_V):'')(((list.find(([s])=>s.f&&s.f.k==='v')||[])[0]||{}).f))+pr+'</div>';
   const pk='';
-  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+pk+formsHTML(e,list,done)+(one&&one[0]==='n'?'<div class="vexp">'+tagOf(one)+' '+esc(CUN[one.slice(1)][2])+'</div>':'')+'</section>'}
+  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,tot>1?base+j+1:0,!one,j?'':head)).join('')+pk+formsHTML(e,list,done)+(one&&one[0]==='n'?'<div class="vexp">'+tagOf(one)+' '+esc(CUN[one.slice(1)][2])+'</div>':'')+'</section>'}
 function entryHTML(e,open,fixed){
-  const done={},secs=groupPos(e).map((l,k)=>secHTML(e,l,done,k)).join(''),rest=done.v?'':exHTML(e);
+  const done={},gp=groupPos(e),tot=e.s.length;let base=0;const ov=[];
+  const secs=gp.map((l,k)=>{const b=base;base+=l.length;ov.push('<button type="button" class="ovb" data-jump="'+(b+1)+'"><b>'+(l.length>1?(b+1)+'–'+(b+l.length):(b+1))+'</b> '+esc(posName(l[0][0].pos||'')||'meaning')+'</button>');return secHTML(e,l,done,k,b,tot)}).join(''),rest=done.v?'':exHTML(e);
+  const ovw=tot>1?'<div class="ovw"><span class="lab">'+tot+' meanings</span>'+ov.join('')+'</div>':'';
   const refs=[...new Set(e.s.flatMap(s=>s.r))];
   const meta='<span class="hmeta">'+lvBadge(e.lv)+(refs.length?gsrc(refs):XB)+'</span>';
   const ame=(e.am?'<div class="fline"><span class="lab">American spelling</span><b>'+esc(e.am)+'</b></div>':'')+(e.av?'<div class="fline"><span class="lab">American English word</span><b>'+esc(e.av)+'</b></div>':'');
   return '<details class="entry'+(fixed?' fixed':'')+'"'+(open||fixed?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span>'+pron(e.s[0])+meta+'</div>'+tools(e.w,true)+
-    '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more wm">'+secs+rest+ame+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
+    '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more wm">'+ovw+secs+rest+ame+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
 }
 function khHTML(k,open){
   const g=k.e.map(([ei,si])=>{const e=D.E[ei],s=e.s[si];return '<div class="sense"><b>'+esc(e.w)+'</b>'+pron(s)+' <span class="pos">'+esc(posName(s.pos))+'</span>'+tagHTML(s)+'<span class="def">'+esc(s.d)+'</span>'+fmLine({w:e.w,s:[s]})+'</div>'}).join('');
@@ -1090,6 +1097,7 @@ $('levels').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('count').addEventListener('click',e=>{if(e.target.closest('#uprev'))stepUnit(-1);else if(e.target.closest('#unext'))stepUnit(1)});
 $('list').addEventListener('click',e=>{
   if(e.target.closest('.entry.fixed>summary'))e.preventDefault();
+  const jb=e.target.closest('[data-jump]');if(jb){const t=jb.closest('.entry').querySelector('.mn[data-n="'+jb.dataset.jump+'"]');if(t){const y=t.getBoundingClientRect().top+scrollY-($('bar').offsetHeight||0)-8;window.scrollTo({top:y,behavior:'smooth'})}return}
   const qo=e.target.closest('.qopt');
   if(qo){const i=+qo.dataset.t,k=+qo.dataset.k,j=+qo.dataset.j,qz=QS(i)[k];S.ans[AK(i,k)]=j;const box=qo.closest('.qz');
     box.querySelectorAll('.qopt').forEach((b,x)=>{b.classList.remove('correct','wrong');if(x===qz.a)b.classList.add('correct');else if(x===j)b.classList.add('wrong')});
@@ -1205,7 +1213,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:103,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:104,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
@@ -1241,7 +1249,9 @@ if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dicted
   function place(r){
     const W=innerWidth,w=Math.min(380,W-16);pop.style.width=w+'px';pop.hidden=false;
     const h=pop.offsetHeight;let left=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2));
-    let top=r.bottom+8;if(top+h>innerHeight-8)top=r.top-h-8;if(top<8)top=Math.max(8,innerHeight-h-8);
+    const below=innerHeight-r.bottom-16,above=r.top-16,dn=h<=below||below>=above;
+    pop.style.maxHeight=Math.max(120,Math.min(innerHeight*0.5,dn?below:above))+'px';const hh=pop.offsetHeight;
+    const top=dn?r.bottom+8:Math.max(8,r.top-hh-8);
     pop.style.left=left+'px';pop.style.top=top+'px'}
   function show(word,rect){if(!fill(word))return;if(rect)place(rect);else pop.hidden=false}
   function wordAtPoint(x,y){
