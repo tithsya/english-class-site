@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 136;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 137;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -494,14 +494,29 @@
     var v = ukVoice(); if (!v) { if (window.ECSpeak) window.ECSpeak.say(String(t).slice(0, 600)); return; }   // no British voice on this device: the usual voice
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(t).slice(0, 600)); u.voice = v; u.lang = v.lang; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
   }   // auto voice: read aloud what the student selected (the switch is in the pop-up)
+  function sizable(d) {                                                // drag the blue bar up or down to make the pop-up taller or shorter (not the side panel on wide screens)
+    var mh = d.querySelector('.mh'), fr = d.querySelector('iframe'), side = function () { return window.innerWidth >= 1100; };
+    var clamp = function (h) { return Math.max(150, Math.min(window.innerHeight - 50, h)); };
+    try { var f = parseFloat(localStorage.getItem('ec_mini_h')); if (f > 0.15 && f < 1 && !side()) { d.style.height = clamp(f * window.innerHeight) + 'px'; d.style.maxHeight = 'none'; } } catch (e) {}
+    var y0 = 0, h0 = 0, on = false;
+    mh.addEventListener('pointerdown', function (e) {
+      if (side() || e.target.closest('a,button')) return;
+      on = true; y0 = e.clientY; h0 = d.getBoundingClientRect().height; fr.style.pointerEvents = 'none';
+      try { mh.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+    });
+    mh.addEventListener('pointermove', function (e) { if (!on) return; d.style.height = clamp(h0 + (y0 - e.clientY)) + 'px'; d.style.maxHeight = 'none'; });
+    var end = function () { if (!on) return; on = false; fr.style.pointerEvents = '';
+      try { localStorage.setItem('ec_mini_h', String(d.getBoundingClientRect().height / window.innerHeight)); } catch (x) {} };
+    mh.addEventListener('pointerup', end); mh.addEventListener('pointercancel', end);
+  }
   function openMini(auto) {
     if (document.getElementById('ec-mini')) return;
     var q = auto === true ? (function () { try { return sessionStorage.getItem('ec_dict_q') || ''; } catch (e) { return ''; } })() : (curSel() || selWord), qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
     var d = document.createElement('div'); d.id = 'ec-mini';
-    d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html?dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
+    d.innerHTML = '<div class="mh"><span class="grip" aria-hidden="true"></span><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html?dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
       '<iframe src="' + (gramQ ? dictSrc(gramQ) + '&m=grammar' : dictSrc(q)) + '" title="Dictionary"></iframe>';
     if (auto !== true && q && !gramQ) autoSay(q);
-    document.body.appendChild(d); sideOn(true); try { sessionStorage.setItem('ec_dict_open', '1'); } catch (e) {}   // it stays open on the next page until the student closes it
+    document.body.appendChild(d); sideOn(true); sizable(d); try { sessionStorage.setItem('ec_dict_open', '1'); } catch (e) {}   // it stays open on the next page until the student closes it
                             // wide screens: a side panel, the page moves left (see #ec-mini css)
     var fb = document.getElementById('ec-dock'); if (fb) fb.style.display = 'none';
     var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false, fixing = false;
@@ -592,9 +607,9 @@
     '#ec-pill button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1F4E8C;cursor:pointer;white-space:nowrap}' +
     '#ec-sent{margin:8px 0;padding:8px 12px;border-radius:10px;background:#e6f5ec;color:#1B7F4B;font-weight:700;font-size:15px}' +
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
-    '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#1F4E8C;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
+    '#ec-mini .mh{position:relative;touch-action:none;cursor:ns-resize;user-select:none;display:flex;justify-content:space-between;align-items:center;padding:10px 10px 4px;background:#1F4E8C;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh .grip{position:absolute;left:50%;top:4px;width:44px;height:4px;margin-left:-22px;border-radius:4px;background:rgba(255,255,255,.55)}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
-    '@media screen and (min-width:1100px){#ec-mini{top:0;right:0;bottom:0;width:420px;height:auto;max-height:none;border-radius:0;box-shadow:-4px 0 18px rgba(0,0,0,.18)}html.ec-side body{padding-right:420px}}' +
+    '@media screen and (min-width:1100px){#ec-mini .mh{cursor:default;padding:4px 10px}#ec-mini .mh .grip{display:none}#ec-mini{top:0;right:0;bottom:0;width:420px;height:auto!important;max-height:none;border-radius:0;box-shadow:-4px 0 18px rgba(0,0,0,.18)}html.ec-side body{padding-right:420px}}' +
 'html.ec-read body{font-size:17px}html.ec-read .wrap{max-width:860px}' +
     'html.ec-read .btn,html.ec-read .act,html.ec-read button.main,html.ec-read .go,html.ec-read .ghost{border-radius:12px}' +
     'html.ec-read select{min-height:40px}html.ec-read label.opt{display:inline-flex;align-items:center;min-height:42px;padding:0 4px}html.ec-read .pt label{display:flex;align-items:center;min-height:40px}html.ec-read input[type=radio],html.ec-read input[type=checkbox]{width:20px;height:20px;margin-right:6px;flex:none}' +
