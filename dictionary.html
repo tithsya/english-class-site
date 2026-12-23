@@ -493,7 +493,9 @@ html.mini #levels{display:none}
 .cmp.irr .c2 b{color:var(--key)}
 .cmp .pat{color:var(--muted);font-style:italic}
 .psec>.vexp{color:var(--muted);font-size:.92rem}
-.entry:not(.fixed)>summary,.entry:not(.fixed)>summary *{cursor:pointer}
+.entry:not(.topic):not(.fixed)>summary{cursor:default}
+.entry:not(.topic):not(.fixed)>summary :is(.hw,.pr,.pr *,.chev){cursor:pointer}
+#list [data-tip],#list .pos{cursor:pointer}
 .chev{display:inline-grid;place-items:center;width:30px;height:30px;color:var(--muted);margin-left:2px}
 .chev::before{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .entry[open]>summary .chev::before{transform:translateY(2px) rotate(-135deg)}
@@ -535,7 +537,7 @@ html.mini #levels{display:none}
 .ovb:hover{border-color:var(--navy)}
 .ovw .lab{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}
 .ovor{color:var(--muted);font-size:.85rem}
-#list .tg[title]{cursor:help}
+
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -655,10 +657,10 @@ function grefs(rs){const by={};rs.forEach(r=>{const l=D.L[r];by[l.g]=by[l.g]||[]
   return Object.keys(by).map(Number).sort((a,b)=>a-b).map(g=>[g,by[g].sort(ucmp)])}
 function gchip(rs){const gr=grefs(rs);if(!gr.length)return '';
   const lab=gr.length<=3?gr.map(([g])=>'G'+g).join(' · '):'G'+gr[0][0]+'–'+gr[gr.length-1][0];
-  return '<span class="gc" role="button" tabindex="0" aria-haspopup="true" data-pop="'+esc(gr.map(([g,u])=>'G'+g+': '+u.join(', ')).join('|'))+'" title="កន្លែងដែលសៀវភៅសិក្សាប្រើពាក្យនេះ (ថ្នាក់ និងមេរៀន)">'+lab+'</span>'}
+  return '<span class="gc" role="button" tabindex="0" aria-haspopup="true" data-pop="'+esc(gr.map(([g,u])=>'G'+g+': '+u.join(', ')).join('|'))+'">'+lab+'</span>'}
 const BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>';
-function gsrc(rs){const gr=grefs(rs);if(!gr.length)return '';return '<span class="gc src" role="button" tabindex="0" aria-haspopup="true" aria-label="Where the Student Books use it" data-pop="'+esc(gr.map(([g,u])=>'G'+g+': '+u.join(', ')).join('|'))+'" title="កន្លែងដែលសៀវភៅសិក្សាប្រើពាក្យនេះ (ថ្នាក់ និងមេរៀន)">'+BOOK+'</span>'}
-const XB='<span class="xb" title="មិនមាននៅក្នុងសៀវភៅសិក្សាទេ៖ ត្រូវបានបន្ថែមដើម្បីឱ្យវចនានុក្រមគ្របដណ្ដប់ពី A1 ដល់ B2។">Extra</span>';
+function gsrc(rs){const gr=grefs(rs);if(!gr.length)return '';return '<span class="gc src" role="button" tabindex="0" aria-haspopup="true" aria-label="Where the Student Books use it" data-pop="'+esc(gr.map(([g,u])=>'G'+g+': '+u.join(', ')).join('|'))+'">'+BOOK+'</span>'}
+const XB='<span class="xb" data-tip="មិនមាននៅក្នុងសៀវភៅសិក្សាទេ៖ ត្រូវបានបន្ថែមដើម្បីឱ្យវចនានុក្រមគ្របដណ្ដប់ពី A1 ដល់ B2។">Extra</span>';
 const canSpeak='speechSynthesis' in window;
 let DV=[];function dvLoad(){try{DV=speechSynthesis.getVoices()||[]}catch(e){DV=[]}}
 if(canSpeak){dvLoad();try{speechSynthesis.addEventListener('voiceschanged',dvLoad)}catch(e){}}
@@ -682,22 +684,22 @@ const posName=p=>POSN[p]||p.replace(/\badj\b/g,'adjective').replace(/\badv\b/g,'
 const CUN={C:['countable','c','You can count it: use a / an or a number, and it has a plural (a book, two books).'],U:['uncountable','u','You cannot count it: no a / an and no plural (water, advice). Use some, much, a lot of.'],CU:['countable and uncountable','cu','It can be both: countable (a coffee, two coffees) and uncountable (coffee, some coffee).'],PL:['plural noun','pl','It is always plural: use are / were / these / those (trousers, clothes).']};
 const TRN={T:['transitive','t','Needs an object: buy + something. I bought a book.'],I:['intransitive','i','No object after it: sleep, arrive, go. She arrived.'],TI:['transitive and intransitive','ti','Used both ways: with an object (He reads a book) and without (He reads every day).'],L:['linking verb','l','Joins the subject to a description: be, become, seem. She is happy.']};
 const GKx=(D.GK||{});['C','U','CU','PL'].forEach(k=>{if(GKx['guide|cun.'+k])CUN[k][3]=GKx['guide|cun.'+k]});['T','I','TI','L'].forEach(k=>{if(GKx['guide|tr.'+k])TRN[k][3]=GKx['guide|tr.'+k]});
-const tg=a=>'<span class="tg '+a[1]+'" title="'+esc(a[3]||a[2])+'">'+a[0]+'</span>';
+const tg=a=>'<span class="tg '+a[1]+'" data-tip="'+esc(a[3]||a[2])+'">'+a[0]+'</span>';
 function tagHTML(s){const f=s.f;if(!f)return '';return f.k==='n'&&CUN[f.c]?tg(CUN[f.c]):f.k==='v'&&TRN[f.tr]?tg(TRN[f.tr]):''}
 const tagKey=s=>{const f=s.f;return !f?'':f.k==='n'&&CUN[f.c]?'n'+f.c:f.k==='v'&&TRN[f.tr]?'v'+f.tr:''};
 const tagOf=k=>tg(k[0]==='n'?CUN[k.slice(1)]:TRN[k.slice(1)]);
 function pron(s){const b=s.ipa,u=s.us;
   if(!u)return '<span class="pr"><span class="pp1"><span class="ipa">/'+esc(b)+'/</span></span></span>';
-  if(u===b)return '<span class="pr"><span class="pp1"><span class="dia" title="British and American English sound the same">BrE · AmE</span><span class="ipa">/'+esc(b)+'/</span></span></span>';
-  return '<span class="pr two"><span class="pp1"><span class="dia" title="British English">BrE</span><span class="ipa">/'+esc(b)+'/</span></span><span class="pp1"><span class="dia" title="American English">AmE</span><span class="ipa">/'+esc(u)+'/</span></span></span>'}
-const IRR_V='<span class="tg irr" title="'+esc((D.GK||{})['guide|verb.irr']||'Irregular verb: V2 and V3 do not end in -ed. Learn them by heart.')+'">irregular</span>',REG_V='<span class="tg reg" title="'+esc((D.GK||{})['guide|verb.reg']||'Regular verb: V2 and V3 end in -ed (or -d).')+'">regular</span>';
+  if(u===b)return '<span class="pr"><span class="pp1"><span class="dia" data-tip="British and American English sound the same">BrE · AmE</span><span class="ipa">/'+esc(b)+'/</span></span></span>';
+  return '<span class="pr two"><span class="pp1"><span class="dia" data-tip="British English">BrE</span><span class="ipa">/'+esc(b)+'/</span></span><span class="pp1"><span class="dia" data-tip="American English">AmE</span><span class="ipa">/'+esc(u)+'/</span></span></span>'}
+const IRR_V='<span class="tg irr" data-tip="'+esc((D.GK||{})['guide|verb.irr']||'Irregular verb: V2 and V3 do not end in -ed. Learn them by heart.')+'">irregular</span>',REG_V='<span class="tg reg" data-tip="'+esc((D.GK||{})['guide|verb.reg']||'Regular verb: V2 and V3 end in -ed (or -d).')+'">regular</span>';
 function fKey(f){return f.k==='v'?'v|'+f.p2+'|'+f.p3+'|'+f.ir:f.k==='a'?'a|'+f.cm+'|'+f.su:f.k==='n'&&f.pl?'n|'+f.pl:''}
 function fmLine(e){const seen=new Set();let o='';
   e.s.forEach(s=>{const f=s.f;if(!f)return;const k=fKey(f);if(!k||seen.has(k))return;seen.add(k);
     const r=f.rest?' '+f.rest:'',bs=e.w.split(' ')[0];
     if(f.k==='v')o+='<div class="fm"><span class="fl">Verb forms</span><span><b class="vb">V1</b> '+esc(bs+r)+'</span><span><b class="vb">V2</b> '+esc(f.p2.split(' / ').map(x=>x+r).join(' / '))+'</span><span><b class="vb">V3</b> '+esc(f.p3.split(' / ').map(x=>x+r).join(' / '))+'</span>'+(f.ir?IRR_V:REG_V)+'</div>';
-    else if(f.k==='a')o+='<div class="fm"><span class="fl">Comparing</span><span>'+esc(e.w)+'</span><span><b>'+esc(f.cm)+'</b></span><span><b>'+esc(f.su)+'</b></span>'+(f.ir?'<span class="tg irr" title="Irregular comparison">irregular</span>':'')+'</div>';
-    else if(f.k==='n'&&f.pl&&(f.ir||f.pl!==e.w+'s'))o+='<div class="fm"><span class="fl">Plural</span><span><b>'+esc(f.pl)+'</b></span>'+(f.ir?'<span class="tg irr" title="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>'});
+    else if(f.k==='a')o+='<div class="fm"><span class="fl">Comparing</span><span>'+esc(e.w)+'</span><span><b>'+esc(f.cm)+'</b></span><span><b>'+esc(f.su)+'</b></span>'+(f.ir?'<span class="tg irr" data-tip="Irregular comparison">irregular</span>':'')+'</div>';
+    else if(f.k==='n'&&f.pl&&(f.ir||f.pl!==e.w+'s'))o+='<div class="fm"><span class="fl">Plural</span><span><b>'+esc(f.pl)+'</b></span>'+(f.ir?'<span class="tg irr" data-tip="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>'});
   return o}
 function formsPanel(e){const seen=new Set();let o='';
   e.s.forEach(s=>{const f=s.f;if(!f)return;const k=fKey(f);if(!k||seen.has(k))return;seen.add(k);
@@ -705,7 +707,7 @@ function formsPanel(e){const seen=new Set();let o='';
     if(f.k==='v'){o+='<div class="fmx"><div class="lab">Verb forms'+(e.s.filter(x=>x.f&&x.f.k==='v').length>1&&seen.size>1?' (meaning '+(e.s.indexOf(s)+1)+')':'')+'</div><table class="vt"><tr><th>V1</th><th>V2</th><th>V3</th><th>he / she / it</th><th>-ing</th></tr><tr><td class="big">'+esc(bs+r)+'</td><td class="big">'+al(f.p2)+'</td><td class="big">'+al(f.p3)+'</td><td>'+esc(f.s+r)+'</td><td>'+esc(f.g+r)+'</td></tr><tr class="vh"><td>base form<br>(dictionary form)</td><td>past simple</td><td>past participle</td><td>present simple</td><td>continuous</td></tr></table>'+
       '<div>'+(f.ir?IRR_V+' V2 and V3 do not end in <i>-ed</i>. Learn them by heart.':REG_V+' V2 and V3 end in <i>-ed</i> (or <i>-d</i>).')+'</div>'+
       (TRN[f.tr]?'<div class="vexp">'+tg(TRN[f.tr])+' '+esc(TRN[f.tr][2])+'</div>':'')+'</div>'}
-    else if(f.k==='n'){const c=CUN[f.c];o+='<div class="fmx"><div class="lab">Noun'+(e.s.filter(x=>x.f&&x.f.k==='n').length>1&&seen.size>1?' (meaning '+(e.s.indexOf(s)+1)+')':'')+'</div><div>'+(c?tg(c)+' '+esc(c[2]):'')+'</div>'+(f.pl?'<div class="vexp">Plural: <b>'+esc(f.pl)+'</b>'+(f.ir?' '+'<span class="tg irr" title="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>':'')+'</div>'}
+    else if(f.k==='n'){const c=CUN[f.c];o+='<div class="fmx"><div class="lab">Noun'+(e.s.filter(x=>x.f&&x.f.k==='n').length>1&&seen.size>1?' (meaning '+(e.s.indexOf(s)+1)+')':'')+'</div><div>'+(c?tg(c)+' '+esc(c[2]):'')+'</div>'+(f.pl?'<div class="vexp">Plural: <b>'+esc(f.pl)+'</b>'+(f.ir?' '+'<span class="tg irr" data-tip="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>':'')+'</div>'}
     else if(f.k==='a')o+='<div class="fmx"><div class="lab">Adjective'+(e.s.filter(x=>x.f&&x.f.k==='a').length>1&&seen.size>1?' (meaning '+(e.s.indexOf(s)+1)+')':'')+'</div><table class="vt"><tr><th>adjective</th><th>comparative</th><th>superlative</th></tr><tr><td class="big">'+esc(e.w)+'</td><td class="big">'+esc(f.cm)+'</td><td class="big">'+esc(f.su)+'</td></tr><tr class="vh"><td></td><td>X is ___ than Y</td><td>the ___ of all</td></tr></table>'+(f.alt?'<div class="vexp">Both ways are correct: <i>-er / -est</i> or <i>more / most</i>.</div>':'')+'</div>'});
   if(e.am)o+='<div class="fmx"><div class="lab">British and American</div><div>American English spelling: <b>'+esc(e.am)+'</b></div></div>';
   if(e.av)o+='<div class="fmx"><div class="lab">British and American</div><div>American English word: <b>'+esc(e.av)+'</b></div></div>';
@@ -805,8 +807,8 @@ function formsHTML(e,list,done){
     if(f.k==='v'){
       if(x&&!Array.isArray(x)){if(!done.v){done.v=1;o+=exHTML(e)}return}
       const xx=Array.isArray(x)&&!done.v?x:null;if(xx)done.v=1;o+=verbHTML(e,f,xx,n)}
-    else if(f.k==='n'&&f.pl)o+='<div class="fline"><span class="lab">Plural'+(n?' (meaning '+n+')':'')+'</span><b>'+esc(f.pl)+'</b>'+(f.ir?'<span class="tg irr" title="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>';
-    else if(f.k==='a'){const lg=/^more /.test(f.cm),rule=f.ir?'<span class="tg irr" title="មិនទៀងទាត់៖ មិនប្រើ -er / -est ឬ more / most ទេ។ ត្រូវរៀនចាំ (good – better – best)។">irregular</span>':f.alt?'<span class="km">ត្រឹមត្រូវទាំងពីរ៖</span> <i>-er / -est</i> <span class="km">ឬ</span> <i>more / most</i>':lg?'<span class="km">គុណនាមវែង៖ ប្រើ</span> <i>more</i> <span class="km">និង</span> <i>most</i>':'<span class="km">គុណនាមខ្លី៖ បន្ថែម</span> <i>-er</i> <span class="km">និង</span> <i>-est</i>';
+    else if(f.k==='n'&&f.pl)o+='<div class="fline"><span class="lab">Plural'+(n?' (meaning '+n+')':'')+'</span><b>'+esc(f.pl)+'</b>'+(f.ir?'<span class="tg irr" data-tip="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>';
+    else if(f.k==='a'){const lg=/^more /.test(f.cm),rule=f.ir?'<span class="tg irr" data-tip="មិនទៀងទាត់៖ មិនប្រើ -er / -est ឬ more / most ទេ។ ត្រូវរៀនចាំ (good – better – best)។">irregular</span>':f.alt?'<span class="km">ត្រឹមត្រូវទាំងពីរ៖</span> <i>-er / -est</i> <span class="km">ឬ</span> <i>more / most</i>':lg?'<span class="km">គុណនាមវែង៖ ប្រើ</span> <i>more</i> <span class="km">និង</span> <i>most</i>':'<span class="km">គុណនាមខ្លី៖ បន្ថែម</span> <i>-er</i> <span class="km">និង</span> <i>-est</i>';
       o+='<div class="fmx"><div class="lab">Comparing'+(n?' (meaning '+n+')':'')+'</div><div class="cmp'+(f.ir?' irr':'')+'">'+
         '<div><small>Adjective</small><b>'+esc(e.w)+'</b></div>'+
         '<div class="c2"><small>Comparative · two things</small><span><b>'+esc(f.cm)+'</b> <span class="pat">than …</span></span></div>'+
@@ -851,7 +853,7 @@ function gpHTML(x){
     (x.x.length?'<ul>'+x.x.map((v,i)=>{const s=txtOf(v),k=kmOf(v,x.xk,i);return '<li>'+KB(mk(s),k)+'</li>'}).join('')+'</ul>':'')+'</div>';
 }
 const LVK={A1:'កម្រិតដំបូង (Beginner)',A2:'កម្រិតបឋម (Elementary)',B1:'កម្រិតមធ្យម (Intermediate)',B2:'កម្រិតមធ្យមខ្ពស់ (Upper-intermediate)'};
-const lvBadge=l=>l?'<span class="lv lv-'+l+'" title="'+(LVK[l]||LVN[l])+'">'+l+'</span>':'';
+const lvBadge=l=>l?'<span class="lv lv-'+l+'" data-tip="'+(LVK[l]||LVN[l])+'">'+l+'</span>':'';
 const SG={A1:[7,8],A2:[8,9,10],B1:[10,11,12],B2:[11,12]};
 const FS={pos:'+ ',neg:'– ',q:'? ',ans:'↳ '};
 const QS=i=>[D.T[i].qz].concat(D.T[i].qx||[]);
@@ -872,7 +874,7 @@ function topicHTML(o,open){
   o.pts.forEach(x=>{const l=D.L[x.l];(byg[l.g]=byg[l.g]||[]).includes(l.k)||byg[l.g].push(l.k)});
   const gk=Object.keys(byg).sort((a,b)=>a-b);
   const trs=[...new Set(o.pts.map(x=>x.l))];
-  const nob=!tp.nb?'<span class="xb" title="Not taught as a separate point in the Student Books. Added so the guide is complete from A1 to B2.">Extra</span>':'<span class="xb" title="This topic is in the books, but not in this grade\'s book. Suggested for this level.">Suggested</span>';
+  const nob=!tp.nb?'<span class="xb" data-tip="Not taught as a separate point in the Student Books. Added so the guide is complete from A1 to B2.">Extra</span>':'<span class="xb" data-tip="This topic is in the books, but not in this grade\'s book. Suggested for this level.">Suggested</span>';
   const byl=new Map();o.pts.forEach(x=>{if(!byl.has(x.l))byl.set(x.l,[]);byl.get(x.l).push(x)});
   const pts=[...byl.keys()].map(li=>{const l=D.L[li];return '<div class="bp"><div class="lhead"><div class="where">GRADE '+l.g+' · UNIT '+esc(l.k)+(l.t?' · '+esc(l.t):'')+'</div></div>'+
     byl.get(li).map(gpHTML).join('')+'</div>'}).join('');
@@ -1107,6 +1109,7 @@ $('levels').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('count').addEventListener('click',e=>{if(e.target.closest('#uprev'))stepUnit(-1);else if(e.target.closest('#unext'))stepUnit(1)});
 $('list').addEventListener('click',e=>{
   if(e.target.closest('.entry.fixed>summary'))e.preventDefault();
+  else if(e.target.closest('.entry:not(.topic)>summary')&&!e.target.closest('.hw,.pr,.chev'))e.preventDefault();
   const jb=e.target.closest('[data-jump]');if(jb){const t=jb.closest('.entry').querySelector('.mn[data-n="'+jb.dataset.jump+'"]');if(t){const y=t.getBoundingClientRect().top+scrollY-($('bar').offsetHeight||0)-8;window.scrollTo({top:y,behavior:'smooth'})}return}
   const qo=e.target.closest('.qopt');
   if(qo){const i=+qo.dataset.t,k=+qo.dataset.k,j=+qo.dataset.j,qz=QS(i)[k];S.ans[AK(i,k)]=j;const box=qo.closest('.qz');
@@ -1128,14 +1131,14 @@ const gpop=$('gpop');let gpin=null;
 function showPop(c){gpop.innerHTML=c.dataset.pop.split('|').map(x=>{const i=x.indexOf(':');return '<div><b>'+esc(x.slice(0,i))+'</b>:'+esc(x.slice(i+1))+'</div>'}).join('');
   gpop.classList.add('on');const r=c.getBoundingClientRect(),w=gpop.offsetWidth,h=gpop.offsetHeight;
   let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.bottom+6;if(y+h>innerHeight-8&&r.top>h+14)y=r.top-h-6;gpop.style.left=x+'px';gpop.style.top=y+'px'}
-function showTip(t){gpop.innerHTML='<div><b>'+esc(t.textContent)+'</b>: '+esc(t.getAttribute('title')||t.dataset.tip||'')+'</div>';gpop.classList.add('on');const r=t.getBoundingClientRect(),w=gpop.offsetWidth,h=gpop.offsetHeight;
+const POSTIP={noun:[0,'a book, Phnom Penh'],verb:[1,'run, be'],adjective:[2,'a big house'],adverb:[3,'quickly, very'],preposition:[4,'in the box, at six'],conjunction:[5,'and, but, because'],pronoun:[6,'he, they, mine'],determiner:[7,'a, the, this, some'],'modal verb':[8,'can, must, should'],interjection:[9,'oh! hello! wow!'],number:[10,'three, third'],'phrasal verb':[11,'give up, look after']};
+function posTip(el){const n=el.textContent.trim().toLowerCase(),k=POSTIP[n]||POSTIP[n.split(' ')[0]];if(!k)return '';const g=(D.GK||{})['guide|pos.'+k[0]]||'';return g+' ('+k[1]+')'}
+function showTip(t){const tx=t.dataset.tip||(t.classList.contains('pos')?posTip(t):'');gpop.innerHTML='<div>'+(t.classList.contains('pos')?'':'<b>'+esc(t.textContent)+'</b>: ')+esc(tx)+'</div>';gpop.classList.add('on');const r=t.getBoundingClientRect(),w=gpop.offsetWidth,h=gpop.offsetHeight;
   let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.bottom+6;if(y+h>innerHeight-8&&r.top>h+14)y=r.top-h-6;gpop.style.left=x+'px';gpop.style.top=y+'px'}
 function hidePop(){gpop.classList.remove('on');if(gpin){gpin.classList.remove('open');gpin=null}}
-$('list').addEventListener('mouseover',e=>{const c=e.target.closest('.gc[data-pop]');if(c&&!gpin&&matchMedia('(hover:hover)').matches)showPop(c)});
-$('list').addEventListener('mouseout',e=>{if(e.target.closest('.gc[data-pop]')&&!gpin)gpop.classList.remove('on')});
 document.addEventListener('click',e=>{const c=e.target.closest('.gc[data-pop]');
   if(c){e.preventDefault();e.stopPropagation();if(gpin===c){hidePop();return}hidePop();gpin=c;c.classList.add('open');showPop(c);return}
-  const tg=e.target.closest('#list .tg[title],#list .tg[data-tip]');
+  const tg=e.target.closest('#list [data-tip],#list .pos');
   if(tg){e.preventDefault();e.stopPropagation();if(gpin===tg){hidePop();return}hidePop();gpin=tg;showTip(tg);return}
   if(!e.target.closest('#gpop'))hidePop()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('gc')){e.preventDefault();e.target.click()}});
@@ -1227,7 +1230,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:108,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:109,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
