@@ -467,8 +467,14 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 126;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 127;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
+  var gramQ = '';
+  window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
+    var m = document.getElementById('ec-mini'), fr = m && m.querySelector('iframe');
+    if (fr) { try { fr.contentWindow.postMessage({ ecq: q, ecm: 'grammar' }, location.origin); } catch (e) {} return; }
+    gramQ = q; openMini(); gramQ = '';
+  };
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
   function openMini(auto) {
@@ -476,7 +482,7 @@
     var q = auto === true ? (function () { try { return sessionStorage.getItem('ec_dict_q') || ''; } catch (e) { return ''; } })() : (curSel() || selWord), qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
     var d = document.createElement('div'); d.id = 'ec-mini';
     d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html?dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
-      '<iframe src="' + dictSrc(q) + '" title="Dictionary"></iframe>';
+      '<iframe src="' + (gramQ ? dictSrc(gramQ) + '&m=grammar' : dictSrc(q)) + '" title="Dictionary"></iframe>';
     document.body.appendChild(d); sideOn(true); try { sessionStorage.setItem('ec_dict_open', '1'); } catch (e) {}   // it stays open on the next page until the student closes it
                             // wide screens: a side panel, the page moves left (see #ec-mini css)
     var fb = document.getElementById('ec-dock'); if (fb) fb.style.display = 'none';
@@ -622,9 +628,9 @@
     if (!s) return [l, l, l].map(function (x) { return Math.round(x * 255); }); var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
     return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(function (x) { return Math.round(x * 255); }); }
   function mapC(c, role) { var x = toHsl(c[0], c[1], c[2]), H = x[0], S = x[1], L = x[2], S2, L2;
-    if (role === 'bg') { if (L >= .5) { L2 = .19 + (1 - L) * .55; S2 = Math.min(S, .6) * .28; if (S2 < .06) { H = .11; S2 = .03; } } else { L2 = Math.max(.26, Math.min(.36, L)); S2 = Math.min(S, .5); } }
+    if (role === 'bg') { if (L >= .5) { L2 = .19 + (1 - L) * .45; S2 = Math.min(S, .6) * .15; if (S2 < .06) { H = .11; S2 = .03; } } else { L2 = Math.max(.26, Math.min(.36, L)); S2 = Math.min(S, .5); } }
     else if (role === 'fg') { if (L >= .62) return 'rgba(' + c.join(',') + ')'; if (S < .25) { S2 = S; L2 = .88 - L * .5; } else { S2 = Math.min(S, .75) * .9; L2 = .93 - L * .55; } }
-    else { if (L >= .5) { L2 = .27 + (1 - L) * .45; S2 = Math.min(S, .4) * .35; if (S2 < .05) { H = .11; S2 = .03; } } else { L2 = .5; S2 = S * .5; } }
+    else { if (L >= .5) { L2 = .19 + (1 - L) * .85; S2 = Math.min(S, .4) * .25; if (S2 < .05) { H = .11; S2 = .03; } } else { L2 = .5; S2 = S * .5; } }
     var r = toRgb(H, S2, L2); return 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',' + c[3] + ')'; }
   var CRX = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
   function roleOf(p) { p = p.trim().toLowerCase(); if (p.indexOf('--') === 0) return null;
@@ -634,7 +640,7 @@
   function rv(v) { if (!RS) RS = getComputedStyle(document.documentElement); var n = 0;
     while (/var\(/.test(v) && n++ < 5) v = v.replace(/var\(\s*(--[\w-]+)\s*(?:,([^()]*(?:\([^()]*\))?[^()]*))?\)/g, function (m, k, fb) { var x = RS.getPropertyValue(k).trim(); return x || (fb || '').trim(); });
     return v; }
-  function mapDecl(prop, val) { var r = roleOf(prop); if (!r || !val) return null; var v = rv(val); if (!CRX.test(v)) return null; CRX.lastIndex = 0;
+  function mapDecl(prop, val, pass) { var r = roleOf(prop); if (!r || !val) return null; var v = rv(val); if (!CRX.test(v)) return pass ? val : null; CRX.lastIndex = 0;
     return v.replace(CRX, function (t) { var c = pc(t); return c ? mapC(c, r) : t; }); }
   function prefix(sel) { var chrome = /#ec-|\.ec-/.test(sel), P = chrome ? 'html.ec-dark' : DP; sel = sel.trim();
     if (/^:root/.test(sel)) return P + sel.slice(5); if (/^html\b/.test(sel)) return sel.replace(/^html/, P); return P + ' ' + sel; }
@@ -644,7 +650,7 @@
     if (rule.type !== 1 || !rule.selectorText) return '';
     var out = [], parts = rule.style.cssText.split(/;(?![^(]*\))/);
     parts.forEach(function (d) { var k = d.indexOf(':'); if (k < 0) return; var prop = d.slice(0, k), val = d.slice(k + 1).trim(), imp = /!\s*important\s*$/i.test(val); if (imp) val = val.replace(/!\s*important\s*$/i, '').trim();
-      var m = mapDecl(prop, val); if (m) out.push(prop.trim() + ':' + m + (imp ? '!important' : '')); });
+      var m = mapDecl(prop, val, true); if (m) out.push(prop.trim() + ':' + m + (imp ? '!important' : '')); });
     if (!out.length) return ''; var sels = rule.selectorText.split(/,(?![^(]*\))/).map(prefix).join(','); return sels + '{' + out.join(';') + '}'; }
   var dst = document.createElement('style'); dst.id = 'ec-dark-css'; var lastN = -1;
   function buildDark() { RS = null; var css = DP + '{color-scheme:dark}' + DP + ' img{filter:brightness(.92)}';
@@ -656,7 +662,7 @@
     var els = (root || document).querySelectorAll ? (root || document).querySelectorAll('[style]') : []; if (root && root.getAttribute && root.getAttribute('style') !== null) els = [root].concat([].slice.call(els));
     [].forEach.call(els, function (el) { if (el.closest && el.closest('#ec-mini')) return;
       if (on) { if (el.hasAttribute('data-ecl')) return; var st = el.getAttribute('style') || '', out = st, ch = false;
-        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), mm = mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
+        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), mm = /^background/i.test(prop) && el.closest('h1,h2,h3,h4') ? 'transparent' : mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
         if (ch) { el.setAttribute('data-ecl', st); el.setAttribute('style', out); } }
       else if (el.hasAttribute('data-ecl')) { el.setAttribute('style', el.getAttribute('data-ecl')); el.removeAttribute('data-ecl'); } }); }
   var reb = null; function soon() { clearTimeout(reb); reb = setTimeout(function () { if (document.styleSheets.length !== lastN) buildDark(); inlineDark(); }, 250); }
@@ -1026,43 +1032,104 @@
   }
 })();
 
-/* Khmer hide / show on lesson pages (Words and Phrases) */
+/* Khmer hide / show: one ខ្មែរ switch in the top bar (like the dictionary). It shows or hides the Khmer on
+   the Words and Phrases cards and every small ខ្មែរ chip on the page; a tap on one card still shows just that one. */
 (function () {
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var st = document.createElement('style');
+  st.textContent = '#ec-km{font-weight:700;white-space:nowrap}#ec-km .km{font-size:1.05em;line-height:1}#ec-km small{font-size:.66em;font-weight:700;margin-left:5px;font-family:Helvetica,Arial,sans-serif}' +
+    '#ec-km[aria-pressed="true"]{background:#1F4E8C!important;color:#fff!important;border-color:#1F4E8C!important}html.ec-dark #ec-km[aria-pressed="true"]{background:#9db8de!important;color:#1f1e1d!important;border-color:#9db8de!important}';
+  document.head.appendChild(st);
+  var cards = [], box = null, mode = lsGet('ec_km') === 'show' ? 'show' : 'hide';
+  function apply(m, save) {
+    mode = m; if (save) lsSet('ec_km', m);
+    if (window.ecKmSync) window.ecKmSync(m);
+    cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
+    var b = document.getElementById('ec-km');
+    if (b) { b.setAttribute('aria-pressed', m === 'show' ? 'true' : 'false'); b.querySelector('small').textContent = m === 'show' ? 'ON' : 'OFF'; }
+  }
+  function wanted() { return cards.length || document.querySelector('.kmc'); }
+  function place() {
+    if (document.getElementById('ec-km') || !wanted()) return;
+    var th = document.getElementById('ec-th') || document.getElementById('ec-zm'); if (!th) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'z'; b.id = 'ec-km';
+    b.setAttribute('aria-label', 'Show or hide Khmer'); b.innerHTML = '<span class="km">ខ្មែរ</span><small>OFF</small>';
+    b.onclick = function () { apply(mode === 'show' ? 'hide' : 'show', true); };
+    th.parentNode.insertBefore(b, th); apply(mode, false);
+  }
   function init() {
-    var box = document.querySelector('.lesson[data-editable]') || document.querySelector('.lesson');
-    if (!box) return;
-    var cards = [].slice.call(box.querySelectorAll('table:has(col:nth-child(5)) tr, .cards.ph .c'));
-    if (!cards.length) return;
-    cards.forEach(function (c) { c.classList.add('kc'); if (c.tagName === 'TR') c.classList.add('k0'); });
-    var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-    var OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.8 9.8 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
-    var mode = lsGet('ec_km') === 'show' ? 'show' : 'hide';
-    var bars = [];
-    function bar() {
-      var d = document.createElement('div'); d.className = 'kmbar'; d.setAttribute('contenteditable', 'false');
-      d.innerHTML = '<span class="kl">Khmer</span><span class="seg"><button type="button" data-m="hide">' + OFF + 'Hide all</button><button type="button" data-m="show">' + EYE + 'Show all</button></span><span class="kt">Tap a card to show or hide just that one.</span>';
-      d.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) apply(b.getAttribute('data-m'), true); });
-      bars.push(d); return d;
+    box = document.querySelector('.lesson[data-editable]') || document.querySelector('.lesson');
+    if (box) {
+      cards = [].slice.call(box.querySelectorAll('table:has(col:nth-child(5)) tr, .cards.ph .c'));
+      cards.forEach(function (c) { c.classList.add('kc'); if (c.tagName === 'TR') c.classList.add('k0'); });
+      box.addEventListener('click', function (e) {
+        if (box.classList.contains('ec-editing')) return;
+        var c = e.target.closest('.kc'); if (!c || !box.contains(c)) return;
+        var s = window.getSelection && String(window.getSelection()); if (s) return;
+        c.classList.toggle('kx');
+      });
+      cards.forEach(function (c) { c.classList.toggle('kx', mode === 'hide'); });
     }
-    function apply(m, save) {
-      mode = m; if (save) lsSet('ec_km', m);
-      if (window.ecKmSync) window.ecKmSync(m);
-      cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
-      bars.forEach(function (d) { [].forEach.call(d.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
-    }
-    [].forEach.call(box.querySelectorAll('h3'), function (h) {
-      var t = h.textContent;
-      if (/Words/.test(t) || /Phrases/.test(t)) h.parentNode.insertBefore(bar(), h.nextSibling);
+    place(); setInterval(place, 1000);                                   // the top bar can be drawn again later
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* Grammar links: a grammar point named in a lesson's Grammar heading links to that topic in the dictionary's Grammar tab */
+(function () {
+  var R = [
+    [/present simple (?:or|and) present continuous/i, 'Present Simple or Present Continuous?'],
+    [/present continuous|what is he doing\?/i, 'Present Continuous (Actions Happening Now)'],
+    [/present simple|I go · I study/i, 'Present Simple (Routines, Facts & Auxiliaries)'],
+    [/verb be|This is · He is|I am \/ I’m/i, 'be: am / is / are (Present Simple of Be)'],
+    [/There is \/ There are/i, 'There is / There are'],
+    [/a \/ an \/ some \/ any|some and any/i, 'a / an / some / any'],
+    [/have \/ has/i, 'have got / has got (and have / has)'],
+    [/ordinal numbers|quarter past|It’s \+ time/i, 'Telling the Time and Ordinal Numbers'],
+    [/on \/ at|times with at/i, 'Prepositions of Time (in / on / at)'],
+    [/How often\?|never \/ sometimes \/ always/i, 'Adverbs of Frequency'],
+    [/may I|Can I|Can we|May we/i, 'Permission and Requests: Can I / May I / Could you'],
+    [/Then \/ After that/i, 'Sequence and Linking Words (First, Then, Because, But, So)'],
+    [/\bcan and will|ability (?:and|or) promise/i, 'can / can\'t (Ability)'],
+    [/\bcan and will|promises?\b/i, 'Future: will / be going to / Present Continuous'],
+    [/his, her, its, their/i, 'Possessives: my, your, his … / \'s / mine'],
+    [/have to|\bmust\b/i, 'have to / must / mustn\'t (Obligation & Prohibition)'],
+    [/be able to/i, 'could and was able to (Past Ability)'],
+    [/should/i, 'should / shouldn\'t (Advice & Recommendations)'],
+    [/might, may and could/i, 'might / could / may (Possibility)'],
+    [/past simple|did and didn’t/i, 'Past Simple (Regular & Irregular Verbs)'],
+    [/too much, too many/i, 'too & enough (Excess & Sufficiency)'],
+    [/too much, too many|healthy diet/i, 'much, many, a lot of, a few, a little, plenty of'],
+    [/What’s this\?|What are these\?/i, 'this / that / these / those (Demonstratives)'],
+    [/When do you|What time do you/i, 'Wh- Questions (What, Where, When, Why, Who, How)']
+  ];
+  var st = document.createElement('style');
+  st.textContent = 'a.ec-gl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}a.ec-gl::before{content:"👉";display:inline-block;margin-right:3px;font-size:.9em;text-decoration:none}a.ec-gl:hover{text-decoration-style:solid}' +
+    '.ec-editing a.ec-gl::before{display:none}@media print{a.ec-gl::before{display:none}a.ec-gl{text-decoration:none}}';
+  document.head.appendChild(st);
+  function link(h) {
+    if (h.querySelector('a.ec-gl')) return;
+    var txt = h.textContent; if (!/Grammar/.test(txt)) return;
+    var done = {}, n = 0;
+    R.forEach(function (r) {
+      if (n >= 3 || done[r[1]]) return;
+      var walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, null), t;
+      while ((t = walker.nextNode())) {
+        if (t.parentNode.closest('.kmc,.kmt,a')) continue;
+        var m = r[0].exec(t.nodeValue); if (!m) continue;
+        var a = document.createElement('a'); a.className = 'ec-gl'; a.href = (window.EC_ROOT || '../') + 'dictionary.html?m=grammar&q=' + encodeURIComponent(r[1]);
+        a.title = 'Open in the dictionary: ' + r[1]; a.setAttribute('contenteditable', 'false');
+        var after = t.splitText(m.index); after.splitText(m[0].length);
+        after.parentNode.insertBefore(a, after); a.appendChild(after);
+        a.addEventListener('click', function (e) { if (window.ecOpenGrammar) { e.preventDefault(); window.ecOpenGrammar(r[1]); } });
+        done[r[1]] = 1; n++; break;
+      }
     });
-    box.addEventListener('click', function (e) {
-      if (box.classList.contains('ec-editing')) return;
-      var c = e.target.closest('.kc'); if (!c || !box.contains(c)) return;
-      var s = window.getSelection && String(window.getSelection()); if (s) return;
-      c.classList.toggle('kx');
-    });
-    apply(mode, false);
+  }
+  function init() {
+    var box = document.querySelector('.lesson'); if (!box) return;
+    [].forEach.call(box.querySelectorAll('h3'), link);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

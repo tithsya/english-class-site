@@ -1101,7 +1101,7 @@ function render(){if(document.documentElement.classList.contains('mini'))try{ses
         items.map(o=>topicHTML(o,items.length<=2||(q&&n<=3))).join('')+
         (rest.length&&!q?'<details class="sub2"><summary style="cursor:pointer;font-weight:600">Other notes from this unit ('+rest.length+')</summary>'+rest.map(gpHTML).join('')+'</details>':'');
       if(!n&&!rest.length)h+='<div class="empty">No grammar notes are listed for this unit.</div>';
-    }else h=items.map(o=>topicHTML(o,open||(q&&n<=2))).join('');
+    }else h=items.map((o,i)=>topicHTML(o,open||(q&&n<=2)||(S.gopen&&i===0))).join('');
   }
   if(!n&&m==='grammar'&&S.topic!==-2&&(S.level||S.src||S.grade))h='<div class="empty">No grammar topics match these filters. Try All grades, All levels or All topics.</div>';
   else if(!n&&m==='phrases'&&q)h=phraseMiss(q);
@@ -1186,7 +1186,7 @@ addEventListener('storage',e=>{if(e.key==='dict.theme'&&(e.newValue==='light'||e
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
-let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;
+let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);S.gopen=0;tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;
   if(S.q.trim()&&S.mode==='dictionary'&&(S.saved||S.browse||S.letter||S.grade||S.level||S.src)){S.saved=false;S.browse=false;S.letter='';S.grade=0;S.level='';S.src='';bars()}   // typing always searches the whole dictionary
   render();window.scrollTo(0,0);hSoon()},90)});
 $('dnav').addEventListener('click',e=>{const hb=e.target.closest('[data-h]');if(hb){hGo(+hb.dataset.h);return}const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.nav;
@@ -1279,7 +1279,8 @@ window.addEventListener('hashchange',()=>setMode(location.hash.slice(1),false));
 // ?q=word opens the dictionary on that word (used by the small pop-up); mini = small version inside a lesson page
 const MINI=document.documentElement.classList.contains('mini');
 (function(){let q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,60)}catch(e){}
-  if(q){q=q.replace(/\s+/g,' ');S.q=q;$('q').value=q;if(!location.hash&&q.split(' ').length>1)S.mode='phrases'}})();   // two or more words open the Phrases tab
+  let gm='';try{gm=new URLSearchParams(location.search).get('m')||''}catch(e){}
+  if(q){q=q.replace(/\s+/g,' ');S.q=q;$('q').value=q;if(gm==='grammar'){S.mode='grammar';S.gopen=1;try{history.replaceState(null,'','#grammar')}catch(e){}}else if(!location.hash&&q.split(' ').length>1)S.mode='phrases'}})();   // two or more words open the Phrases tab; a lesson's grammar link opens Grammar   // two or more words open the Phrases tab
 // the teacher's own corrections (small file dict-edits.json next to this page)
 function newSense(){return {ipa:'',pos:'',d:'',km:'',r:[],ph:[],ex:[]}}
 function indexEntry(e){if(!e.fs)e.fs=new Set();e.n=norm(e.w);e.l=(e.n.match(/[a-z]/)||['#'])[0].toUpperCase();
@@ -1324,10 +1325,11 @@ window.addEventListener('message',ev=>{
   let t=q.trim().replace(/\s+/g,' ').slice(0,60);
   if(typeof d.ect==='string'&&d.ect.replace(/\s+/g,' ').trim().length>t.length&&/\s/.test(t))t=t.replace(/\s+\S*$/,'');   // a cut-off last word is left out
   S.q=t;$('q').value=t;S.limit=60;S.letter='';S.saved=false;S.level='';S.src='';
-  const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
+  const want=d.ecm==='grammar'?'grammar':t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases; a grammar link: Grammar
+  S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:126,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:127,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
