@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 128;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 129;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -477,12 +477,15 @@
   };
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
+  function autoOn() { try { return localStorage.getItem('dict.auto') !== '0'; } catch (e) { return true; } }
+  function autoSay(t) { if (autoOn() && window.ECSpeak && t) window.ECSpeak.say(String(t).slice(0, 600)); }   // auto voice: read aloud what the student selected (the switch is in the pop-up)
   function openMini(auto) {
     if (document.getElementById('ec-mini')) return;
     var q = auto === true ? (function () { try { return sessionStorage.getItem('ec_dict_q') || ''; } catch (e) { return ''; } })() : (curSel() || selWord), qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
     var d = document.createElement('div'); d.id = 'ec-mini';
     d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html?dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
       '<iframe src="' + (gramQ ? dictSrc(gramQ) + '&m=grammar' : dictSrc(q)) + '" title="Dictionary"></iframe>';
+    if (auto !== true && q && !gramQ) autoSay(q);
     document.body.appendChild(d); sideOn(true); try { sessionStorage.setItem('ec_dict_open', '1'); } catch (e) {}   // it stays open on the next page until the student closes it
                             // wide screens: a side panel, the page moves left (see #ec-mini css)
     var fb = document.getElementById('ec-dock'); if (fb) fb.style.display = 'none';
@@ -506,6 +509,7 @@
         if (!t) return;                                                 // the same word again also counts: it brings the pop-up back to its tab
         shown = t; selWord = t;
         acked = false;
+        autoSay(curSel() || t);
         try { fr.contentWindow.postMessage({ ecq: t.slice(0, 60), ect: (curSel() || t).slice(0, 1500) }, location.origin); } catch (e) {}
         setTimeout(function () {                                      // an older saved copy of the dictionary does not answer: open it on the new text instead
           if (!acked && document.getElementById('ec-mini') && shown === t) fr.src = dictSrc(t);
