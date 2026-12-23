@@ -1084,7 +1084,9 @@ $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.al
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
-let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;render();window.scrollTo(0,0);hSoon()},90)});
+let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;
+  if(S.q.trim()&&S.mode==='dictionary'&&(S.saved||S.browse||S.letter||S.grade||S.level||S.src)){S.saved=false;S.browse=false;S.letter='';S.grade=0;S.level='';S.src='';bars()}   // typing always searches the whole dictionary
+  render();window.scrollTo(0,0);hSoon()},90)});
 $('dnav').addEventListener('click',e=>{const hb=e.target.closest('[data-h]');if(hb){hGo(+hb.dataset.h);return}const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.nav;
   if(v==='today'){S.browse=false;S.saved=false;S.letter='';S.grade=0;S.level='';S.src='';S.q='';$('q').value=''}
   else if(v==='az'){S.browse=!S.browse;S.saved=false;if(S.browse){S.q='';$('q').value=''}else{S.letter='';S.grade=0;S.level='';S.src=''}}
@@ -1215,7 +1217,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:105,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:106,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
