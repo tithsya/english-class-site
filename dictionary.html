@@ -501,6 +501,9 @@ html.mini #levels{display:none}
 .entry[open]>summary .chev::before{transform:translateY(2px) rotate(-135deg)}
 .entry.fixed .chev{display:none}
 .vn{color:var(--key);font-weight:800;margin-right:2px}
+.col{text-decoration:underline;text-decoration-color:var(--navy);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
+:root[data-theme="dark"] .col{text-decoration-color:#8fb3ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .col{text-decoration-color:#8fb3ff}}
 .vr .vh b,.vf b,.cmp b{color:var(--ink)}
 .vr .vh small{text-transform:none;letter-spacing:0;font-size:.74rem}
 .vf small{text-transform:none;letter-spacing:0;font-size:.72rem}
@@ -816,12 +819,42 @@ function formsHTML(e,list,done){
         '<div class="c2"><small>Superlative · three or more</small><span><span class="pat">the</span> <b>'+esc(f.su)+'</b></span></div></div>'+
         '<div class="vexp">'+rule+'</div></div>'}});
   return o}
+/* collocations in examples: words that go together are underlined; a tap shows the Khmer */
+let COLIX=null;
+function colIx(){if(COLIX)return COLIX;COLIX=new Map();
+  D.P.forEach(p=>{if(!p.t)return;let t=plain(p.e).toLowerCase().replace(/[’]/g,"'").replace(/^be /,'').replace(/\s+(sb\/sth|sth\/sb|sth|sb|do sth|doing sth)$/,'').trim();
+    if(/\b(sth|sb)\b|[^a-z' -]/.test(t))return;const w=t.split(/\s+/);if(w.length<2||w.length>5)return;
+    if(!COLIX.has(w[0]))COLIX.set(w[0],[]);COLIX.get(w[0]).push({w,k:p.k||''})});
+  return COLIX}
+const PREPS=new Set('about of in on at for with to from into by over under between up down out off away back'.split(' '));
+const INTS=new Set('completely totally absolutely very really extremely quite fairly highly deeply fully perfectly'.split(' '));
+let ADJS=null;const isAdj=w=>{if(!ADJS){ADJS=new Set();D.E.forEach(e=>{if(e.s.some(s=>/adj/.test(s.pos)))ADJS.add(e.n)})}return ADJS.has(w)};
+const eqw=(t,p)=>t===p||stems(t).includes(p);
+const COLTIP='ពាក្យដែលតែងប្រើជាមួយគ្នា (collocation)';
+function colHTML(x,e){
+  const it=[];String(x).replace(/\[\[(.*?)\]\]|([A-Za-z][A-Za-z'’-]*)|([^A-Za-z\[]+|\[)/g,(m,mk,w,o)=>{
+    if(mk!==undefined)mk.split(/(\s+)/).forEach(z=>{if(z)it.push({t:z,w:/\S/.test(z),m:1})});else if(w)it.push({t:w,w:1,m:0});else it.push({t:o,w:0,m:0});return ''});
+  const W=[];it.forEach((o,i)=>{if(o.w&&/[A-Za-z]/.test(o.t))W.push(i)});
+  const L=W.map(i=>it[i].t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z'-]/g,''));
+  const pl=phPlan(e),own=[...pl.sense.values()].flat().map(r=>({w:plain(r.es.join(' ')).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').trim().split(/\s+/),k:r.km||''})).filter(c=>c.w.length>=2&&c.w.length<=6);
+  const R=[];let j=0;
+  while(j<L.length){let best=null;
+    const cands=own.concat(colIx().get(L[j])||[],...stems(L[j]).map(t=>colIx().get(t)||[]));
+    for(const c of cands){if(j+c.w.length>L.length)continue;let ok=true;for(let q=0;q<c.w.length;q++)if(!eqw(L[j+q],c.w[q])){ok=false;break}
+      if(ok&&(!best||c.w.length>best.n))best={n:c.w.length,k:c.k}}
+    if(!best&&it[W[j]].m&&j+1<L.length&&PREPS.has(L[j+1])&&!it[W[j+1]].m)best={n:2,k:''};       // the word + its preposition: a theory about
+    if(!best&&INTS.has(L[j])&&j+1<L.length&&isAdj(L[j+1]))best={n:2,k:''};                      // completely sure
+    if(best&&best.n>1){R.push([W[j],W[j+best.n-1],best.k]);j+=best.n}else j++}
+  let o='',r=0;
+  for(let i=0;i<it.length;i++){const g=R[r];if(g&&i===g[0])o+='<span class="col" data-tip="'+esc(g[2]||COLTIP)+'">';
+    const t=esc(it[i].t);o+=it[i].m?'<mark>'+t+'</mark>':t;if(g&&i===g[1]){o+='</span>';r++}}
+  return o}
 function meaningHTML(e,s,si,num,tag,head,pl){
   let h='<div class="mn" data-n="'+num+'"><div class="dfn">'+(head||'')+'<div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div></div>';
   if(pl)h+='<div class="fline"><span class="lab">Plural</span><b>'+esc(pl.pl)+'</b>'+(pl.ir?'<span class="tg irr" data-tip="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>';
   const xs=[s.dx,s.dx2].filter(Boolean);
   const xseen=new Set(),xk=x=>norm(x).replace(/[^a-z0-9]/g,''),xu=x=>{const k=xk(x);if(xseen.has(k))return false;xseen.add(k);return true};
-  const xl=xs.filter(xu).map(x=>'<li>'+mk(x)+'</li>').concat(s.ex.filter(xu).map(x=>'<li>'+mk(x)+gsrc(s.r)+'</li>'));
+  const xl=xs.filter(xu).map(x=>'<li>'+colHTML(x,e)+'</li>').concat(s.ex.filter(xu).map(x=>'<li>'+colHTML(x,e)+gsrc(s.r)+'</li>'));
   if(xl.length)h+='<div><div class="lab">'+(xl.length>1?'Examples':'Example')+'</div><ul class="exs">'+xl.join('')+'</ul></div>';
   h+=ppList(e,phPlan(e).sense.get(si)||[],'Phrases');
   if(ADMIN)h+='<div class="adm1"><button type="button" class="ed" data-edit="'+e.i+':'+si+'">✎ Edit this meaning</button></div>';
@@ -1160,6 +1193,7 @@ function guideHTML(){
   return '<div class="guide">'+
   '<div><h3>How to read an entry'+gh('h.entry')+'</h3>'+demo1+demo2+
   ''+'<div style="margin-top:8px">'+gb('intro','<p style="margin:0">Tap an entry to open it: you will see an example sentence with the word in <mark>colour</mark>, sentences from the textbook and phrases that use the word. <b>Try this:</b> switch the <span class="km">ខ្មែរ</span> button OFF, read the English meaning and the example, guess the meaning, then tap the small ខ្មែរ button (or switch ON) to check.</p>')+'</div></div>'+
+  '<div><h3>Collocations: words that go together</h3><p style="margin:0">In the examples, words that go together are <span class="col" data-tip="'+COLTIP+'">underlined</span>, as in <span class="col" data-tip="'+COLTIP+'">a <mark>theory</mark> about</span> and <span class="col" data-tip="'+COLTIP+'">completely sure</span>. <span class="km">ពាក្យដែលមានគូសបន្ទាត់ ជាពាក្យដែលតែងប្រើជាមួយគ្នា។ ចុចលើវា ដើម្បីមើលអត្ថន័យជាភាសាខ្មែរ។ រៀនវាជាក្រុម ហើយប្រើវាក្នុងការនិយាយ និងការសរសេររបស់អ្នក។</span></p></div>'+
   '<div><h3>English ⇄ ខ្មែរ</h3>'+gb('sw','<p style="margin:0">One search box works both ways. Type an English word to see its meaning. Type a Khmer word to see the English words for it. The <span class="km">ខ្មែរ</span> button at the top shows or hides every Khmer translation. The Khmer was written with the help of an AI assistant and should be checked by a Khmer teacher.</p>')+'</div>'+
   '<div><h3>Parts of speech'+gh('h.pos')+'</h3><table class="gtab"><tr><th>Label</th><th>Name</th><th>What it does</th><th>Example</th></tr>'+pos.map((r,i)=>'<tr><td><span class="pos">'+r[0]+'</span></td><td>'+r[1]+'</td><td>'+gb('pos.'+i,r[2])+'</td><td>'+r[3]+'</td></tr>').join('')+'</table></div>'+
   '<div><h3>Nouns: countable and uncountable'+gh('h.cun')+'</h3>'+gb('cun.0','<p style="margin:0 0 6px">Every noun has a small tag. It tells you how to use it with a / an, some, much and many.</p>')+rows(CUN,'cun',['C','U','CU','PL'])+gb('cun.1','<p style="margin:6px 0 0"><b>Tip:</b> many + countable (many books), much + uncountable (much water), a lot of + both.</p>')+'</div>'+
@@ -1232,7 +1266,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:111,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:112,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
