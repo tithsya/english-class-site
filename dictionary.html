@@ -535,6 +535,7 @@ html.mini #levels{display:none}
 .ovb:hover{border-color:var(--navy)}
 .ovw .lab{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}
 .ovor{color:var(--muted);font-size:.85rem}
+#list .tg[title]{cursor:help}
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -792,7 +793,7 @@ function verbHTML(e,f,x,num){
   const F=[[V(1)+'base form · present simple (I / we / you / they)',bs+r,0,0],['present simple (he / she / it)',f.s+r,1,0],[V(2)+'past simple',al(f.p2),2,1],[V(3)+'past participle',al(f.p3),3,1],['-ing form (continuous)',f.g+r,4,0]];
   const body=x?'<div class="vrs">'+F.map(([l,w,k,p])=>'<div class="vr'+(p?' x':'')+(f.ir?' irr':'')+'"><div class="vh"><small>'+l+'</small><b>'+esc(w)+'</b></div><div class="vs">'+(x[k]?mk(x[k]):'')+'</div></div>').join('')+'</div>'
     :'<div class="vf'+(f.ir?' irr':'')+'">'+F.map(([l,w,k,p])=>'<div'+(p?' class="v23"':'')+'><small>'+l+'</small><b>'+esc(w)+'</b></div>').join('')+'</div>';
-  return '<div class="fmx"><div class="lab">'+(x?'Verb forms and examples':'Verb forms')+(num?' (meaning '+num+')':'')+'</div>'+body+'<div class="vexp">'+REGL(f)+'</div></div>'}
+  return '<div class="fmx"><div class="lab">'+(x?'Verb forms and examples':'Verb forms')+(num?' (meaning '+num+')':'')+'</div>'+body+'</div>'}
 function formsHTML(e,list,done){
   const seen=new Set(),fs=[];list.forEach(([s,i],j)=>{const f=s.f;if(!f)return;const k=fKey(f);if(!k||seen.has(k))return;seen.add(k);fs.push([f,j+1])});
   const x=D.X&&D.X[e.w],multi=fs.length>1;let o='';
@@ -802,7 +803,7 @@ function formsHTML(e,list,done){
       if(x&&!Array.isArray(x)){if(!done.v){done.v=1;o+=exHTML(e)}return}
       const xx=Array.isArray(x)&&!done.v?x:null;if(xx)done.v=1;o+=verbHTML(e,f,xx,n)}
     else if(f.k==='n'&&f.pl)o+='<div class="fline"><span class="lab">Plural'+(n?' (meaning '+n+')':'')+'</span><b>'+esc(f.pl)+'</b>'+(f.ir?'<span class="tg irr" title="Irregular plural">irregular</span>':'')+'</div>';
-    else if(f.k==='a'){const lg=/^more /.test(f.cm),rule=f.ir?'<span class="tg irr" title="Irregular comparison">irregular</span> Learn these by heart.':f.alt?'Both ways are correct: <i>-er / -est</i> or <i>more / most</i>.':lg?'Long adjective: use <i>more</i> and <i>most</i>.':'Short adjective: add <i>-er</i> and <i>-est</i>.';
+    else if(f.k==='a'){const lg=/^more /.test(f.cm),rule=f.ir?'<span class="tg irr" title="Irregular comparison: these forms do not follow the -er / -est or more / most rule. Learn them by heart.">irregular</span>':f.alt?'Both ways are correct: <i>-er / -est</i> or <i>more / most</i>.':lg?'Long adjective: use <i>more</i> and <i>most</i>.':'Short adjective: add <i>-er</i> and <i>-est</i>.';
       o+='<div class="fmx"><div class="lab">Comparing'+(n?' (meaning '+n+')':'')+'</div><div class="cmp'+(f.ir?' irr':'')+'">'+
         '<div><small>Adjective</small><b>'+esc(e.w)+'</b></div>'+
         '<div class="c2"><small>Comparative · two things</small><span><b>'+esc(f.cm)+'</b> <span class="pat">than …</span></span></div>'+
@@ -822,7 +823,7 @@ function secHTML(e,list,done,k,base,tot){
   const pr=s0.ipa&&(s0.ipa!==e.s[0].ipa||s0.us!==e.s[0].us)?pron(s0):'';
   const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tagOf(one):'')+((vf=>vf?(vf.ir?IRR_V:REG_V):'')(((list.find(([s])=>s.f&&s.f.k==='v')||[])[0]||{}).f))+pr+'</div>';
   const pk='';
-  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,tot>1?base+j+1:0,!one,j?'':head)).join('')+pk+formsHTML(e,list,done)+(one&&one[0]==='n'?'<div class="vexp">'+tagOf(one)+' '+esc(CUN[one.slice(1)][2])+'</div>':'')+'</section>'}
+  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,tot>1?base+j+1:0,!one,j?'':head)).join('')+pk+formsHTML(e,list,done)+'</section>'}
 function entryHTML(e,open,fixed){
   const done={},gp=groupPos(e),tot=e.s.length;let base=0;const ov=[];
   const secs=gp.map((l,k)=>{const b=base;base+=l.length;ov.push('<button type="button" class="ovb" data-jump="'+(b+1)+'"><b>'+(l.length>1?(b+1)+'–'+(b+l.length):(b+1))+'</b> '+esc(posName(l[0][0].pos||'')||'meaning')+'</button>');return secHTML(e,l,done,k,b,tot)}).join(''),rest=done.v?'':exHTML(e);
@@ -1122,11 +1123,15 @@ const gpop=$('gpop');let gpin=null;
 function showPop(c){gpop.innerHTML=c.dataset.pop.split('|').map(x=>{const i=x.indexOf(':');return '<div><b>'+esc(x.slice(0,i))+'</b>:'+esc(x.slice(i+1))+'</div>'}).join('');
   gpop.classList.add('on');const r=c.getBoundingClientRect(),w=gpop.offsetWidth,h=gpop.offsetHeight;
   let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.bottom+6;if(y+h>innerHeight-8&&r.top>h+14)y=r.top-h-6;gpop.style.left=x+'px';gpop.style.top=y+'px'}
+function showTip(t){gpop.innerHTML='<div><b>'+esc(t.textContent)+'</b>: '+esc(t.getAttribute('title')||t.dataset.tip||'')+'</div>';gpop.classList.add('on');const r=t.getBoundingClientRect(),w=gpop.offsetWidth,h=gpop.offsetHeight;
+  let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.bottom+6;if(y+h>innerHeight-8&&r.top>h+14)y=r.top-h-6;gpop.style.left=x+'px';gpop.style.top=y+'px'}
 function hidePop(){gpop.classList.remove('on');if(gpin){gpin.classList.remove('open');gpin=null}}
 $('list').addEventListener('mouseover',e=>{const c=e.target.closest('.gc[data-pop]');if(c&&!gpin&&matchMedia('(hover:hover)').matches)showPop(c)});
 $('list').addEventListener('mouseout',e=>{if(e.target.closest('.gc[data-pop]')&&!gpin)gpop.classList.remove('on')});
 document.addEventListener('click',e=>{const c=e.target.closest('.gc[data-pop]');
   if(c){e.preventDefault();e.stopPropagation();if(gpin===c){hidePop();return}hidePop();gpin=c;c.classList.add('open');showPop(c);return}
+  const tg=e.target.closest('#list .tg[title],#list .tg[data-tip]');
+  if(tg){e.preventDefault();e.stopPropagation();if(gpin===tg){hidePop();return}hidePop();gpin=tg;showTip(tg);return}
   if(!e.target.closest('#gpop'))hidePop()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('gc')){e.preventDefault();e.target.click()}});
 window.addEventListener('scroll',()=>{if(gpop.classList.contains('on'))hidePop()},{passive:true});
@@ -1217,7 +1222,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:106,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:107,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
