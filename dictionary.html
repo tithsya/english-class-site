@@ -12,32 +12,32 @@
    sticky look-up bar, entries as ruled rows; red marks key language exactly as on the Language sheets. */
 :root{
   --bg:#f5f7fb; --surface:#ffffff; --ink:#14213d; --muted:#5a667f; --line:#d9e0ec;
-  --navy:#1F4E8C; --navy-ink:#ffffff; --chip:#e8eefa; --key:#c4122f; --key-bg:#fdeaec; --ok:#1f7a4d;
+  --navy:#1F4E8C; --navy-ink:#ffffff; --head:#1F4E8C; --head-ink:#ffffff; --chip:#e8eefa; --key:#c4122f; --key-bg:#fdeaec; --ok:#1f7a4d;
   --f-display:"Bricolage Grotesque","Noto Sans",system-ui,sans-serif;
   --f-body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-km:"Hanuman","Noto Sans Khmer","Khmer OS","Leelawadee UI",serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0d1424; --surface:#151f35; --ink:#e7ecf7; --muted:#9ba8c2; --line:#2a3654;
-  --navy:#12244f; --navy-ink:#eef2fb; --chip:#1f2c4a; --key:#ff8494; --key-bg:#3b1820; --ok:#6fd3a0; color-scheme:dark } }
+  --bg:#262624; --surface:#30302e; --ink:#ece9e2; --muted:#a8a59c; --line:#45443f;
+  --navy:#9db8de; --navy-ink:#1f1e1d; --head:#1f1e1d; --head-ink:#ece9e2; --chip:#3a3936; --key:#ff8f80; --key-bg:#4a2b27; --ok:#86d1a4; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0d1424; --surface:#151f35; --ink:#e7ecf7; --muted:#9ba8c2; --line:#2a3654;
-  --navy:#12244f; --navy-ink:#eef2fb; --chip:#1f2c4a; --key:#ff8494; --key-bg:#3b1820; --ok:#6fd3a0; color-scheme:dark }
+  --bg:#262624; --surface:#30302e; --ink:#ece9e2; --muted:#a8a59c; --line:#45443f;
+  --navy:#9db8de; --navy-ink:#1f1e1d; --head:#1f1e1d; --head-ink:#ece9e2; --chip:#3a3936; --key:#ff8f80; --key-bg:#4a2b27; --ok:#86d1a4; color-scheme:dark }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .km{font-family:var(--f-km);line-height:1.75}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--key);outline-offset:2px}
 
-.mast{background:var(--navy);color:var(--navy-ink)}
-.mast .wrap{padding-block:22px 0}
+.mast{background:var(--head);color:var(--head-ink)}
+.mast .wrap{padding-block:10px 0}
 .mast h1{font-family:var(--f-display);font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .mast p{margin:.3rem 0 0;opacity:.88;font-size:.95rem}
-.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{background:none;border:0;color:var(--navy-ink);opacity:.8;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;font-weight:600;font-size:.95rem}
+.tab{background:none;border:0;color:var(--head-ink);opacity:.8;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;font-weight:600;font-size:.95rem}
 .tab:hover{opacity:1}
 .tab[aria-selected="true"]{background:var(--bg);color:var(--ink);opacity:1}
 
@@ -139,29 +139,29 @@ details.entry.topic[open]>summary .gloss{display:none}
 .qfb{display:none;margin-top:8px;padding:6px 10px;border-radius:8px;font-size:.92rem}
 .qfb.show{display:block}.qfb.ok{background:#e3f5ec;color:#145c39}.qfb.no{background:var(--key-bg);color:#8d0f24}
 @media (prefers-color-scheme: dark){
-:root:not([data-theme="light"]) .lv-A1{color:#6fd3a0;background:#12332a;border-color:#2a6b52}
-:root:not([data-theme="light"]) .lv-A2{color:#8fcbff;background:#12304d;border-color:#2c5f92}
-:root:not([data-theme="light"]) .lv-B1{color:#fbbf24;background:#3a2d0e;border-color:#7a5d1b}
-:root:not([data-theme="light"]) .lv-B2{color:#d3b0ff;background:#2b1d44;border-color:#5c3f91}
+:root:not([data-theme="light"]) .lv-A1{color:#6fd3a0;background:rgba(134,209,164,.14);border-color:#2a6b52}
+:root:not([data-theme="light"]) .lv-A2{color:#8fcbff;background:rgba(143,203,255,.13);border-color:#2c5f92}
+:root:not([data-theme="light"]) .lv-B1{color:#fbbf24;background:rgba(251,191,36,.12);border-color:#7a5d1b}
+:root:not([data-theme="light"]) .lv-B2{color:#d3b0ff;background:rgba(211,176,255,.13);border-color:#5c3f91}
 :root:not([data-theme="light"]) .fl-note{color:#fbbf24}
 :root:not([data-theme="light"]) .fl-q{color:#8fcbff}
 :root:not([data-theme="light"]) .tip{background:rgba(251,191,36,.1)!important}
-:root:not([data-theme="light"]) .qopt.correct{background:#12332a!important;border-color:#2a6b52!important}
-:root:not([data-theme="light"]) .qopt.wrong{background:#3b1820!important}
-:root:not([data-theme="light"]) .qfb.ok{background:#12332a!important;color:#b9f0d4!important}
-:root:not([data-theme="light"]) .qfb.no{background:#3b1820!important;color:#ffc6cf!important}
+:root:not([data-theme="light"]) .qopt.correct{background:rgba(134,209,164,.14)!important;border-color:#2a6b52!important}
+:root:not([data-theme="light"]) .qopt.wrong{background:rgba(255,143,128,.14)!important}
+:root:not([data-theme="light"]) .qfb.ok{background:rgba(134,209,164,.14)!important;color:#b9f0d4!important}
+:root:not([data-theme="light"]) .qfb.no{background:rgba(255,143,128,.14)!important;color:#ffc6cf!important}
 }
-:root[data-theme="dark"] .lv-A1{color:#6fd3a0;background:#12332a;border-color:#2a6b52}
-:root[data-theme="dark"] .lv-A2{color:#8fcbff;background:#12304d;border-color:#2c5f92}
-:root[data-theme="dark"] .lv-B1{color:#fbbf24;background:#3a2d0e;border-color:#7a5d1b}
-:root[data-theme="dark"] .lv-B2{color:#d3b0ff;background:#2b1d44;border-color:#5c3f91}
+:root[data-theme="dark"] .lv-A1{color:#6fd3a0;background:rgba(134,209,164,.14);border-color:#2a6b52}
+:root[data-theme="dark"] .lv-A2{color:#8fcbff;background:rgba(143,203,255,.13);border-color:#2c5f92}
+:root[data-theme="dark"] .lv-B1{color:#fbbf24;background:rgba(251,191,36,.12);border-color:#7a5d1b}
+:root[data-theme="dark"] .lv-B2{color:#d3b0ff;background:rgba(211,176,255,.13);border-color:#5c3f91}
 :root[data-theme="dark"] .fl-note{color:#fbbf24}
 :root[data-theme="dark"] .fl-q{color:#8fcbff}
 :root[data-theme="dark"] .tip{background:rgba(251,191,36,.1)!important}
-:root[data-theme="dark"] .qopt.correct{background:#12332a!important;border-color:#2a6b52!important}
-:root[data-theme="dark"] .qopt.wrong{background:#3b1820!important}
-:root[data-theme="dark"] .qfb.ok{background:#12332a!important;color:#b9f0d4!important}
-:root[data-theme="dark"] .qfb.no{background:#3b1820!important;color:#ffc6cf!important}
+:root[data-theme="dark"] .qopt.correct{background:rgba(134,209,164,.14)!important;border-color:#2a6b52!important}
+:root[data-theme="dark"] .qopt.wrong{background:rgba(255,143,128,.14)!important}
+:root[data-theme="dark"] .qfb.ok{background:rgba(134,209,164,.14)!important;color:#b9f0d4!important}
+:root[data-theme="dark"] .qfb.no{background:rgba(255,143,128,.14)!important;color:#ffc6cf!important}
 
 .prow{border-top:1px solid var(--line);padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 14px;align-items:baseline}
 .prow:first-child{border-top:0}
@@ -424,7 +424,7 @@ html.mini .bar{top:0}
 #edlg input,#edlg textarea{width:100%;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #edlg textarea{min-height:76px;font-family:inherit;line-height:1.35}
 #edlg .r{display:flex;gap:10px;margin-top:10px;align-items:center;position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 6px;border-top:1px solid var(--line)}
-#edlg button{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+#edlg button{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--navy);color:var(--navy-ink);cursor:pointer}
 #edlg button.x{background:none;color:var(--muted);text-decoration:underline}
 #edlg .m{min-height:20px;font-size:.88rem;margin-top:8px;color:var(--muted)}
 #edlg .m.err{color:#B3261E}
@@ -547,13 +547,36 @@ html.mini #levels{display:none}
 .more li .kdraw{font-size:.95rem}
 .pls li+li{margin-top:6px}
 .chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}
+
+/* Compact masthead: small logo + two-line title, theme switch on the right */
+.mtop{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.brand svg{flex:none;width:34px;height:34px;border-radius:8px}
+.bt{display:flex;flex-direction:column;line-height:1.12;min-width:0}
+.bt b{font-family:var(--f-display);font-size:1.08rem;letter-spacing:-.01em;white-space:nowrap}
+.bt small{font-size:.78rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt small .km{line-height:1.3}
+.mtop #thbtn{background:transparent;border-color:color-mix(in srgb,var(--head-ink) 30%,transparent);color:var(--head-ink);min-width:40px;height:40px}
+.mtop #thbtn:hover{border-color:var(--head-ink)}
+html.mini .mtop{display:none}
+/* Chip rows that scroll show a soft fade on the side with more chips */
+.row.fr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.row.fl{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
+.row.fl.fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.bar .chip{min-height:32px;display:inline-flex;align-items:center;gap:4px}
+.search select#topic{height:44px}
 </style>
 
 </head>
 <body style="margin:0">
 <header class="mast">
   <div class="wrap">
-    <h1>English Dictionary for Grades 7–12</h1>
+    <div class="mtop" id="mtop">
+      <div class="brand" role="img" aria-label="English Dictionary for Grades 7 to 12">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#fff"/><path d="M6 10.5c3.6-1.3 7.2-1 11 1.2v13.6c-3.8-2.2-7.4-2.5-11-1.2z" fill="#1F4E8C"/><path d="M28 10.5c-3.6-1.3-7.2-1-11 1.2v13.6c3.8-2.2 7.4-2.5 11-1.2z" fill="#3f78c4"/><path d="M21.5 9v7.2l1.9-1.4 1.9 1.4V8.6c-1.3-.1-2.5.1-3.8.4z" fill="#c4122f"/></svg>
+        <span class="bt"><b>English Dictionary</b><small>Grades 7–12 · <span class="km">អង់គ្លេស ⇄ ខ្មែរ</span></small></span>
+      </div>
+    </div>
     <nav class="tabs" role="tablist" aria-label="Dictionary">
       <button class="tab" role="tab" data-m="dictionary" id="t-dictionary">English <span class="arr" aria-hidden="true">⇄</span> <span class="km">ខ្មែរ</span></button>
       <button class="tab" role="tab" data-m="phrases" id="t-phrases">Phrases</button>
@@ -589,6 +612,7 @@ html.mini #levels{display:none}
       <summary>What is in this dictionary</summary>
       <div class="deepin">
       <p><span class="km">វចនានុក្រមអង់គ្លេស–ខ្មែរ និង ខ្មែរ–អង់គ្លេស សម្រាប់ថ្នាក់ទី ៧ ដល់ ១២</span> · words, phrases and grammar, A1 to B2</p>
+      <p>🧭 <b>Explored</b> shows one word that you searched or saved, and it changes every 4 hours. Before you look up any words, it shows a word from the Student Books. · <span class="km">ពាក្យមួយដែលអ្នកបានរក ឬរក្សាទុក · ប្ដូរថ្មីរៀងរាល់ ៤ ម៉ោង</span></p>
       <p>💡 Tap a word inside an opened entry, or double-click / long-press any word, to see its meaning. · ចុចលើពាក្យ ដើម្បីមើលអត្ថន័យ</p>
       <p>The dictionary has the words of the six Student Books (Grades 7 to 12) and many more words that A1 to B2 learners need. Each word has its level (A1 to B2) and, if a Student Book uses it, a small book icon: tap or point at it to see the grades and units. Words marked <b>Extra</b> are not in the books. The first meaning of a word is the common meaning or the meaning used in the textbook. Definitions use simple words and every meaning has an example, so you can guess the meaning from the English first. Switch the <span class="km">ខ្មែរ</span> button off to practise that, then tap the small ខ្មែរ button to check the Khmer.</p>
       <p style="margin-top:10px">One search box works both ways: type English or Khmer. The Phrases tab has phrasal verbs, collocations, everyday expressions and phrases from the lesson plans. Open the Guide tab for how to read an entry, parts of speech and the sound (IPA) charts.</p>
@@ -1062,7 +1086,7 @@ function render(){if(document.documentElement.classList.contains('mini'))try{ses
   if(m==='guide'){$('list').innerHTML=guideHTML();ABOUT.open=false;$('list').appendChild(ABOUT);$('count').innerHTML='';$('more').hidden=true;return}
   navPaint();
   if(isHome()){const [e,mine]=explored();
-    $('count').innerHTML='<span class="wotd">🧭 <b>Explored</b><span>· '+(mine?'ពាក្យមួយដែលអ្នកបានរក ឬរក្សាទុក · ប្ដូរថ្មីរៀងរាល់ ៤ ម៉ោង':'ពាក្យមួយពីសៀវភៅសិក្សា · រកពាក្យខ្លះ ដើម្បីឱ្យពាក្យរបស់អ្នកបង្ហាញនៅទីនេះ')+'</span></span>';
+    $('count').innerHTML='';
     $('list').innerHTML=e?entryHTML(e,true,true):'';$('more').hidden=true;$('bar').classList.remove('noq');return}
   const open=q&&n<=3,nq=norm(q);
   if(m==='dictionary'){const kh=items.kh;unit=kh?(n===1?'Khmer word':'Khmer words'):(n===1?'word':'words');h=items.slice(0,S.limit).map((e,j)=>kh?khHTML(e,open):entryHTML(e,open||(j===0&&!!nq&&(e.n===nq||e.fs.has(nq))))).join('')}
@@ -1148,6 +1172,14 @@ $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.al
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
   document.querySelectorAll('#list .kdraw').forEach(d=>d.hidden=!S.allKm);
   document.querySelectorAll('#list .kmb').forEach(l=>l.setAttribute('aria-expanded',String(S.allKm)))};
+
+(function(){
+  if(!root.classList.contains('mini')){const t=$('thbtn'),m=$('mtop');if(t&&m)m.appendChild(t)}
+  function fade(r){const l=r.scrollLeft>2,rt=r.scrollLeft+r.clientWidth<r.scrollWidth-2;r.classList.toggle('fl',l);r.classList.toggle('fr',rt)}
+  const rows=['grades','levels','letters','dnav'].map(id=>$(id)).filter(Boolean);
+  rows.forEach(r=>{r.addEventListener('scroll',()=>fade(r),{passive:true});new MutationObserver(()=>fade(r)).observe(r,{childList:true,subtree:true})});
+  addEventListener('resize',()=>rows.forEach(fade));setTimeout(()=>rows.forEach(fade),300);
+})();
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
@@ -1290,7 +1322,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:122,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:123,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
