@@ -187,3 +187,7 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .st.sx::after{content:"Need more practice? Print and copy";font-size:12px;font-weight:400;color:#6f5a96}
 .st.sx:hover{background:#ebe3f8}
 @media (max-width:560px){.st.sx{grid-column:1/-1}}
+/* examples that belong to a grammar box sit inside it */
+.cards.gr .gx{margin-top:6px;padding-top:5px;border-top:1px dashed #bcd9be}
+.cards.gr .gx .li{margin:2px 0}
+.cards.gr .gx .li.ans .tx{font-weight:400}
