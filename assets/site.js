@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 130;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 131;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -532,6 +532,11 @@
       }, 450);
     }
     document.addEventListener('selectionchange', follow);
+    d.querySelector('.mh a').addEventListener('click', function () {   // Full page: open on what the pop-up shows now (word, phrase or grammar topic)
+      var st = null; try { st = fr.contentWindow.ECDict && fr.contentWindow.ECDict.state && fr.contentWindow.ECDict.state(); } catch (e) {}
+      if (!st) return;
+      this.href = ROOT + 'dictionary.html?dv=' + DICT_V + (st.q ? '&q=' + encodeURIComponent(String(st.q).slice(0, 200)) : '') + (st.m === 'grammar' ? '&m=grammar' : '') + (st.m && st.m !== 'dictionary' ? '#' + st.m : '');
+    });
     d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); sideOn(false); selWord = ''; try { sessionStorage.removeItem('ec_dict_open'); sessionStorage.removeItem('ec_dict_q'); } catch (e) {} if (fb) fb.style.display = ''; };
   }
 
