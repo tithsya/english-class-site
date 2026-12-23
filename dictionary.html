@@ -429,7 +429,7 @@ html.mini .bar{top:0}
 #edlg .m{min-height:20px;font-size:.88rem;margin-top:8px;color:var(--muted)}
 #edlg .m.err{color:#B3261E}
 #edlg .m.ok{color:var(--ok);font-weight:700}
-.vr.x.irr .vh b{color:var(--key)}
+
 html.mini #levels{display:none}
 .vr .vs mark{background:var(--key-bg);color:var(--key);border-radius:3px;padding:0 2px}
 /* v5: the dictionary opens on one full word of the day; each part of speech has its own full section */
@@ -459,7 +459,7 @@ html.mini #levels{display:none}
 .vf>div{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);min-width:0;overflow-wrap:anywhere}
 .vf small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .vf b{font-size:1.05rem}
-.vf.irr .v23 b{color:var(--key)}
+
 .fline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .fline .lab{margin:0}
 /* v6: word and meaning together, sounds on one line, Khmer as a plain line under the English, sources behind a book icon */
@@ -490,7 +490,7 @@ html.mini #levels{display:none}
 .cmp small{flex:0 0 11.5rem;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:560px){.cmp small{flex-basis:100%}}
 .cmp b{font-size:1.08rem}
-.cmp.irr .c2 b{color:var(--key)}
+
 .cmp .pat{color:var(--muted);font-style:italic}
 .psec>.vexp{color:var(--muted);font-size:.92rem}
 .entry:not(.topic):not(.fixed)>summary{cursor:default}
@@ -501,6 +501,7 @@ html.mini #levels{display:none}
 .entry[open]>summary .chev::before{transform:translateY(2px) rotate(-135deg)}
 .entry.fixed .chev{display:none}
 .vn{color:var(--key);font-weight:800;margin-right:2px}
+.vr .vh b,.vf b,.cmp b{color:var(--ink)}
 .vr .vh small{text-transform:none;letter-spacing:0;font-size:.74rem}
 .vf small{text-transform:none;letter-spacing:0;font-size:.72rem}
 /* v8: each part of an entry is its own card; wide screens use the width */
@@ -1231,7 +1232,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:110,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:111,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
