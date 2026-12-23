@@ -464,8 +464,8 @@ html.mini #levels{display:none}
 .fline .lab{margin:0}
 /* v6: word and meaning together, sounds on one line, Khmer as a plain line under the English, sources behind a book icon */
 .pr .pp1{white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
-.pr .pp1+.pp1::before{content:"·";color:var(--muted);margin-right:3px}
-@media (max-width:640px){.pr.two{display:flex;margin:2px 0 0}}
+.pr.two{gap:2px 14px}
+@media (max-width:640px){.pr.two{display:flex;margin:2px 0 0}.pr.two .dia{min-width:2.6em}}
 .hmeta{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:.15em}
 .entry:not([open]) .hmeta{display:none}
 .gc.src{display:inline-grid;place-items:center;width:26px;height:22px;padding:0;color:var(--muted)}
@@ -479,8 +479,20 @@ html.mini #levels{display:none}
 .dh .dw{font-family:var(--f-display);font-weight:700;font-size:1.05rem}
 .dh .pr{margin-left:0}
 .dfn .mdef{font-size:1.08rem;font-weight:500;line-height:1.45}
-.kline:hover{background:color-mix(in srgb,var(--kmc) 8%,transparent)}
-.kline[aria-expanded="true"]{background:none}
+.kline,.kline:hover,.kline[aria-expanded="true"]{cursor:auto;background:none;padding:0;margin:0}
+.kmb{display:inline-flex;align-items:center;vertical-align:.12em;margin-left:6px;border:1px solid color-mix(in srgb,var(--kmc) 45%,var(--line));background:var(--surface);color:var(--kmc);border-radius:999px;padding:0 8px;font-family:var(--f-km);font-size:.8rem;line-height:1.55;cursor:pointer;white-space:nowrap}
+.kmb:hover{background:color-mix(in srgb,var(--kmc) 10%,var(--surface))}
+.kmb[aria-expanded="true"]{background:color-mix(in srgb,var(--kmc) 16%,var(--surface))}
+:root.kmon .kmb{display:none}
+.cmp{display:flex;flex-direction:column}
+.cmp>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0;border-top:1px solid var(--line)}
+.cmp>div:first-child{border-top:0;padding-top:2px}
+.cmp small{flex:0 0 11.5rem;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:560px){.cmp small{flex-basis:100%}}
+.cmp b{font-size:1.08rem}
+.cmp.irr .c2 b{color:var(--key)}
+.cmp .pat{color:var(--muted);font-style:italic}
+.psec>.vexp{color:var(--muted);font-size:.92rem}
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -529,7 +541,7 @@ html.mini #levels{display:none}
 
     <section class="about" id="about">
       <h2>What is in this dictionary</h2>
-      <p>The dictionary has the words of the six Student Books (Grades 7 to 12) and many more words that A1 to B2 learners need. Each word has its level (A1 to B2) and, if a Student Book uses it, a small grade chip such as <b>G9</b>: tap or point at it to see the units, grade by grade. Words marked <b>Extra</b> are not in the books. The first meaning of a word is the common meaning or the meaning used in the textbook. Definitions use simple words and every meaning has an example, so you can guess the meaning from the English first. Switch the <span class="km">ខ្មែរ</span> button off to practise that, then tap a line to check the Khmer.</p>
+      <p>The dictionary has the words of the six Student Books (Grades 7 to 12) and many more words that A1 to B2 learners need. Each word has its level (A1 to B2) and, if a Student Book uses it, a small grade chip such as <b>G9</b>: tap or point at it to see the units, grade by grade. Words marked <b>Extra</b> are not in the books. The first meaning of a word is the common meaning or the meaning used in the textbook. Definitions use simple words and every meaning has an example, so you can guess the meaning from the English first. Switch the <span class="km">ខ្មែរ</span> button off to practise that, then tap the small ខ្មែរ button to check the Khmer.</p>
       <p style="margin-top:10px">One search box works both ways: type English or Khmer. The Phrases tab has phrasal verbs, collocations, everyday expressions and phrases from the lesson plans. Open the Guide tab for how to read an entry, parts of speech and the sound (IPA) charts.</p>
       <p style="margin-top:10px">The Grammar tab has <b id="ntopics"></b> guides for levels A1 to B2. Each guide has a short story, the form in coloured boxes, when to use it, clue words with examples, a tip and common mistakes. Open “Go deeper” for more examples, notes, tables and more mistakes, then try the quick checks. Choose “By unit” to see the grammar of one lesson of your Student Book. Guides that the Student Books teach show their grade and unit; guides marked “Extra” were added so the grammar is complete from A1 to B2. The level (A1 to B2) is this dictionary's own estimate for learners. Use the ខ្មែរ button at the top to show or hide Khmer. The ☾ / ☀ button switches between dark and light.</p>
       <div class="cov" id="cov"></div>
@@ -664,7 +676,7 @@ function ppHTML(e){
   e.pp.forEach(i=>{const p=D.P[i];splitPh(p.e,p.k||'').forEach(([es,km])=>{const k=es.map(norm).join('|');if(seen.has(k))return;seen.add(k);rows.push([es,km])})});
   return '<div><div class="lab">Phrases with “'+esc(e.w)+'”</div><ul class="pp pls">'+phLi(rows,x=>mkq(x,w0))+'</ul></div>';
 }
-function sensesHTML(e){return e.s.map(s=>'<div class="sense">'+KB('<span class="pos">'+esc(posName(s.pos))+'</span> '+esc(s.d),s.km)+'</div>').join('')}
+function sensesHTML(e){return e.s.map((s,i)=>'<div class="sense">'+KB('<span class="pos">'+esc(posName(s.pos))+'</span>'+tagHTML(s)+(i&&s.ipa!==e.s[0].ipa?pron(s)+' ':' ')+esc(s.d),s.km)+'</div>').join('')+fmLine(e)}
 function exHTML(e){const x=D.X&&D.X[e.w];if(!x)return '';const f=fverb(e);let rows;
   if(Array.isArray(x)){if(!f)return '';const r=f.rest?' '+f.rest:'',fo=y=>y.split(' / ')[0]+r;
     const fs=[e.w,fo(f.s),fo(f.p2),fo(f.p3),fo(f.g)],L=['Base','He / she / it','Past simple','Past participle','-ing'];rows=L.map((l,i)=>[l,fs[i],x[i]])}
@@ -690,7 +702,12 @@ function formsHTML(e,list,done){
       if(x&&!Array.isArray(x)){if(!done.v){done.v=1;o+=exHTML(e)}return}
       const xx=Array.isArray(x)&&!done.v?x:null;if(xx)done.v=1;o+=verbHTML(e,f,xx,n)}
     else if(f.k==='n'&&f.pl)o+='<div class="fline"><span class="lab">Plural'+(n?' (meaning '+n+')':'')+'</span><b>'+esc(f.pl)+'</b>'+(f.ir?'<span class="tg irr" title="Irregular plural">irregular</span>':'')+'</div>';
-    else if(f.k==='a')o+='<div class="fmx"><div class="lab">Comparing'+(n?' (meaning '+n+')':'')+'</div><div class="vf'+(f.ir?' irr':'')+'"><div><small>adjective</small><b>'+esc(e.w)+'</b></div><div class="v23"><small>comparative · X is ___ than Y</small><b>'+esc(f.cm)+'</b></div><div class="v23"><small>superlative · the ___ of all</small><b>'+esc(f.su)+'</b></div></div>'+(f.alt?'<div class="vexp">Both ways are correct: <i>-er / -est</i> or <i>more / most</i>.</div>':'')+'</div>'});
+    else if(f.k==='a'){const lg=/^more /.test(f.cm),rule=f.ir?'<span class="tg irr" title="Irregular comparison">irregular</span> Learn these by heart.':f.alt?'Both ways are correct: <i>-er / -est</i> or <i>more / most</i>.':lg?'Long adjective: use <i>more</i> and <i>most</i>.':'Short adjective: add <i>-er</i> and <i>-est</i>.';
+      o+='<div class="fmx"><div class="lab">Comparing'+(n?' (meaning '+n+')':'')+'</div><div class="cmp'+(f.ir?' irr':'')+'">'+
+        '<div><small>Adjective</small><b>'+esc(e.w)+'</b></div>'+
+        '<div class="c2"><small>Comparative · two things</small><span><b>'+esc(f.cm)+'</b> <span class="pat">than …</span></span></div>'+
+        '<div class="c2"><small>Superlative · three or more</small><span><span class="pat">the</span> <b>'+esc(f.su)+'</b></span></div></div>'+
+        '<div class="vexp">'+rule+'</div></div>'}});
   return o}
 function meaningHTML(e,s,si,num,tag,head){
   let h='<div class="mn"><div class="dfn">'+(head||'')+'<div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div></div>';
@@ -704,7 +721,7 @@ function secHTML(e,list,done,k){
   const s0=list[0][0],cs=[...new Set(list.map(([s])=>s.f&&s.f.k==='n'&&CUN[s.f.c]?s.f.c:''))],one=cs.length===1&&cs[0];
   const pr=s0.ipa&&(s0.ipa!==e.s[0].ipa||s0.us!==e.s[0].us)?pron(s0):'';
   const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tg(CUN[one]):'')+pr+'</div>';
-  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+formsHTML(e,list,done)+'</section>'}
+  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+formsHTML(e,list,done)+(one?'<div class="vexp">'+tg(CUN[one])+' '+esc(CUN[one][2])+'</div>':'')+'</section>'}
 function entryHTML(e,open,fixed){
   const done={},secs=groupPos(e).map((l,k)=>secHTML(e,l,done,k)).join(''),rest=done.v?'':exHTML(e);
   const refs=[...new Set(e.s.flatMap(s=>s.r))];
@@ -719,7 +736,7 @@ function khHTML(k,open){
   return '<details class="entry"'+(open?' open':'')+'><summary><div><span class="hw km">'+esc(k.k)+'</span></div>'+tools(D.E[k.e[0][0]].w)+
     '<div class="gloss">'+g+'</div></summary><div class="more">'+more+'</div></details>';
 }
-const KB=(en,km,cls)=>km?'<div class="kb'+(cls?' '+cls:'')+'"><div class="kline" role="button" tabindex="0" aria-expanded="'+S.allKm+'" title="Tap to show or hide the Khmer">'+en+'</div><div class="kdraw km"'+(S.allKm?'':' hidden')+'>'+esc(km)+'</div></div>':'<div'+(cls?' class="'+cls+'"':'')+'>'+en+'</div>';
+const KB=(en,km,cls)=>km?'<div class="kb'+(cls?' '+cls:'')+'"><div class="kline">'+en+'<button type="button" class="kmb" aria-expanded="'+S.allKm+'" title="Show or hide the Khmer">ខ្មែរ</button></div><div class="kdraw km"'+(S.allKm?'':' hidden')+'>'+esc(km)+'</div></div>':'<div'+(cls?' class="'+cls+'"':'')+'>'+en+'</div>';
 function gpHTML(x){
   const hkm=x.hk||x.km||'';
   return '<div class="gp"><div class="rule">'+KB(mk(x.h),hkm)+'</div>'+
@@ -941,7 +958,7 @@ function stepUnit(d){const opts=[...$('unit').options].map(o=>+o.value),i=opts.i
 $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.allKm?'1':'0')}catch(e){}
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
   document.querySelectorAll('#list .kdraw').forEach(d=>d.hidden=!S.allKm);
-  document.querySelectorAll('#list .kline').forEach(l=>l.setAttribute('aria-expanded',String(S.allKm)))};
+  document.querySelectorAll('#list .kmb').forEach(l=>l.setAttribute('aria-expanded',String(S.allKm)))};
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
@@ -958,17 +975,16 @@ $('letters').addEventListener('click',e=>{const b=e.target.closest('.ltr');if(!b
 $('more').onclick=()=>{S.limit+=90;render()};
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if('src' in b.dataset)S.src=b.dataset.src;else S.level=b.dataset.lv;S.limit=60;bars();render()});
 $('count').addEventListener('click',e=>{if(e.target.closest('#uprev'))stepUnit(-1);else if(e.target.closest('#unext'))stepUnit(1)});
-$('list').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const kl=e.target.closest('.kline');if(kl){e.preventDefault();kl.click()}});
 $('list').addEventListener('click',e=>{
-  if(e.target.closest('.entry.fixed>summary')&&!e.target.closest('.kline'))e.preventDefault();
+  if(e.target.closest('.entry.fixed>summary'))e.preventDefault();
   const qo=e.target.closest('.qopt');
   if(qo){const i=+qo.dataset.t,k=+qo.dataset.k,j=+qo.dataset.j,qz=QS(i)[k];S.ans[AK(i,k)]=j;const box=qo.closest('.qz');
     box.querySelectorAll('.qopt').forEach((b,x)=>{b.classList.remove('correct','wrong');if(x===qz.a)b.classList.add('correct');else if(x===j)b.classList.add('wrong')});
     const fb=box.querySelector('.qfb');fb.className='qfb show '+(j===qz.a?'ok':'no');fb.innerHTML=fbHTML(i,k);
     const sc=$('score');if(sc)sc.textContent=scoreNow();return}
   const tr=e.target.closest('table.gt tr.hasr');if(tr&&tr.nextElementSibling&&!window.getSelection().toString()){tr.nextElementSibling.classList.toggle('on');return}
-  const kl=e.target.closest('.kline');
-  if(kl&&!window.getSelection().toString()){if(kl.closest('summary'))e.preventDefault();const d=kl.nextElementSibling;if(d){const show=d.hidden;d.hidden=!show;kl.setAttribute('aria-expanded',String(show))}return}
+  const kb=e.target.closest('.kmb');
+  if(kb){e.preventDefault();const d=kb.closest('.kb').querySelector('.kdraw');if(d){const show=d.hidden;d.hidden=!show;kb.setAttribute('aria-expanded',String(show))}return}
   const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say,s.dataset.lang);return}
   const v=e.target.closest('[data-save]');if(v){e.preventDefault();const k=v.dataset.save.toLowerCase();
     saved.has(k)?saved.delete(k):saved.add(k);try{localStorage.setItem('dict.saved',JSON.stringify([...saved]))}catch(_){}
@@ -1003,7 +1019,7 @@ function guideHTML(){
   const rows=(o,pre,keys)=>'<table class="gtab">'+keys.map(c=>'<tr><td>'+tg(o[c])+'</td><td>'+gb(pre+'.'+c,esc(o[c][2]))+'</td></tr>').join('')+'</table>';
   return '<div class="guide">'+
   '<div><h3>How to read an entry'+gh('h.entry')+'</h3>'+demo1+demo2+
-  ''+'<div style="margin-top:8px">'+gb('intro','<p style="margin:0">Tap an entry to open it: you will see an example sentence with the word in <mark>colour</mark>, sentences from the textbook and phrases that use the word. <b>Try this:</b> switch the <span class="km">ខ្មែរ</span> button OFF, read the English meaning and the example, guess the meaning, then tap the line (or switch ON) to check.</p>')+'</div></div>'+
+  ''+'<div style="margin-top:8px">'+gb('intro','<p style="margin:0">Tap an entry to open it: you will see an example sentence with the word in <mark>colour</mark>, sentences from the textbook and phrases that use the word. <b>Try this:</b> switch the <span class="km">ខ្មែរ</span> button OFF, read the English meaning and the example, guess the meaning, then tap the small ខ្មែរ button (or switch ON) to check.</p>')+'</div></div>'+
   '<div><h3>English ⇄ ខ្មែរ</h3>'+gb('sw','<p style="margin:0">One search box works both ways. Type an English word to see its meaning. Type a Khmer word to see the English words for it. The <span class="km">ខ្មែរ</span> button at the top shows or hides every Khmer translation. The Khmer was written with the help of an AI assistant and should be checked by a Khmer teacher.</p>')+'</div>'+
   '<div><h3>Parts of speech'+gh('h.pos')+'</h3><table class="gtab"><tr><th>Label</th><th>Name</th><th>What it does</th><th>Example</th></tr>'+pos.map((r,i)=>'<tr><td><span class="pos">'+r[0]+'</span></td><td>'+r[1]+'</td><td>'+gb('pos.'+i,r[2])+'</td><td>'+r[3]+'</td></tr>').join('')+'</table></div>'+
   '<div><h3>Nouns: countable and uncountable'+gh('h.cun')+'</h3>'+gb('cun.0','<p style="margin:0 0 6px">Every noun has a small tag. It tells you how to use it with a / an, some, much and many.</p>')+rows(CUN,'cun',['C','U','CU','PL'])+gb('cun.1','<p style="margin:6px 0 0"><b>Tip:</b> many + countable (many books), much + uncountable (much water), a lot of + both.</p>')+'</div>'+
@@ -1074,7 +1090,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   window.scrollTo(0,0)});
-window.ECDict={ver:97,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
+window.ECDict={ver:98,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
@@ -1128,7 +1144,7 @@ if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dicted
     return {w,rect:bb}}
   $('list').addEventListener('click',e=>{
     if(e.target.closest('button,a,input,textarea,select,summary,.adm,.tools,.ed'))return;
-    if(e.target.closest('.kline'))return;const inMore=e.target.closest('.more');if(!inMore)return;
+    const inMore=e.target.closest('.more');if(!inMore)return;
     const sel=getSelection();if(sel&&!sel.isCollapsed)return;
     const hit=wordAtPoint(e.clientX,e.clientY);if(!hit)return;
     show(hit.w,hit.rect)});
