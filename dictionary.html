@@ -462,6 +462,29 @@ html.mini #levels{display:none}
 .vf.irr .v23 b{color:var(--key)}
 .fline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .fline .lab{margin:0}
+/* v6: word and meaning together, sounds on one line, Khmer as a plain line under the English, sources behind a book icon */
+.pr .pp1{white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
+.pr .pp1+.pp1::before{content:"·";color:var(--muted);margin-right:3px}
+@media (max-width:640px){.pr.two{display:flex;margin:2px 0 0}}
+.hmeta{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:.15em}
+.entry:not([open]) .hmeta{display:none}
+.gc.src{display:inline-grid;place-items:center;width:26px;height:22px;padding:0;color:var(--muted)}
+.gc.src svg{width:15px;height:15px;display:block}
+.entry:not(.topic)[open]>summary{padding-bottom:4px}
+.psec{border:0;border-radius:0;padding:0;background:none;gap:10px}
+.psec+.psec{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.dfn{background:color-mix(in srgb,var(--navy) 7%,var(--surface));border-left:4px solid var(--navy);border-radius:0 10px 10px 0;padding:8px 12px 9px}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:3px}
+.dh .pos{margin-right:0}
+.dh .dw{font-family:var(--f-display);font-weight:700;font-size:1.05rem}
+.dh .pr{margin-left:0}
+.dfn .mdef{font-size:1.08rem;font-weight:500;line-height:1.45}
+.kline:hover{background:color-mix(in srgb,var(--kmc) 8%,transparent)}
+.kline[aria-expanded="true"]{background:none}
+.kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
+.dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
+.more li .kdraw{font-size:.95rem}
+.pls li+li{margin-top:6px}
 .chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}
 </style>
 
@@ -577,6 +600,8 @@ function grefs(rs){const by={};rs.forEach(r=>{const l=D.L[r];by[l.g]=by[l.g]||[]
 function gchip(rs){const gr=grefs(rs);if(!gr.length)return '';
   const lab=gr.length<=3?gr.map(([g])=>'G'+g).join(' · '):'G'+gr[0][0]+'–'+gr[gr.length-1][0];
   return '<span class="gc" role="button" tabindex="0" aria-haspopup="true" data-pop="'+esc(gr.map(([g,u])=>'G'+g+': '+u.join(', ')).join('|'))+'" title="Where the Student Books use it">'+lab+'</span>'}
+const BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>';
+function gsrc(rs){const gr=grefs(rs);if(!gr.length)return '';return '<span class="gc src" role="button" tabindex="0" aria-haspopup="true" aria-label="Where the Student Books use it" data-pop="'+esc(gr.map(([g,u])=>'G'+g+': '+u.join(', ')).join('|'))+'" title="Where the Student Books use it">'+BOOK+'</span>'}
 const XB='<span class="xb" title="Not in the Student Books. Added so the dictionary covers A1 to B2.">Extra</span>';
 const canSpeak='speechSynthesis' in window;
 function say(t,l){if(window.ECSpeak&&ECSpeak.say&&(!l||l==='en-GB')){ECSpeak.say(plain(t).split(/ [–\/] /)[0]);return}try{const u=new SpeechSynthesisUtterance(plain(t).split(/ [–\/] /)[0]);u.lang=l||'en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -594,9 +619,9 @@ const TRN={T:['transitive','t','Needs an object: buy + something. I bought a boo
 const tg=a=>'<span class="tg '+a[1]+'" title="'+esc(a[2])+'">'+a[0]+'</span>';
 function tagHTML(s){const f=s.f;if(!f)return '';return f.k==='n'&&CUN[f.c]?tg(CUN[f.c]):''}
 function pron(s){const b=s.ipa,u=s.us;
-  if(!u)return '<span class="pr"><span class="ipa">/'+esc(b)+'/</span></span>';
-  if(u===b)return '<span class="pr"><span class="dia" title="British and American English sound the same">BrE · AmE</span><span class="ipa">/'+esc(b)+'/</span></span>';
-  return '<span class="pr"><span class="dia" title="British English">BrE</span><span class="ipa">/'+esc(b)+'/</span><span class="dia" title="American English">AmE</span><span class="ipa">/'+esc(u)+'/</span></span>'}
+  if(!u)return '<span class="pr"><span class="pp1"><span class="ipa">/'+esc(b)+'/</span></span></span>';
+  if(u===b)return '<span class="pr"><span class="pp1"><span class="dia" title="British and American English sound the same">BrE · AmE</span><span class="ipa">/'+esc(b)+'/</span></span></span>';
+  return '<span class="pr two"><span class="pp1"><span class="dia" title="British English">BrE</span><span class="ipa">/'+esc(b)+'/</span></span><span class="pp1"><span class="dia" title="American English">AmE</span><span class="ipa">/'+esc(u)+'/</span></span></span>'}
 const IRR_V='<span class="tg irr" title="Irregular verb: V2 and V3 do not end in -ed. Learn them by heart.">irregular</span>',REG_V='<span class="tg reg" title="Regular verb: V2 and V3 end in -ed (or -d).">regular</span>';
 function fKey(f){return f.k==='v'?'v|'+f.p2+'|'+f.p3+'|'+f.ir:f.k==='a'?'a|'+f.cm+'|'+f.su:f.k==='n'&&f.pl?'n|'+f.pl:''}
 function fmLine(e){const seen=new Set();let o='';
@@ -628,10 +653,16 @@ function stems(q){const o=[];const t=[['ies','y'],['ied','y'],['ier','y'],['iest
   for(const [a,b] of t)if(q.length>a.length+2&&q.endsWith(a)){let st=q.slice(0,-a.length);o.push(st+b);if(st.length>2&&st[st.length-1]===st[st.length-2])o.push(st.slice(0,-1))}return o}
 function mkq(e,q){if(e.includes('[['))return mk(e);const t=norm(q||'');if(!t)return esc(e);
   const re=new RegExp('(^|[^a-z])('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z]*)','i');return esc(e).replace(re,(m,a,b)=>a+'<mark>'+b+'</mark>')}
+function splitPh(en,km){const es=String(en).split(' · ');if(es.length<2)return [[[en],km]];
+  const ks=String(km||'').split(/\s*[·•]\s*/);
+  if(ks.length===es.length)return es.map((x,i)=>[[x],ks[i]]);
+  return [[es,km]]}                                              // one Khmer for all the lines (a bike · bikes)
+function phLi(list,hl){return list.map(([es,km])=>'<li>'+KB(es.map(hl).join('<br>'),km||'')+'</li>').join('')}
 function ppHTML(e){
   if(!e.pp||!e.pp.length)return '';
-  return '<div><div class="lab">Phrases with “'+esc(e.w)+'”</div><ul class="pp">'+e.pp.map(i=>{const p=D.P[i];
-    return '<li>'+KB(mkq(p.e,e.w.split(/[ –\/]/)[0]),p.k||'')+'</li>'}).join('')+'</ul></div>';
+  const seen=new Set(),rows=[],w0=e.w.split(/[ –\/]/)[0];
+  e.pp.forEach(i=>{const p=D.P[i];splitPh(p.e,p.k||'').forEach(([es,km])=>{const k=es.map(norm).join('|');if(seen.has(k))return;seen.add(k);rows.push([es,km])})});
+  return '<div><div class="lab">Phrases with “'+esc(e.w)+'”</div><ul class="pp pls">'+phLi(rows,x=>mkq(x,w0))+'</ul></div>';
 }
 function sensesHTML(e){return e.s.map(s=>'<div class="sense">'+KB('<span class="pos">'+esc(posName(s.pos))+'</span> '+esc(s.d),s.km)+'</div>').join('')}
 function exHTML(e){const x=D.X&&D.X[e.w];if(!x)return '';const f=fverb(e);let rows;
@@ -661,27 +692,26 @@ function formsHTML(e,list,done){
     else if(f.k==='n'&&f.pl)o+='<div class="fline"><span class="lab">Plural'+(n?' (meaning '+n+')':'')+'</span><b>'+esc(f.pl)+'</b>'+(f.ir?'<span class="tg irr" title="Irregular plural">irregular</span>':'')+'</div>';
     else if(f.k==='a')o+='<div class="fmx"><div class="lab">Comparing'+(n?' (meaning '+n+')':'')+'</div><div class="vf'+(f.ir?' irr':'')+'"><div><small>adjective</small><b>'+esc(e.w)+'</b></div><div class="v23"><small>comparative · X is ___ than Y</small><b>'+esc(f.cm)+'</b></div><div class="v23"><small>superlative · the ___ of all</small><b>'+esc(f.su)+'</b></div></div>'+(f.alt?'<div class="vexp">Both ways are correct: <i>-er / -est</i> or <i>more / most</i>.</div>':'')+'</div>'});
   return o}
-function meaningHTML(e,s,si,num,tag){
-  let h='<div class="mn"><div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div>';
+function meaningHTML(e,s,si,num,tag,head){
+  let h='<div class="mn"><div class="dfn">'+(head||'')+'<div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div></div>';
   const xs=[s.dx,s.dx2].filter(Boolean);
   if(xs.length)h+='<div><div class="lab">Example</div><ul class="exs">'+xs.map(x=>'<li>'+mk(x)+'</li>').join('')+'</ul></div>';
-  if(s.ex.length)h+='<div><div class="lab">From your textbook '+gchip(s.r)+'</div><ul class="exs">'+s.ex.map(x=>'<li>'+mk(x)+'</li>').join('')+'</ul></div>';
-  if(s.ph.length)h+='<div><div class="lab">Phrases</div><ul>'+s.ph.map(p=>'<li>'+KB(mk(p[0]),p[1]||'')+'</li>').join('')+'</ul></div>';
+  if(s.ex.length)h+='<div><div class="lab">From your textbook '+gsrc(s.r)+'</div><ul class="exs">'+s.ex.map(x=>'<li>'+mk(x)+'</li>').join('')+'</ul></div>';
+  if(s.ph.length)h+='<div><div class="lab">Phrases</div><ul class="pls">'+phLi(s.ph.flatMap(p=>splitPh(p[0],p[1]||'')),mk)+'</ul></div>';
   if(ADMIN)h+='<div><button type="button" class="ed" data-edit="'+e.i+':'+si+'">✎ Edit this meaning</button></div>';
   return h+'</div>'}
-function secHTML(e,list,done){
+function secHTML(e,list,done,k){
   const s0=list[0][0],cs=[...new Set(list.map(([s])=>s.f&&s.f.k==='n'&&CUN[s.f.c]?s.f.c:''))],one=cs.length===1&&cs[0];
   const pr=s0.ipa&&(s0.ipa!==e.s[0].ipa||s0.us!==e.s[0].us)?pron(s0):'';
-  const nm=posName(s0.pos||'')||'meaning';
-  return '<section class="psec"><div class="psh"><span class="pn">'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'</span>'+(one?tg(CUN[one]):'')+pr+'</div>'+
-    list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one)).join('')+formsHTML(e,list,done)+'</section>'}
+  const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tg(CUN[one]):'')+pr+'</div>';
+  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+formsHTML(e,list,done)+'</section>'}
 function entryHTML(e,open,fixed){
-  const done={},secs=groupPos(e).map(l=>secHTML(e,l,done)).join(''),rest=done.v?'':exHTML(e);
+  const done={},secs=groupPos(e).map((l,k)=>secHTML(e,l,done,k)).join(''),rest=done.v?'':exHTML(e);
   const refs=[...new Set(e.s.flatMap(s=>s.r))];
-  const meta='<div class="meta">'+lvBadge(e.lv)+(refs.length?'<span>In your Student Books</span>'+gchip(refs):XB)+'</div>';
+  const meta='<span class="hmeta">'+lvBadge(e.lv)+(refs.length?gsrc(refs):XB)+'</span>';
   const ame=(e.am?'<div class="fline"><span class="lab">American spelling</span><b>'+esc(e.am)+'</b></div>':'')+(e.av?'<div class="fline"><span class="lab">American English word</span><b>'+esc(e.av)+'</b></div>':'');
-  return '<details class="entry'+(fixed?' fixed':'')+'"'+(open||fixed?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span>'+pron(e.s[0])+'</div>'+tools(e.w)+
-    '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more">'+meta+secs+rest+ame+ppHTML(e)+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
+  return '<details class="entry'+(fixed?' fixed':'')+'"'+(open||fixed?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span>'+pron(e.s[0])+meta+'</div>'+tools(e.w)+
+    '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more">'+secs+rest+ame+ppHTML(e)+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
 }
 function khHTML(k,open){
   const g=k.e.map(([ei,si])=>{const e=D.E[ei],s=e.s[si];return '<div class="sense"><b>'+esc(e.w)+'</b>'+pron(s)+' <span class="pos">'+esc(posName(s.pos))+'</span>'+tagHTML(s)+'<span class="def">'+esc(s.d)+'</span>'+fmLine({w:e.w,s:[s]})+'</div>'}).join('');
@@ -915,7 +945,7 @@ $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.al
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
-let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;render()},90)});
+let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;render();window.scrollTo(0,0)},90)});
 $('dnav').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.nav;
   if(v==='today'){S.browse=false;S.saved=false;S.letter='';S.grade=0;S.level='';S.src='';S.q='';$('q').value=''}
   else if(v==='az'){S.browse=!S.browse;S.saved=false;if(S.browse){S.q='';$('q').value=''}else{S.letter='';S.grade=0;S.level='';S.src=''}}
@@ -1044,7 +1074,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   window.scrollTo(0,0)});
-window.ECDict={ver:96,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
+window.ECDict={ver:97,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
