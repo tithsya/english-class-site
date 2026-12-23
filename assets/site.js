@@ -1107,7 +1107,7 @@
     [/present continuous|what is he doing\?/i, 'Present Continuous (Actions Happening Now)'],
     [/present simple|I go · I study/i, 'Present Simple (Routines, Facts & Auxiliaries)'],
     [/verb be|This is · He is|I am \/ I’m/i, 'be: am / is / are (Present Simple of Be)'],
-    [/There is \/ There are/i, 'There is / There are'],
+    [/There is (?:a )?\/ There are/i, 'There is / There are'],
     [/a \/ an \/ some \/ any|some and any/i, 'a / an / some / any'],
     [/have \/ has/i, 'have got / has got (and have / has)'],
     [/ordinal numbers|quarter past|It’s \+ time/i, 'Telling the Time and Ordinal Numbers'],
