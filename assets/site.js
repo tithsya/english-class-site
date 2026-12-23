@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 132;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 133;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1151,9 +1151,27 @@
       }
     });
   }
+  function mk(q) {
+    var a = document.createElement('a'); a.className = 'ec-gl'; a.href = (window.EC_ROOT || '../') + 'dictionary.html?m=grammar&q=' + encodeURIComponent(q);
+    a.title = 'Open in the dictionary: ' + q; a.setAttribute('contenteditable', 'false');
+    a.addEventListener('click', function (e) { if (window.ecOpenGrammar) { e.preventDefault(); window.ecOpenGrammar(q); } });
+    return a;
+  }
+  function noteLink(g) {                                                // Unit Notes: the grammar title is the dictionary topic's own name
+    if (g.querySelector('a.ec-gl')) return;
+    var t = g.firstChild; if (!t || t.nodeType !== 3 || !t.nodeValue.trim()) return;
+    var a = mk(t.nodeValue.trim()); g.insertBefore(a, t); a.appendChild(t);
+  }
   function init() {
-    var box = document.querySelector('.lesson'); if (!box) return;
-    [].forEach.call(box.querySelectorAll('h3'), link);
+    var box = document.querySelector('.lesson');
+    if (box) [].forEach.call(box.querySelectorAll('h3'), function (h) {
+      link(h);
+      if (!h.querySelector('a.ec-gl') && /^\s*[a-z]\.\s*Grammar\s*$/i.test(h.textContent)) {   // a heading that only says Grammar: take the point from its first rule box
+        var c = h.nextElementSibling, t = ''; while (c && !/^H[1-3]$/.test(c.tagName) && t.length < 3000) { t += ' ' + c.textContent; c = c.nextElementSibling; }
+        for (var i = 0; i < R.length; i++) if (R[i][0].test(t)) { var a = mk(R[i][1]); a.textContent = R[i][1].replace(/\s*\(.*$/, ''); var sp = document.createElement('span'); sp.textContent = ' · '; h.appendChild(sp); h.appendChild(a); break; }
+      }
+    });
+    [].forEach.call(document.querySelectorAll('.un .gn, .gn'), noteLink);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
