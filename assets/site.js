@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 135;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 136;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -592,7 +592,7 @@
     '#ec-pill button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1F4E8C;cursor:pointer;white-space:nowrap}' +
     '#ec-sent{margin:8px 0;padding:8px 12px;border-radius:10px;background:#e6f5ec;color:#1B7F4B;font-weight:700;font-size:15px}' +
     '#ec-mini{position:fixed;left:0;right:0;bottom:0;height:70vh;max-height:640px;z-index:2147483100;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}' +
-    '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1F4E8C;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
+    '#ec-mini .mh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#1F4E8C;color:#fff;font:15px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}#ec-mini .mh a{color:#fff;margin-right:14px}#ec-mini .mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;padding:3px 11px;cursor:pointer}' +
     '#ec-mini iframe{flex:1;border:0;width:100%;background:#fff}@media(min-width:800px){#ec-mini{left:auto;right:16px;bottom:16px;width:430px;height:78vh;border-radius:16px}}' +
     '@media screen and (min-width:1100px){#ec-mini{top:0;right:0;bottom:0;width:420px;height:auto;max-height:none;border-radius:0;box-shadow:-4px 0 18px rgba(0,0,0,.18)}html.ec-side body{padding-right:420px}}' +
 'html.ec-read body{font-size:17px}html.ec-read .wrap{max-width:860px}' +

@@ -559,6 +559,11 @@ html.mini #levels{display:none}
 .mtop #thbtn{background:transparent;border-color:color-mix(in srgb,var(--head-ink) 30%,transparent);color:var(--head-ink);min-width:40px;height:40px}
 .mtop #thbtn:hover{border-color:var(--head-ink)}
 html.mini .mtop{display:none}
+html.mini #thbtn{display:none}
+@media (max-width:640px){html.mini .search{flex-wrap:nowrap;gap:6px}html.mini .search input{flex:1 1 0;padding:7px 10px;font-size:.95rem}
+html.mini .search .tbtn{height:38px;min-width:38px;padding:0 8px;border-radius:9px}html.mini .search .tbtn .kms{display:none}
+html.mini .search select{order:0;flex:0 1 auto;max-width:38%;height:38px!important;padding:0 4px;font-size:.78rem}
+html.mini .bar .wrap{padding-block:5px 4px}}
 /* Chip rows that scroll show a soft fade on the side with more chips */
 .row.fr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .row.fl{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
@@ -1333,7 +1338,7 @@ window.addEventListener('message',ev=>{
   S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:135,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:136,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
