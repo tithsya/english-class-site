@@ -189,7 +189,7 @@ details.entry.topic[open]>summary .gloss{display:none}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
 .ecask{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;background:#1B7F4B;color:#fff;padding:10px 16px;min-height:44px;cursor:pointer}
 .ecask.done,.ecask:disabled{background:#cfe3d7;color:#4d6b5a;cursor:default}
-.morebtn{display:block;width:100%;margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-weight:600}
+.morebtn{display:block;width:100%;margin-top:8px;padding:14px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:.85rem}
 .morebtn:hover{border-color:var(--navy)}
 .morebtn[hidden],[hidden]{display:none!important}
 
@@ -606,7 +606,7 @@ html.mini .mtop{display:none}
   <div class="wrap">
     <div class="count" id="count" aria-live="polite"></div>
     <div class="list" id="list"></div>
-    <button class="morebtn" id="more" hidden>Show more</button>
+    <button class="morebtn" id="more" hidden>Loading more…</button>
 
     <details class="about deep" id="about">
       <summary>What is in this dictionary</summary>
@@ -654,6 +654,7 @@ D.E.forEach(e=>{e.n=norm(e.w);e.l=(e.n.match(/[a-z]/)||['#'])[0].toUpperCase();
   const fw=[];e.s.forEach(s=>{const f=s.f;if(!f)return;if(f.k==='v')[f.s,f.g,f.p2,f.p3].forEach(x=>x.split(' / ').forEach(y=>fw.push(y)));else if(f.k==='n'&&f.pl)fw.push(f.pl);else if(f.k==='a'&&f.cm)[f.cm,f.su].forEach(x=>x.split(' / ').forEach(y=>fw.push(y.replace(/^(more|most) /,''))))});
   if(e.am)fw.push(e.am);if(e.av)fw.push(e.av);e.fs=new Set(fw.map(norm))});
 const EV=D.E.filter(e=>!e.hide);
+{const seen=new Set(D.P.map(p=>norm(p.e)));D.E.forEach(e=>{if(e.hide)return;e.s.forEach(sn=>(sn.ph||[]).forEach(x=>{if(!Array.isArray(x))return;const t=String(x[0]).replace(/\[\[|\]\]/g,''),n=norm(t);if(!n||seen.has(n))return;seen.add(n);D.P.push({e:t,k:x[1]||'',r:[],lv:e.lv||'',ex:1})}))})}
 D.E.forEach((e,i)=>{e.i=i});D.P.forEach((p,i)=>{p.i=i});
 let ADMIN=false;try{const pr=JSON.parse(localStorage.getItem('ec_profile')||'null'),A=(window.SITE||{}).ADMIN;ADMIN=!!(pr&&!pr.guest&&A&&String(pr.id)===String(A.id)&&String(pr.cls)===String(A.cls))}catch(e){}
 const fverb=e=>{const s=e.s.find(s=>s.f&&s.f.k==='v');return s?s.f:null};
@@ -661,6 +662,7 @@ const MODNOTE='ទម្រង់នៅដដែលសម្រាប់ប្�
 D.K.forEach(k=>{k.l=(k.k.match(/[ក-អឣ-ឳ]/)||['#'])[0];k.g=new Set();
   k.e.forEach(([ei])=>D.E[ei].g.forEach(g=>k.g.add(g)));k.en=k.e.map(([ei])=>D.E[ei].n).join(' | ')});
 D.P.forEach(p=>{p.n=norm(p.e);p.wb=' '+p.n.replace(/[^a-z0-9' -]/g,' ');p.l=(p.n.match(/[a-z]/)||['#'])[0].toUpperCase();p.g=p.r.length?new Set(p.r.map(r=>D.L[r].g)):new Set(typeof p.lv==='number'?[p.lv]:[])});
+const PV=D.P.slice().sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
 const txtOf=v=>typeof v==='string'?v:(v&&(v.en||v.t||v.text)||'');
 const kmOf=(v,arr,i)=>typeof v==='object'&&v&&v.km?v.km:(Array.isArray(arr)&&arr[i]?arr[i]:'');
 D.G.forEach(g=>{const xk=Array.isArray(g.xk)?g.xk.join(' '):'';const xm=g.x.map((v,i)=>kmOf(v,g.xk,i)).join(' ');
@@ -1008,7 +1010,7 @@ function filtered(){
     if(!q&&D.custom)items.sort((x,y)=>x.n<y.n?-1:x.n>y.n?1:0);
     if(q){const qs=stems(q);items=rank(items,q,[e=>e.n===q?q:'',e=>e.fs.has(q)?q:'',e=>e.n,e=>e.aln,e=>e.fs.has(q)?q:'',e=>qs.includes(e.n)?q:'',e=>e.txt]);}
   }else if(m==='phrases'){
-    items=D.P.filter(p=>(!g||p.g.has(g))&&(!S.letter||q||p.l===S.letter));
+    items=PV.filter(p=>(!g||p.g.has(g))&&(!S.letter||q||p.l===S.letter));
     if(q)items=rank(items,q,[p=>p.n,p=>p.wb.includes(' '+q)?q+'~':'',p=>p.k]);
   }else{
     if(S.topic===-2){const ps=D.G.filter(x=>x.l===S.unit),ids=[...(UT.get(S.unit)||[])];
@@ -1092,7 +1094,7 @@ function render(){if(document.documentElement.classList.contains('mini'))try{ses
   if(m==='dictionary'){const kh=items.kh;unit=kh?(n===1?'Khmer word':'Khmer words'):(n===1?'word':'words');h=items.slice(0,S.limit).map((e,j)=>kh?khHTML(e,open):entryHTML(e,open||(j===0&&!!nq&&(e.n===nq||e.fs.has(nq))))).join('')}
   else if(m==='phrases'){unit=n===1?'phrase':'phrases';h=items.slice(0,S.limit).map(p=>{
     const gc=p.r.length?gchip(p.r):(typeof p.lv==='number'?'<span class="gc" style="cursor:default" title="From this dictionary\'s definitions and examples; its words are first taught in Grade '+p.lv+'">G'+p.lv+'</span>':(p.lv?lvBadge(p.lv)+XB:XB));
-    return '<div class="prow"><div class="pe">'+KB(mkq(p.e,q)+(p.t?'<span class="pt">'+esc(p.t)+'</span>':'')+(ADMIN?'<button type="button" class="ed" data-editp="'+p.i+'">✎</button>':''),p.k)+'</div><span class="lvr" style="margin:0">'+gc+'</span>'+(p.m?'<div class="pm">'+esc(p.m)+'</div>':'')+(p.x?'<div class="px">'+mk(p.x)+'</div>':'')+'</div>'}).join('')}
+    return '<div class="prow"><div class="pe">'+KB(mkq(p.e,q)+(p.t?'<span class="pt">'+esc(p.t)+'</span>':'')+(ADMIN&&!p.ex?'<button type="button" class="ed" data-editp="'+p.i+'">✎</button>':''),p.k)+'</div><span class="lvr" style="margin:0">'+gc+'</span>'+(p.m?'<div class="pm">'+esc(p.m)+'</div>':'')+(p.x?'<div class="px">'+mk(p.x)+'</div>':'')+'</div>'}).join('')}
   else{unit=n===1?'grammar topic':'grammar topics';$('more').hidden=true;
     if(S.topic===-2){const l=D.L[S.unit],ps=D.G.filter(x=>x.l===S.unit),rest=ps.filter(x=>!x.t.length&&!/^(this unit revises|review unit)/i.test(x.h));
       h='<div class="uhead"><h3>'+esc(l.t||('Unit '+l.k))+'</h3><div class="where">GRADE '+l.g+' · UNIT '+esc(l.k)+'</div>'+(l.p&&l.p.length?'<ul class="aims">'+l.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>'+
@@ -1180,6 +1182,7 @@ $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.al
   rows.forEach(r=>{r.addEventListener('scroll',()=>fade(r),{passive:true});new MutationObserver(()=>fade(r)).observe(r,{childList:true,subtree:true})});
   addEventListener('resize',()=>rows.forEach(fade));setTimeout(()=>rows.forEach(fade),300);
 })();
+addEventListener('storage',e=>{if(e.key==='dict.theme'&&(e.newValue==='light'||e.newValue==='dark')){root.dataset.theme=e.newValue;paintTheme()}});
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
@@ -1196,11 +1199,13 @@ $('grades').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('letters').addEventListener('click',e=>{const b=e.target.closest('.ltr');if(!b)return;S.letter=b.dataset.l;S.limit=60;
   if(S.q){S.q='';$('q').value=''}bars();render()});
 $('more').onclick=()=>{S.limit+=90;render()};
+if('IntersectionObserver' in window){let busy=false;new IntersectionObserver(es=>{if(busy||!es.some(x=>x.isIntersecting)||$('more').hidden)return;busy=true;S.limit+=90;render();setTimeout(()=>{busy=false},150)},{rootMargin:'0px 0px 700px 0px'}).observe($('more'))}
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if('src' in b.dataset)S.src=b.dataset.src;else S.level=b.dataset.lv;S.limit=60;bars();render()});
 $('count').addEventListener('click',e=>{if(e.target.closest('#uprev'))stepUnit(-1);else if(e.target.closest('#unext'))stepUnit(1)});
 $('list').addEventListener('click',e=>{
   if(e.target.closest('.entry.fixed>summary'))e.preventDefault();
   else if(e.target.closest('.entry:not(.topic)>summary')&&!e.target.closest('.hw,.pr,.chev'))e.preventDefault();
+  {const sm=e.target.closest('details.entry:not(.fixed)>summary');if(sm&&!e.defaultPrevented){const d=sm.parentElement;setTimeout(()=>{if(!d.open)return;const t0=d.getBoundingClientRect().top;let c=false;$('list').querySelectorAll('details.entry[open]:not(.fixed)').forEach(o=>{if(o!==d&&!o.contains(d)&&!d.contains(o)){o.open=false;c=true}});if(c){const t1=d.getBoundingClientRect().top;if(Math.abs(t1-t0)>1)window.scrollBy(0,t1-t0)}},0)}}
   const jb=e.target.closest('[data-jump]');if(jb){const t=jb.closest('.entry').querySelector('.mn[data-n="'+jb.dataset.jump+'"]');if(t){const y=t.getBoundingClientRect().top+scrollY-($('bar').offsetHeight||0)-8;window.scrollTo({top:y,behavior:'smooth'})}return}
   const qo=e.target.closest('.qopt');
   if(qo){const i=+qo.dataset.t,k=+qo.dataset.k,j=+qo.dataset.j,qz=QS(i)[k];S.ans[AK(i,k)]=j;const box=qo.closest('.qz');
@@ -1322,7 +1327,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:124,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:125,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 

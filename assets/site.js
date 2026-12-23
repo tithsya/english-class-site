@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 124;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 125;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
@@ -591,6 +591,62 @@
     '#ec-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483200;background:#1F4E8C;color:#fff;border-radius:10px;padding:8px 14px;font:14px/1.3 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
     '@media print{#ec-bar,#ec-modal,#ec-pill,#ec-sent{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  /* ---------- dark mode for the whole site (same switch as the dictionary: localStorage dict.theme) ---------- */
+  var TH = 'dict.theme', isDic = /^dictionary/.test(page);
+  function siteDark() { var t = lsGet(TH); if (t === 'dark') return true; if (t === 'light') return false; try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } }
+  function applyTheme() {
+    var d = siteDark();
+    if (isDic) { var t = document.documentElement.getAttribute('data-theme'); if (t) d = t === 'dark'; }
+    document.documentElement.classList.toggle('ec-dark', d);
+    document.documentElement.classList.toggle('ec-dic', isDic);
+    var b = document.getElementById('ec-th'); if (b) { b.textContent = d ? '☀' : '☾'; b.title = d ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', b.title); }
+  }
+  function toggleTheme() { lsSet(TH, siteDark() ? 'light' : 'dark'); applyTheme(); }
+  function thBtn() { return isDic ? '' : '<button type="button" class="z" id="ec-th" title="Dark mode" aria-label="Dark mode">☾</button>'; }
+  window.addEventListener('storage', function (e) { if (e.key === TH) applyTheme(); });
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
+  if (isDic && window.MutationObserver) new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  var DK = 'html.ec-dark', DP = 'html.ec-dark:not(.ec-dic)';
+  var dcss = DP + '{--blue:#9db8de;--soft:#34332f;--line:#45443f;--ink:#ece9e2;--muted:#a8a59c;--ok:#86d1a4;--bad:#ff8f80;color-scheme:dark}' +
+    DP + ' body{background:#262624!important;color:#ece9e2!important}' +
+    DP + ' header.top,' + DP + ' body>.wrap>header{background:#1f1e1d!important;color:#ece9e2!important;border:1px solid #3a3936}' +
+    DP + ' .card,' + DP + ' section,' + DP + ' .lesson,' + DP + ' .mark,' + DP + ' #ec-cont .pn{background:#30302e!important;border-color:#45443f!important;color:#ece9e2}' +
+    DP + ' #ec-cont .pn.mag{background:none!important}' + DP + ' .pts{background:#3a3424!important;border-color:#7a6630!important;color:#ece9e2}' +
+    DP + ' .btn{background:#34332f!important;color:#9db8de!important;border-color:#45443f!important}' + DP + ' .btn:hover{background:#3d3c38!important}' +
+    DP + ' .btn small{color:#a8a59c!important}' + DP + ' .btn.main{background:#35507a!important;color:#f3f1ea!important;border-color:#35507a!important}' + DP + ' .btn.main small{color:#d5deec!important}' +
+    DP + ' table.plan th,' + DP + ' .lesson th{background:#34332f!important;color:#9db8de!important}' + DP + ' .lesson td,' + DP + ' table.plan td,' + DP + ' table.plan th{border-color:#4a4945!important}' +
+    DP + ' .lesson tr:nth-child(even) td,' + DP + ' .lesson table:has(col:nth-child(5)) tr:nth-child(even){background-color:#2c2b29!important}' +
+    DP + ' .lesson p.note,' + DP + ' .km,' + DP + ' .say,' + DP + ' h2 small,' + DP + ' .mark .sc,' + DP + ' footer{color:#a8a59c!important}' +
+    DP + ' input,' + DP + ' select,' + DP + ' textarea{background:#262624!important;color:#ece9e2!important;border-color:#55544f!important}' +
+    DP + ' button{background:#30302e;color:#9db8de;border-color:#5a6d8c}' + DP + ' button.main{background:#35507a!important;color:#f3f1ea!important;border-color:#35507a!important}' +
+    DP + ' .tok{background:#30302e!important;color:#9db8de!important;border-color:#5a6d8c!important}' + DP + ' .text,' + DP + ' .rem{background:#34332f!important}' +
+    DP + ' .it.ok{background:rgba(134,209,164,.14)!important}' + DP + ' .it.bad{background:rgba(255,143,128,.14)!important}' + DP + ' .pt{background:rgba(134,209,164,.07)!important;border-color:#4f7a5e!important}' +
+    DP + ' h2 .n{background:#3a4a63!important;border-color:#ece9e2!important;color:#ece9e2!important}' + DP + ' .box{border-color:#5a6d8c!important}' + DP + ' .built{border-color:#6a6964!important}' +
+    DP + ' a{color:#9db8de}' + DP + ' .card h2,' + DP + ' .lesson h2,' + DP + ' h2{color:#9db8de}' +
+    /* colours written into the lesson pages */
+    DP + ' [style*="color:#333399" i]{color:#aab4ff!important}' + DP + ' [style*="color:#c00000" i],' + DP + ' [style*="rgb(192,0,0)" i],' + DP + ' [style*="rgb(192, 0, 0)" i]{color:#ff8f80!important}' +
+    DP + ' [style*="color:#1f4e8c" i],' + DP + ' [style*="rgb(31,78,140)" i],' + DP + ' [style*="color:#0f5ea8" i]{color:#9db8de!important}' + DP + ' [style*="color:#1f3864" i]{color:#b5c7e6!important}' +
+    DP + ' [style*="color:#7f7f7f" i],' + DP + ' [style*="color:#555555" i],' + DP + ' [style*="color:#595959" i],' + DP + ' [style*="color:#46506a" i]{color:#a8a59c!important}' +
+    DP + ' [style*="color:#1b5e20" i],' + DP + ' [style*="color:#1e6b30" i]{color:#86d1a4!important}' + DP + ' [style*="color:#5b3f8c" i]{color:#d3b0ff!important}' +
+    DP + ' [style*="background:#fff3a0" i],' + DP + ' [style*="background:#fff5cc" i]{background:#4a4220!important}' + DP + ' [style*="background:#eaf1fb" i],' + DP + ' [style*="background:#f3f6fb" i]{background:#34332f!important}' +
+    DP + ' [style*="background:#fff;" i],' + DP + ' [style*="background:#fff\\"" i],' + DP + ' [style*="background:#ffffff" i],' + DP + ' [style*="background-color:#fff" i]{background:#30302e!important}' +
+    DP + ' [style*="background:#eaf4ea" i]{background:rgba(134,209,164,.12)!important}' + DP + ' [style*="background:#1f4e8c" i]{background:#35507a!important}' +
+    DP + ' [style*="solid #000" i]{border-color:#8a8780!important}' + DP + ' [style*="solid #d0d7e2" i]{border-color:#45443f!important}' +
+    /* site bars, panels and pop-ups */
+    DK + ' #ec-bar{background:#1f1e1d!important;border-bottom-color:#3a3936!important;color:#ece9e2!important}' + DK + ' #ec-bar .r2{color:#a8a59c!important}' +
+    DK + ' #ec-bar a,' + DK + ' #ec-bar button,' + DK + ' #ec-wp{color:#9db8de!important}' + DK + ' #ec-bar .z{border-color:#5a6d8c!important;background:none!important}' + DK + ' #ec-bar .ok{color:#86d1a4!important}' + DK + ' #ec-bar .warn{color:#e8c06a!important}' +
+    DK + ' #ec-dock{background:rgba(31,30,29,.96)!important;border-top-color:#3a3936!important}' + DK + ' #ec-dock>*{color:#9db8de!important}' + DK + ' #ec-dock>*:active{background:#34332f!important}' + DK + ' #ec-dock>*+*::before{background:#3a3936!important}' +
+    DK + ' #ec-mini{background:#262624!important}' + DK + ' #ec-mini .mh{background:#1f1e1d!important;border-bottom:1px solid #3a3936}' + DK + ' #ec-mini iframe{background:#262624!important}' +
+    DK + ' #ec-modal form{background:#30302e!important;color:#ece9e2!important}' + DK + ' #ec-modal h2{color:#9db8de!important}' + DK + ' #ec-modal p,' + DK + ' #ec-modal .x{color:#a8a59c!important}' +
+    DK + ' #ec-modal select,' + DK + ' #ec-modal input{background:#262624!important;color:#ece9e2!important;border-color:#55544f!important}' + DK + ' #ec-modal button:not(.x){background:#35507a!important;color:#f3f1ea!important}' +
+    DK + ' #ec-pill,' + DK + ' #ec-toast{background:#35507a!important}' + DK + ' #ec-pill button{background:#262624!important;color:#9db8de!important}' + DK + ' #ec-sent{background:rgba(134,209,164,.14)!important;color:#86d1a4!important}' +
+    DP + ' #ec-cont li a,' + DP + ' #ec-cont li.soon,' + DP + ' #ec-cont li.cl,' + DP + ' #ec-cont li.ul{color:#ece9e2!important;border-bottom-color:#3a3936!important}' + DP + ' #ec-cont li.ch{color:#9db8de!important}' +
+    DP + ' #ec-cont li.nt,' + DP + ' #ec-cont .tx small{color:#a8a59c!important}' + DP + ' #ec-cont a.nw{background:#34302a!important}' + DP + ' #ec-cont .pn h3{color:#9db8de}' +
+    DP + ' #ec-cont .lk a.lc,' + DP + ' #ec-cont .lk b.lc{background:#34332f!important;color:#9db8de!important;border-color:#45443f!important}' +
+    DP + ' img{filter:brightness(.92)}';
+  var dst = document.createElement('style'); dst.id = 'ec-dark-css'; dst.textContent = dcss; document.head.appendChild(dst);
+  applyTheme();
   if (/^g\d+\/(unit-|practice|homework|news)|^wall\.html$/.test(page)) document.documentElement.classList.add('ec-read');   // one reading size, width and button shape on these pages
 
   /* ---------- Back button (an installed app has no browser Back) ---------- */
@@ -617,14 +673,14 @@
   }
 
   var bar = null, pill = null;
-  function zoomBtns() { wireBack(); var a = document.getElementById('ec-zm'), b = document.getElementById('ec-zp'); if (a) a.onclick = function () { bumpZoom(-0.1); }; if (b) b.onclick = function () { bumpZoom(0.1); }; }
+  function zoomBtns() { wireBack(); var th = document.getElementById('ec-th'); if (th) th.onclick = toggleTheme; applyTheme(); var a = document.getElementById('ec-zm'), b = document.getElementById('ec-zp'); if (a) a.onclick = function () { bumpZoom(-0.1); }; if (b) b.onclick = function () { bumpZoom(0.1); }; }
   function who() { return profile.name ? profile.name : 'ID ' + profile.id; }
   function setStatus(ok, state) {
     var html;
     if (!profile) return;
     if (profile.guest) {
       if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-      bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
+      bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
         '<div class="r2"><span>Guest<span class="warn">· not recorded</span></span><button type="button" class="z" id="ec-change">Check in</button></div>';
       document.getElementById('ec-change').onclick = function () { openModal(true); };
       zoomBtns();
@@ -633,7 +689,7 @@
     var note = !configured ? '<span class="warn">Demo</span>'
       : (state === 'queued' ? '<span class="warn" title="Saved on your phone; it will be sent when you are online">⏳<span class="t"> Will send</span></span>' : '<span class="ok" title="Visit recorded today">✓<span class="t"> Recorded</span></span>');
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-    html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
+    html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
       '<div class="r2"><span title="ID ' + esc(profile.id) + '"><b>' + esc(who()) + '</b> · ' + esc(profile.cls) + ' &nbsp;' + note + ' &nbsp;<span id="ec-time" title="Study time today"></span> <span id="ec-wp" title="Website points this month" style="white-space:nowrap;font-weight:600;color:#1F4E8C"></span></span>' +
       '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z" id="ec-change">Change<span class="t"></span></button></span></div>';
     bar.innerHTML = html; showTime(); showPts();
@@ -937,7 +993,7 @@
     if (profile) { logVisit(); setStatus(true); flushTime(); }   // guests: only the small top bar
     else if (soft) {
       if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
-      bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span><button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>';
+      bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>';
       zoomBtns();
       pill = document.createElement('div'); pill.id = 'ec-pill';
       pill.innerHTML = '<span>Check in to earn your access points</span><button type="button">Check in</button>';
