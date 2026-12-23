@@ -6,8 +6,8 @@ window.OUTLINE={"g7":[{"y":2026,"m":11,"h":1,"t":0,"i":[{"k":"note","t":"Opening
    School dates: MoEYS exam notice for school year 2026-2027. Holiday dates: Ministry of Labour and Vocational Training lists (2026), the 2027 list reported by Cambodianess; dates marked not final are not announced yet. g = only for that grade (g7 or g9).
    Add "news": "g7/news-2.html" (and "newsg9") to link a Teen News issue to an event. */
 window.ECCAL=[
-{a:"2026-12-22",k:"c",g:"g7",t:"Monthly test \u00b7 Grade 7A1, 7B1, 7C1"},
-{a:"2026-12-25",k:"c",g:"g9",t:"Monthly test \u00b7 Grade 9B1"},
+{a:"2026-12-22",k:"c",g:"g7",t:"Monthly test \u00b7 Grade 7A1, 7B1, 7C1 \u00b7 Units 5 and 6"},
+{a:"2026-12-25",k:"c",g:"g9",t:"Monthly test \u00b7 Grade 9B1 \u00b7 Units 4 and 5"},
 {a:"2026-12-29",k:"h",t:"Peace Day"},
 {a:"2027-01-01",k:"h",t:"New Year\u2019s Day"},
 {a:"2027-01-07",k:"h",t:"Victory over Genocide Day"},
