@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 125;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 126;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
@@ -600,6 +600,7 @@
     if (isDic) { var t = document.documentElement.getAttribute('data-theme'); if (t) d = t === 'dark'; }
     document.documentElement.classList.toggle('ec-dark', d);
     document.documentElement.classList.toggle('ec-dic', isDic);
+    if (typeof inlineDark === 'function') inlineDark();
     var b = document.getElementById('ec-th'); if (b) { b.textContent = d ? '☀' : '☾'; b.title = d ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', b.title); }
   }
   function toggleTheme() { lsSet(TH, siteDark() ? 'light' : 'dark'); applyTheme(); }
@@ -607,45 +608,62 @@
   window.addEventListener('storage', function (e) { if (e.key === TH) applyTheme(); });
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
   if (isDic && window.MutationObserver) new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  var DK = 'html.ec-dark', DP = 'html.ec-dark:not(.ec-dic)';
-  var dcss = DP + '{--blue:#9db8de;--soft:#34332f;--line:#45443f;--ink:#ece9e2;--muted:#a8a59c;--ok:#86d1a4;--bad:#ff8f80;color-scheme:dark}' +
-    DP + ' body{background:#262624!important;color:#ece9e2!important}' +
-    DP + ' header.top,' + DP + ' body>.wrap>header{background:#1f1e1d!important;color:#ece9e2!important;border:1px solid #3a3936}' +
-    DP + ' .card,' + DP + ' section,' + DP + ' .lesson,' + DP + ' .mark,' + DP + ' #ec-cont .pn{background:#30302e!important;border-color:#45443f!important;color:#ece9e2}' +
-    DP + ' #ec-cont .pn.mag{background:none!important}' + DP + ' .pts{background:#3a3424!important;border-color:#7a6630!important;color:#ece9e2}' +
-    DP + ' .btn{background:#34332f!important;color:#9db8de!important;border-color:#45443f!important}' + DP + ' .btn:hover{background:#3d3c38!important}' +
-    DP + ' .btn small{color:#a8a59c!important}' + DP + ' .btn.main{background:#35507a!important;color:#f3f1ea!important;border-color:#35507a!important}' + DP + ' .btn.main small{color:#d5deec!important}' +
-    DP + ' table.plan th,' + DP + ' .lesson th{background:#34332f!important;color:#9db8de!important}' + DP + ' .lesson td,' + DP + ' table.plan td,' + DP + ' table.plan th{border-color:#4a4945!important}' +
-    DP + ' .lesson tr:nth-child(even) td,' + DP + ' .lesson table:has(col:nth-child(5)) tr:nth-child(even){background-color:#2c2b29!important}' +
-    DP + ' .lesson p.note,' + DP + ' .km,' + DP + ' .say,' + DP + ' h2 small,' + DP + ' .mark .sc,' + DP + ' footer{color:#a8a59c!important}' +
-    DP + ' input,' + DP + ' select,' + DP + ' textarea{background:#262624!important;color:#ece9e2!important;border-color:#55544f!important}' +
-    DP + ' button{background:#30302e;color:#9db8de;border-color:#5a6d8c}' + DP + ' button.main{background:#35507a!important;color:#f3f1ea!important;border-color:#35507a!important}' +
-    DP + ' .tok{background:#30302e!important;color:#9db8de!important;border-color:#5a6d8c!important}' + DP + ' .text,' + DP + ' .rem{background:#34332f!important}' +
-    DP + ' .it.ok{background:rgba(134,209,164,.14)!important}' + DP + ' .it.bad{background:rgba(255,143,128,.14)!important}' + DP + ' .pt{background:rgba(134,209,164,.07)!important;border-color:#4f7a5e!important}' +
-    DP + ' h2 .n{background:#3a4a63!important;border-color:#ece9e2!important;color:#ece9e2!important}' + DP + ' .box{border-color:#5a6d8c!important}' + DP + ' .built{border-color:#6a6964!important}' +
-    DP + ' a{color:#9db8de}' + DP + ' .card h2,' + DP + ' .lesson h2,' + DP + ' h2{color:#9db8de}' +
-    /* colours written into the lesson pages */
-    DP + ' [style*="color:#333399" i]{color:#aab4ff!important}' + DP + ' [style*="color:#c00000" i],' + DP + ' [style*="rgb(192,0,0)" i],' + DP + ' [style*="rgb(192, 0, 0)" i]{color:#ff8f80!important}' +
-    DP + ' [style*="color:#1f4e8c" i],' + DP + ' [style*="rgb(31,78,140)" i],' + DP + ' [style*="color:#0f5ea8" i]{color:#9db8de!important}' + DP + ' [style*="color:#1f3864" i]{color:#b5c7e6!important}' +
-    DP + ' [style*="color:#7f7f7f" i],' + DP + ' [style*="color:#555555" i],' + DP + ' [style*="color:#595959" i],' + DP + ' [style*="color:#46506a" i]{color:#a8a59c!important}' +
-    DP + ' [style*="color:#1b5e20" i],' + DP + ' [style*="color:#1e6b30" i]{color:#86d1a4!important}' + DP + ' [style*="color:#5b3f8c" i]{color:#d3b0ff!important}' +
-    DP + ' [style*="background:#fff3a0" i],' + DP + ' [style*="background:#fff5cc" i]{background:#4a4220!important}' + DP + ' [style*="background:#eaf1fb" i],' + DP + ' [style*="background:#f3f6fb" i]{background:#34332f!important}' +
-    DP + ' [style*="background:#fff;" i],' + DP + ' [style*="background:#fff\\"" i],' + DP + ' [style*="background:#ffffff" i],' + DP + ' [style*="background-color:#fff" i]{background:#30302e!important}' +
-    DP + ' [style*="background:#eaf4ea" i]{background:rgba(134,209,164,.12)!important}' + DP + ' [style*="background:#1f4e8c" i]{background:#35507a!important}' +
-    DP + ' [style*="solid #000" i]{border-color:#8a8780!important}' + DP + ' [style*="solid #d0d7e2" i]{border-color:#45443f!important}' +
-    /* site bars, panels and pop-ups */
-    DK + ' #ec-bar{background:#1f1e1d!important;border-bottom-color:#3a3936!important;color:#ece9e2!important}' + DK + ' #ec-bar .r2{color:#a8a59c!important}' +
-    DK + ' #ec-bar a,' + DK + ' #ec-bar button,' + DK + ' #ec-wp{color:#9db8de!important}' + DK + ' #ec-bar .z{border-color:#5a6d8c!important;background:none!important}' + DK + ' #ec-bar .ok{color:#86d1a4!important}' + DK + ' #ec-bar .warn{color:#e8c06a!important}' +
-    DK + ' #ec-dock{background:rgba(31,30,29,.96)!important;border-top-color:#3a3936!important}' + DK + ' #ec-dock>*{color:#9db8de!important}' + DK + ' #ec-dock>*:active{background:#34332f!important}' + DK + ' #ec-dock>*+*::before{background:#3a3936!important}' +
-    DK + ' #ec-mini{background:#262624!important}' + DK + ' #ec-mini .mh{background:#1f1e1d!important;border-bottom:1px solid #3a3936}' + DK + ' #ec-mini iframe{background:#262624!important}' +
-    DK + ' #ec-modal form{background:#30302e!important;color:#ece9e2!important}' + DK + ' #ec-modal h2{color:#9db8de!important}' + DK + ' #ec-modal p,' + DK + ' #ec-modal .x{color:#a8a59c!important}' +
-    DK + ' #ec-modal select,' + DK + ' #ec-modal input{background:#262624!important;color:#ece9e2!important;border-color:#55544f!important}' + DK + ' #ec-modal button:not(.x){background:#35507a!important;color:#f3f1ea!important}' +
-    DK + ' #ec-pill,' + DK + ' #ec-toast{background:#35507a!important}' + DK + ' #ec-pill button{background:#262624!important;color:#9db8de!important}' + DK + ' #ec-sent{background:rgba(134,209,164,.14)!important;color:#86d1a4!important}' +
-    DP + ' #ec-cont li a,' + DP + ' #ec-cont li.soon,' + DP + ' #ec-cont li.cl,' + DP + ' #ec-cont li.ul{color:#ece9e2!important;border-bottom-color:#3a3936!important}' + DP + ' #ec-cont li.ch{color:#9db8de!important}' +
-    DP + ' #ec-cont li.nt,' + DP + ' #ec-cont .tx small{color:#a8a59c!important}' + DP + ' #ec-cont a.nw{background:#34302a!important}' + DP + ' #ec-cont .pn h3{color:#9db8de}' +
-    DP + ' #ec-cont .lk a.lc,' + DP + ' #ec-cont .lk b.lc{background:#34332f!important;color:#9db8de!important;border-color:#45443f!important}' +
-    DP + ' img{filter:brightness(.92)}';
-  var dst = document.createElement('style'); dst.id = 'ec-dark-css'; dst.textContent = dcss; document.head.appendChild(dst);
+  /* Dark colours are worked out from the page's own styles: every light background becomes a dark grey of the same hue,
+     every dark text colour becomes a light one, so lesson pages, practices and pop-ups all follow without a hand-made list. */
+  var DP = 'html.ec-dark:not(.ec-dic)';
+  function pc(t) { t = t.trim().toLowerCase(); var m;
+    if (t === 'white') return [255, 255, 255, 1]; if (t === 'black') return [0, 0, 0, 1];
+    if ((m = t.match(/^#([0-9a-f]{3,8})$/))) { var h = m[1]; if (h.length < 6) h = h.split('').map(function (x) { return x + x; }).join(''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16), h.length >= 8 ? parseInt(h.substr(6, 2), 16) / 255 : 1]; }
+    if ((m = t.match(/^rgba?\(([^)]*)\)$/))) { var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+    return null; }
+  function toHsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0;
+    if (mx !== mn) { var d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
+  function toRgb(h, s, l) { function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+    if (!s) return [l, l, l].map(function (x) { return Math.round(x * 255); }); var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(function (x) { return Math.round(x * 255); }); }
+  function mapC(c, role) { var x = toHsl(c[0], c[1], c[2]), H = x[0], S = x[1], L = x[2], S2, L2;
+    if (role === 'bg') { if (L >= .5) { L2 = .19 + (1 - L) * .55; S2 = Math.min(S, .6) * .28; if (S2 < .06) { H = .11; S2 = .03; } } else { L2 = Math.max(.26, Math.min(.36, L)); S2 = Math.min(S, .5); } }
+    else if (role === 'fg') { if (L >= .62) return 'rgba(' + c.join(',') + ')'; if (S < .25) { S2 = S; L2 = .88 - L * .5; } else { S2 = Math.min(S, .75) * .9; L2 = .93 - L * .55; } }
+    else { if (L >= .5) { L2 = .27 + (1 - L) * .45; S2 = Math.min(S, .4) * .35; if (S2 < .05) { H = .11; S2 = .03; } } else { L2 = .5; S2 = S * .5; } }
+    var r = toRgb(H, S2, L2); return 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',' + c[3] + ')'; }
+  var CRX = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
+  function roleOf(p) { p = p.trim().toLowerCase(); if (p.indexOf('--') === 0) return null;
+    if (p === 'color' || p === 'fill' || p === 'stroke' || p === 'caret-color' || p === 'text-decoration-color' || p === '-webkit-text-fill-color') return 'fg';
+    if (p.indexOf('background') === 0) return 'bg'; if (p.indexOf('border') === 0 || p.indexOf('outline') === 0 || p === 'column-rule-color') return 'bd'; return null; }
+  var RS = null;
+  function rv(v) { if (!RS) RS = getComputedStyle(document.documentElement); var n = 0;
+    while (/var\(/.test(v) && n++ < 5) v = v.replace(/var\(\s*(--[\w-]+)\s*(?:,([^()]*(?:\([^()]*\))?[^()]*))?\)/g, function (m, k, fb) { var x = RS.getPropertyValue(k).trim(); return x || (fb || '').trim(); });
+    return v; }
+  function mapDecl(prop, val) { var r = roleOf(prop); if (!r || !val) return null; var v = rv(val); if (!CRX.test(v)) return null; CRX.lastIndex = 0;
+    return v.replace(CRX, function (t) { var c = pc(t); return c ? mapC(c, r) : t; }); }
+  function prefix(sel) { var chrome = /#ec-|\.ec-/.test(sel), P = chrome ? 'html.ec-dark' : DP; sel = sel.trim();
+    if (/^:root/.test(sel)) return P + sel.slice(5); if (/^html\b/.test(sel)) return sel.replace(/^html/, P); return P + ' ' + sel; }
+  function twin(rule) {
+    if (rule.type === 4) { if (/print/.test(rule.media.mediaText) && !/screen/.test(rule.media.mediaText)) return ''; var inner = ''; for (var i = 0; i < rule.cssRules.length; i++) inner += twin(rule.cssRules[i]); return inner ? '@media ' + rule.media.mediaText + '{' + inner + '}' : ''; }
+    if (rule.type === 12) { var inn = ''; for (var j = 0; j < rule.cssRules.length; j++) inn += twin(rule.cssRules[j]); return inn ? '@supports ' + rule.conditionText + '{' + inn + '}' : ''; }
+    if (rule.type !== 1 || !rule.selectorText) return '';
+    var out = [], parts = rule.style.cssText.split(/;(?![^(]*\))/);
+    parts.forEach(function (d) { var k = d.indexOf(':'); if (k < 0) return; var prop = d.slice(0, k), val = d.slice(k + 1).trim(), imp = /!\s*important\s*$/i.test(val); if (imp) val = val.replace(/!\s*important\s*$/i, '').trim();
+      var m = mapDecl(prop, val); if (m) out.push(prop.trim() + ':' + m + (imp ? '!important' : '')); });
+    if (!out.length) return ''; var sels = rule.selectorText.split(/,(?![^(]*\))/).map(prefix).join(','); return sels + '{' + out.join(';') + '}'; }
+  var dst = document.createElement('style'); dst.id = 'ec-dark-css'; var lastN = -1;
+  function buildDark() { RS = null; var css = DP + '{color-scheme:dark}' + DP + ' img{filter:brightness(.92)}';
+    for (var i = 0; i < document.styleSheets.length; i++) { var sh = document.styleSheets[i]; if (sh.ownerNode === dst) continue; var rs; try { rs = sh.cssRules; } catch (e) { continue; } if (!rs) continue;
+      for (var j = 0; j < rs.length; j++) { try { css += twin(rs[j]); } catch (e) {} } }
+    css += DP + ' body{background:#262624!important}'; dst.textContent = css; if (!dst.parentNode) document.head.appendChild(dst); lastN = document.styleSheets.length; }
+  /* colours written straight into the lesson pages (style="color:#333399") */
+  function inlineDark(root) { var on = document.documentElement.classList.contains('ec-dark') && !isDic;
+    var els = (root || document).querySelectorAll ? (root || document).querySelectorAll('[style]') : []; if (root && root.getAttribute && root.getAttribute('style') !== null) els = [root].concat([].slice.call(els));
+    [].forEach.call(els, function (el) { if (el.closest && el.closest('#ec-mini')) return;
+      if (on) { if (el.hasAttribute('data-ecl')) return; var st = el.getAttribute('style') || '', out = st, ch = false;
+        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), mm = mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
+        if (ch) { el.setAttribute('data-ecl', st); el.setAttribute('style', out); } }
+      else if (el.hasAttribute('data-ecl')) { el.setAttribute('style', el.getAttribute('data-ecl')); el.removeAttribute('data-ecl'); } }); }
+  var reb = null; function soon() { clearTimeout(reb); reb = setTimeout(function () { if (document.styleSheets.length !== lastN) buildDark(); inlineDark(); }, 250); }
+  buildDark();
+  if (window.MutationObserver) new MutationObserver(function (ms) { var on = document.documentElement.classList.contains('ec-dark'); ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'STYLE' || n.tagName === 'LINK') soon(); else if (on) inlineDark(n); }); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', function () { buildDark(); inlineDark(); });
+  setTimeout(soon, 1500);
   applyTheme();
   if (/^g\d+\/(unit-|practice|homework|news)|^wall\.html$/.test(page)) document.documentElement.classList.add('ec-read');   // one reading size, width and button shape on these pages
 

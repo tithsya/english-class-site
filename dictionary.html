@@ -1205,7 +1205,7 @@ $('count').addEventListener('click',e=>{if(e.target.closest('#uprev'))stepUnit(-
 $('list').addEventListener('click',e=>{
   if(e.target.closest('.entry.fixed>summary'))e.preventDefault();
   else if(e.target.closest('.entry:not(.topic)>summary')&&!e.target.closest('.hw,.pr,.chev'))e.preventDefault();
-  {const sm=e.target.closest('details.entry:not(.fixed)>summary');if(sm&&!e.defaultPrevented){const d=sm.parentElement;setTimeout(()=>{if(!d.open)return;const t0=d.getBoundingClientRect().top;let c=false;$('list').querySelectorAll('details.entry[open]:not(.fixed)').forEach(o=>{if(o!==d&&!o.contains(d)&&!d.contains(o)){o.open=false;c=true}});if(c){const t1=d.getBoundingClientRect().top;if(Math.abs(t1-t0)>1)window.scrollBy(0,t1-t0)}},0)}}
+  {const sm=e.target.closest('details.entry:not(.fixed)>summary');if(sm&&!e.defaultPrevented){const d=sm.parentElement;setTimeout(()=>{if(!d.open)return;const t0=d.getBoundingClientRect().top;let c=false;$('list').querySelectorAll('details.entry[open]:not(.fixed)').forEach(o=>{if(o!==d&&!o.contains(d)&&!d.contains(o)){o.open=false;c=true}});const y=d.getBoundingClientRect().top+scrollY-($('bar').offsetHeight||0)-6;if(c){const t1=d.getBoundingClientRect().top;if(Math.abs(t1-t0)>1)window.scrollBy(0,t1-t0)}requestAnimationFrame(()=>{const yy=d.getBoundingClientRect().top+scrollY-($('bar').offsetHeight||0)-6;window.scrollTo({top:Math.max(0,yy),behavior:'smooth'})})},0)}}
   const jb=e.target.closest('[data-jump]');if(jb){const t=jb.closest('.entry').querySelector('.mn[data-n="'+jb.dataset.jump+'"]');if(t){const y=t.getBoundingClientRect().top+scrollY-($('bar').offsetHeight||0)-8;window.scrollTo({top:y,behavior:'smooth'})}return}
   const qo=e.target.closest('.qopt');
   if(qo){const i=+qo.dataset.t,k=+qo.dataset.k,j=+qo.dataset.j,qz=QS(i)[k];S.ans[AK(i,k)]=j;const box=qo.closest('.qz');
@@ -1327,7 +1327,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:125,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:126,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
