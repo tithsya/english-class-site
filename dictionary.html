@@ -767,7 +767,9 @@ function ppRows(e){if(e.ppr)return e.ppr;const seen=new Set(),rows=[],re=wRe(e);
   return e.ppr=rows}
 const PSTOP=new Set("i you we they he she it i've you've we've they've i'm you're we're they're he's she's it's have has had having is are was were be been am do does did don't doesn't didn't to a an the not".split(' '));
 function isPhrase(es,e){const fs=new Set(wForms(e).map(x=>x.toLowerCase()));
-  return plain(es.join(' ')).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' -]/g,' ').split(/\s+/).filter(Boolean).some(t=>!fs.has(t)&&!PSTOP.has(t))}
+  const T=plain(es.join(' ')).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' -]/g,' ').split(/\s+/).filter(Boolean);
+  if(T.length<2&&!(T[0]&&T[0].includes('-')&&T[0].split('-').some(x=>fs.has(x))))return false;   // one other word on its own is not a phrase
+  return T.some(t=>!fs.has(t)&&!PSTOP.has(t))}
 function phPlan(e){if(e.php)return e.php;
   const gp=groupPos(e),seen=new Set(),sense=new Map(),other=gp.map(()=>[]),end=[];
   const add=(a,r)=>{const k=r.es.map(x=>norm(x).replace(/^(a|an|the) /,'')).join('|');if(seen.has(k))return;seen.add(k);a.push(r)};
@@ -831,19 +833,38 @@ const INTS=new Set('completely totally absolutely very really extremely quite fa
 let ADJS=null;const isAdj=w=>{if(!ADJS){ADJS=new Set();D.E.forEach(e=>{if(e.s.some(s=>/adj/.test(s.pos)))ADJS.add(e.n)})}return ADJS.has(w)};
 const eqw=(t,p)=>t===p||stems(t).includes(p);
 const COLTIP='ពាក្យដែលតែងប្រើជាមួយគ្នា (collocation)';
-function colHTML(x,e){
+/* Khmer for common collocations, written for this dictionary */
+const COLKL=[["afraid of", "ខ្លាច"], ["interested in", "ចាប់អារម្មណ៍លើ"], ["good at", "ពូកែខាង"], ["bad at", "ខ្សោយខាង"], ["able to", "អាច"], ["ability to", "សមត្ថភាពក្នុងការ"], ["access to", "សិទ្ធិចូលប្រើ / ការទទួលបាន"], ["according to", "យោងតាម"], ["agree with", "យល់ស្របជាមួយ"], ["angry with", "ខឹងនឹង"], ["angry about", "ខឹងអំពី"], ["arrive at", "មកដល់ (កន្លែងណាមួយ)"], ["arrive in", "មកដល់ (ក្រុង ឬប្រទេស)"], ["ask for", "សុំ"], ["belong to", "ជារបស់"], ["believe in", "ជឿលើ"], ["borrow from", "ខ្ចីពី"], ["care about", "យកចិត្តទុកដាក់ចំពោះ"], ["take care of", "មើលថែ"], ["close to", "ជិត"], ["consist of", "មាន / រួមមាន"], ["depend on", "អាស្រ័យលើ"], ["different from", "ខុសពី"], ["famous for", "ល្បីខាង"], ["full of", "ពោរពេញដោយ"], ["good for", "ល្អសម្រាប់"], ["bad for", "អាក្រក់សម្រាប់"], ["happy with", "សប្បាយចិត្តនឹង"], ["hear about", "ឮអំពី"], ["listen to", "ស្តាប់"], ["look at", "មើល"], ["look for", "រក"], ["look after", "មើលថែ"], ["look forward to", "ទន្ទឹងរង់ចាំ"], ["married to", "រៀបការជាមួយ"], ["pay for", "បង់ថ្លៃ"], ["proud of", "មោទនភាពចំពោះ"], ["ready for", "ត្រៀមរួចសម្រាប់"], ["responsible for", "ទទួលខុសត្រូវលើ"], ["rely on", "ពឹងផ្អែកលើ"], ["same as", "ដូចគ្នានឹង"], ["similar to", "ស្រដៀងនឹង"], ["sorry about", "សុំទោសអំពី"], ["speak to", "និយាយជាមួយ"], ["talk about", "និយាយអំពី"], ["talk to", "និយាយជាមួយ"], ["think about", "គិតអំពី"], ["think of", "គិតដល់"], ["tired of", "ធុញទ្រាន់នឹង"], ["wait for", "រង់ចាំ"], ["worry about", "ព្រួយបារម្ភអំពី"], ["worried about", "ព្រួយបារម្ភអំពី"], ["write to", "សរសេរទៅ"], ["dream of", "សុបិនចង់"], ["dream about", "សុបិនអំពី"], ["excited about", "រំភើបអំពី"], ["nervous about", "ភ័យអំពី"], ["kind to", "ចិត្តល្អចំពោះ"], ["fond of", "ចូលចិត្ត"], ["keen on", "ចូលចិត្ត"], ["crazy about", "ងប់ងល់នឹង"], ["bored with", "ធុញនឹង"], ["fed up with", "ធុញទ្រាន់នឹង"], ["covered in", "ពេញដោយ"], ["made of", "ធ្វើពី"], ["made from", "ធ្វើពី"], ["part of", "ផ្នែកមួយនៃ"], ["because of", "ដោយសារ"], ["instead of", "ជំនួសឱ្យ"], ["in front of", "នៅខាងមុខ"], ["next to", "នៅជាប់"], ["far from", "ឆ្ងាយពី"], ["suffer from", "ឈឺ ឬរងទុក្ខដោយសារ"], ["succeed in", "ទទួលបានជោគជ័យក្នុង"], ["focus on", "ផ្តោតលើ"], ["concentrate on", "ផ្តោតអារម្មណ៍លើ"], ["spend on", "ចំណាយលើ"], ["apply for", "ដាក់ពាក្យសុំ"], ["apologise for", "សុំទោសចំពោះ"], ["apologize for", "សុំទោសចំពោះ"], ["prepare for", "ត្រៀមសម្រាប់"], ["protect from", "ការពារពី"], ["search for", "ស្វែងរក"], ["shout at", "ស្រែកដាក់"], ["laugh at", "សើចចំអកដាក់"], ["smile at", "ញញឹមដាក់"], ["point at", "ចង្អុលទៅ"], ["get on", "ឡើង (ឡាន ឬរថភ្លើង)"], ["get off", "ចុះ (ពីឡាន ឬរថភ្លើង)"], ["get up", "ក្រោកពីដំណេក"], ["wake up", "ភ្ញាក់ពីដំណេក"], ["give up", "បោះបង់"], ["grow up", "ធំឡើង"], ["turn on", "បើក (ភ្លើង ឬម៉ាស៊ីន)"], ["turn off", "បិទ (ភ្លើង ឬម៉ាស៊ីន)"], ["put on", "ពាក់ (សម្លៀកបំពាក់)"], ["take off", "ដោះចេញ / ហោះឡើង"], ["find out", "រកឃើញ / ដឹង"], ["go out", "ចេញទៅក្រៅ"], ["come back", "ត្រឡប់មកវិញ"], ["go back", "ត្រឡប់ទៅវិញ"], ["sit down", "អង្គុយចុះ"], ["stand up", "ក្រោកឈរ"], ["pick up", "រើស / ទៅយក"], ["fill in", "បំពេញ"], ["deal with", "ដោះស្រាយ"], ["cope with", "ទប់ទល់នឹង"], ["compared to", "បើប្រៀបធៀបនឹង"], ["compared with", "បើប្រៀបធៀបនឹង"], ["interest in", "ចំណាប់អារម្មណ៍លើ"], ["reason for", "មូលហេតុនៃ"], ["solution to", "ដំណោះស្រាយចំពោះ"], ["answer to", "ចម្លើយចំពោះ"], ["key to", "គន្លឹះនៃ"], ["example of", "ឧទាហរណ៍នៃ"], ["lack of", "កង្វះ"], ["member of", "សមាជិកនៃ"], ["kind of", "ប្រភេទ"], ["type of", "ប្រភេទ"], ["lot of", "ច្រើន"], ["lots of", "ច្រើន"], ["plenty of", "ច្រើន"], ["number of", "ចំនួន"], ["amount of", "បរិមាណ"], ["piece of", "មួយដុំ / មួយផ្នែក"], ["cup of", "មួយពែង"], ["glass of", "មួយកែវ"], ["bottle of", "មួយដប"], ["increase in", "ការកើនឡើងនៃ"], ["problem with", "បញ្ហាជាមួយ"], ["fight for", "តស៊ូដើម្បី"], ["vote for", "បោះឆ្នោតឱ្យ"], ["look like", "មើលទៅដូចជា"], ["sound like", "ស្តាប់ទៅដូចជា"], ["feel like", "មានអារម្មណ៍ដូចជា / ចង់"], ["used to", "ធ្លាប់"], ["such as", "ដូចជា"], ["go to school", "ទៅសាលារៀន"], ["do homework", "ធ្វើកិច្ចការផ្ទះ"], ["make friends", "រាប់អានមិត្ត"], ["take a photo", "ថតរូប"], ["take a shower", "ងូតទឹក"], ["have breakfast", "ញ៉ាំអាហារពេលព្រឹក"], ["have lunch", "ញ៉ាំអាហារថ្ងៃត្រង់"], ["have dinner", "ញ៉ាំអាហារពេលល្ងាច"], ["watch tv", "មើលទូរទស្សន៍"], ["listen to music", "ស្តាប់តន្ត្រី"], ["this is", "នេះគឺ"], ["that's why", "នោះហើយជាមូលហេតុ"], ["well done", "ធ្វើបានល្អណាស់"]];
+let COLKX=null;function colKx(){if(COLKX)return COLKX;COLKX=new Map();COLKL.forEach(([t,k])=>{const w=t.split(' ');if(!COLKX.has(w[0]))COLKX.set(w[0],[]);COLKX.get(w[0]).push({w,k})});return COLKX}
+const PREPK={about:'អំពី',of:'នៃ',in:'ក្នុង',on:'លើ',at:'នៅ',for:'សម្រាប់',with:'ជាមួយ',to:'ទៅ / ចំពោះ',from:'ពី',into:'ចូលទៅក្នុង',by:'ដោយ',over:'លើ',under:'ក្រោម',between:'រវាង',up:'ឡើង',down:'ចុះ',out:'ចេញ',off:'ចេញ',away:'ចេញឆ្ងាយ',back:'វិញ'};
+const INTK={completely:['','ទាំងស្រុង'],totally:['','ទាំងស្រុង'],absolutely:['ពិតជា',''],very:['','ណាស់'],really:['ពិតជា',''],extremely:['','ខ្លាំងណាស់'],quite:['','ល្មម'],fairly:['','ល្មម'],highly:['','ខ្លាំង'],deeply:['','យ៉ាងខ្លាំង'],fully:['','ពេញលេញ'],perfectly:['','ល្អឥតខ្ចោះ']};
+const kmShort=k=>String(k||'').split(/[;,、]|\s\/\s/)[0].replace(/\(.*?\)/g,'').trim();
+let KMW=null;function colKm(w,pos){if(!KMW){KMW=new Map();D.E.forEach(e=>{if(!KMW.has(e.n))KMW.set(e.n,e)})}
+  const c=[w,...stems(w)];for(const t of c){const e=KMW.get(t);if(!e)continue;const ss=e.s.filter(s=>s.km&&(!pos||pos.test(s.pos)));const z=(ss[0]||e.s.find(s=>s.km)||{}).km;if(z)return kmShort(z)}return ''}
+let BIG=null;function big(a,b){if(!BIG){BIG=new Map();D.E.forEach(e=>e.s.forEach(s=>[s.dx,s.dx2,...(s.ex||[])].filter(Boolean).forEach(x=>{const L=plain(String(x)).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);for(let i=0;i+1<L.length;i++){const k=L[i]+' '+L[i+1];BIG.set(k,(BIG.get(k)||0)+1)}})))}
+  return BIG.get(a+' '+b)||0}
+const FUNW=new Set('a an the my your his her its our their this that these those some any to of in on at for with and or be is are am was were been being sb sth do does did'.split(' '));
+function colHTML(x,e,sn){
   const it=[];String(x).replace(/\[\[(.*?)\]\]|([A-Za-z][A-Za-z'’-]*)|([^A-Za-z\[]+|\[)/g,(m,mk,w,o)=>{
     if(mk!==undefined)mk.split(/(\s+)/).forEach(z=>{if(z)it.push({t:z,w:/\S/.test(z),m:1})});else if(w)it.push({t:w,w:1,m:0});else it.push({t:o,w:0,m:0});return ''});
   const W=[];it.forEach((o,i)=>{if(o.w&&/[A-Za-z]/.test(o.t))W.push(i)});
   const L=W.map(i=>it[i].t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z'-]/g,''));
   const pl=phPlan(e),own=[...pl.sense.values()].flat().map(r=>({w:plain(r.es.join(' ')).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').trim().split(/\s+/),k:r.km||''})).filter(c=>c.w.length>=2&&c.w.length<=6);
+  const gap=q=>it.slice(W[q]+1,W[q+1]).every(o=>!/[^\s]/.test(o.t));   // nothing but a space between two words
   const R=[];let j=0;
   while(j<L.length){let best=null;
-    const cands=own.concat(colIx().get(L[j])||[],...stems(L[j]).map(t=>colIx().get(t)||[]));
+    const cands=own.concat(colKx().get(L[j])||[],colIx().get(L[j])||[],...stems(L[j]).map(t=>(colKx().get(t)||[]).concat(colIx().get(t)||[])));
     for(const c of cands){if(j+c.w.length>L.length)continue;let ok=true;for(let q=0;q<c.w.length;q++)if(!eqw(L[j+q],c.w[q])){ok=false;break}
-      if(ok&&(!best||c.w.length>best.n))best={n:c.w.length,k:c.k}}
-    if(!best&&it[W[j]].m&&j+1<L.length&&PREPS.has(L[j+1])&&!it[W[j+1]].m)best={n:2,k:''};       // the word + its preposition: a theory about
-    if(!best&&INTS.has(L[j])&&j+1<L.length&&isAdj(L[j+1]))best={n:2,k:''};                      // completely sure
+      if(ok&&(!best||c.w.length>best.n||(c.w.length===best.n&&!best.k&&c.k)))best={n:c.w.length,k:c.k}}
+    // the word + its preposition (a theory about), when the two often go together
+    if(!best&&it[W[j]].m&&j+1<L.length&&PREPS.has(L[j+1])&&!it[W[j+1]].m&&gap(j)&&((sn||{}).pos==='n'?/^(about|of)$/.test(L[j+1]):((sn||{}).pos==='adj'||(/^(v|phr v)$/.test((sn||{}).pos||'')&&big(L[j],L[j+1])>1)))){
+      const a=kmShort(sn&&sn.km)||colKm(L[j]);best={n:2,k:a?a+' + '+PREPK[L[j+1]]:''}}
+    // very / completely + an adjective: completely sure
+    if(!best&&INTS.has(L[j])&&j+1<L.length&&gap(j)&&isAdj(L[j+1])){
+      const a=it[W[j+1]].m&&sn&&sn.km?kmShort(sn.km):colKm(L[j+1],/adj/);const z=INTK[L[j]]||['',''];best={n:2,k:a?z[0]+a+z[1]:''}}
+    // no Khmer yet: put the Khmer of each main word side by side
+    if(best&&best.n>1&&!best.k){const g=[];let miss=0;for(let q=0;q<best.n;q++){const t=L[j+q];if(FUNW.has(t))continue;const k=it[W[j+q]].m&&sn&&sn.km?kmShort(sn.km):(PREPK[t]&&q>0?PREPK[t]:colKm(t));if(k)g.push(k);else miss++}
+      best.k=!miss&&g.length?g.join(' + '):''}
     if(best&&best.n>1){R.push([W[j],W[j+best.n-1],best.k]);j+=best.n}else j++}
   let o='',r=0;
   for(let i=0;i<it.length;i++){const g=R[r];if(g&&i===g[0])o+='<span class="col" data-tip="'+esc(g[2]||COLTIP)+'">';
@@ -854,7 +875,7 @@ function meaningHTML(e,s,si,num,tag,head,pl){
   if(pl)h+='<div class="fline"><span class="lab">Plural</span><b>'+esc(pl.pl)+'</b>'+(pl.ir?'<span class="tg irr" data-tip="ពហុវចនៈមិនទៀងទាត់៖ មិនមែនបន្ថែម -s ទេ។ ត្រូវរៀនចាំ។">irregular</span>':'')+'</div>';
   const xs=[s.dx,s.dx2].filter(Boolean);
   const xseen=new Set(),xk=x=>norm(x).replace(/[^a-z0-9]/g,''),xu=x=>{const k=xk(x);if(xseen.has(k))return false;xseen.add(k);return true};
-  const xl=xs.filter(xu).map(x=>'<li>'+colHTML(x,e)+'</li>').concat(s.ex.filter(xu).map(x=>'<li>'+colHTML(x,e)+gsrc(s.r)+'</li>'));
+  const xl=xs.filter(xu).map(x=>'<li>'+colHTML(x,e,s)+'</li>').concat(s.ex.filter(xu).map(x=>'<li>'+colHTML(x,e,s)+gsrc(s.r)+'</li>'));
   if(xl.length)h+='<div><div class="lab">'+(xl.length>1?'Examples':'Example')+'</div><ul class="exs">'+xl.join('')+'</ul></div>';
   h+=ppList(e,phPlan(e).sense.get(si)||[],'Phrases');
   if(ADMIN)h+='<div class="adm1"><button type="button" class="ed" data-edit="'+e.i+':'+si+'">✎ Edit this meaning</button></div>';
@@ -1266,7 +1287,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:112,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:113,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
