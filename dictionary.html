@@ -517,7 +517,13 @@ html.mini #levels{display:none}
   .cmp small{flex-basis:15rem}
 }
 #ec-bar{position:relative!important}
-.list>.about{margin:0;padding:14px}
+.list>.about{margin:4px 14px 16px}
+.list>.about .deepin p{margin:0;color:var(--muted)}
+.exs .gc.src{vertical-align:-.25em;margin-left:4px;width:24px;height:20px}
+.hnav{margin-left:auto;display:inline-flex;gap:6px}
+.hb{min-width:40px;height:34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1.15rem;font-weight:700;cursor:pointer;line-height:1}
+.hb:hover:not(:disabled){border-color:var(--navy)}
+.hb:disabled{opacity:.35;cursor:default}
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -561,8 +567,9 @@ html.mini #levels{display:none}
     <div class="list" id="list"></div>
     <button class="morebtn" id="more" hidden>Show more</button>
 
-    <section class="about" id="about">
-      <h2>What is in this dictionary</h2>
+    <details class="about deep" id="about">
+      <summary>What is in this dictionary</summary>
+      <div class="deepin">
       <p><span class="km">វចនានុក្រមអង់គ្លេស–ខ្មែរ និង ខ្មែរ–អង់គ្លេស សម្រាប់ថ្នាក់ទី ៧ ដល់ ១២</span> · words, phrases and grammar, A1 to B2</p>
       <p>💡 Tap a word inside an opened entry, or double-click / long-press any word, to see its meaning. · ចុចលើពាក្យ ដើម្បីមើលអត្ថន័យ</p>
       <p>The dictionary has the words of the six Student Books (Grades 7 to 12) and many more words that A1 to B2 learners need. Each word has its level (A1 to B2) and, if a Student Book uses it, a small book icon: tap or point at it to see the grades and units. Words marked <b>Extra</b> are not in the books. The first meaning of a word is the common meaning or the meaning used in the textbook. Definitions use simple words and every meaning has an example, so you can guess the meaning from the English first. Switch the <span class="km">ខ្មែរ</span> button off to practise that, then tap the small ខ្មែរ button to check the Khmer.</p>
@@ -570,7 +577,8 @@ html.mini #levels{display:none}
       <p style="margin-top:10px">The Grammar tab has <b id="ntopics"></b> guides for levels A1 to B2. Each guide has a short story, the form in coloured boxes, when to use it, clue words with examples, a tip and common mistakes. Open “Go deeper” for more examples, notes, tables and more mistakes, then try the quick checks. Choose “By unit” to see the grammar of one lesson of your Student Book. Guides that the Student Books teach show their grade and unit; guides marked “Extra” were added so the grammar is complete from A1 to B2. The level (A1 to B2) is this dictionary's own estimate for learners. Use the ខ្មែរ button at the top to show or hide Khmer. The ☾ / ☀ button switches between dark and light.</p>
       <div class="cov" id="cov"></div>
       <p style="margin-top:14px">Sounds are shown in British English (IPA). <span class="km">ពាក្យបកប្រែជាភាសាខ្មែរ គួរឲ្យគ្រូភាសាខ្មែរពិនិត្យម្តងទៀត។</span> The Khmer was partly written by an AI assistant and should be checked by a Khmer teacher before classroom use.</p>
-    </section>
+      </div>
+    </details>
   </div>
 </main>
 
@@ -794,8 +802,8 @@ function formsHTML(e,list,done){
 function meaningHTML(e,s,si,num,tag,head){
   let h='<div class="mn"><div class="dfn">'+(head||'')+'<div class="mdef">'+KB((num?'<span class="mnum">'+num+'</span>':'')+(tag?tagHTML(s):'')+esc(s.d),s.km)+'</div></div>';
   const xs=[s.dx,s.dx2].filter(Boolean);
-  if(xs.length)h+='<div><div class="lab">Example</div><ul class="exs">'+xs.map(x=>'<li>'+mk(x)+'</li>').join('')+'</ul></div>';
-  if(s.ex.length)h+='<div><div class="lab">From your textbook '+gsrc(s.r)+'</div><ul class="exs">'+s.ex.map(x=>'<li>'+mk(x)+'</li>').join('')+'</ul></div>';
+  const xl=xs.map(x=>'<li>'+mk(x)+'</li>').concat(s.ex.map(x=>'<li>'+mk(x)+gsrc(s.r)+'</li>'));
+  if(xl.length)h+='<div><div class="lab">'+(xl.length>1?'Examples':'Example')+'</div><ul class="exs">'+xl.join('')+'</ul></div>';
   h+=ppList(e,phPlan(e).sense.get(si)||[],'Phrases');
   if(ADMIN)h+='<div class="adm1"><button type="button" class="ed" data-edit="'+e.i+':'+si+'">✎ Edit this meaning</button></div>';
   return h+'</div>'}
@@ -947,14 +955,24 @@ function wordOfDay(){const p=dayPool();if(!p.length)return null;const day=Math.f
   const gcd=(a,b)=>b?gcd(b,a%b):a;let st=7919;while(gcd(st,p.length)!==1)st++;
   for(let k=0;k<p.length;k++){const e=p[((day+k)*st+101)%p.length];if(!e.hidden)return e}return null}
 const isHome=()=>S.mode==='dictionary'&&!S.q.trim()&&!S.browse&&!S.saved;
-function navPaint(){const dn=$('dnav');dn.hidden=S.mode!=='dictionary';if(dn.hidden)return;const hm=isHome();
-  dn.innerHTML='<button class="chip" data-nav="today" aria-pressed="'+hm+'">📅 Word of the day</button><button class="chip" data-nav="az" aria-pressed="'+S.browse+'">🔤 All words A–Z</button><button class="chip" data-nav="saved" aria-pressed="'+S.saved+'">★ Saved <small>'+saved.size+'</small></button>'}
+const H={a:[],i:-1,t:null};
+const hCur=()=>({q:S.q.trim(),m:S.mode});
+function hPush(){clearTimeout(H.t);H.t=null;if(S.mode!=='dictionary'&&S.mode!=='phrases')return;const c=hCur(),p=H.a[H.i];if(p&&p.q===c.q&&p.m===c.m)return;
+  H.a=H.a.slice(0,H.i+1);H.a.push(c);if(H.a.length>60)H.a.shift();H.i=H.a.length-1;navPaint()}
+function hSoon(){clearTimeout(H.t);H.t=setTimeout(hPush,1200)}
+function hGo(d){if(H.t)hPush();const j=H.i+d;if(j<0||j>=H.a.length)return;H.i=j;const c=H.a[j];
+  S.q=c.q;$('q').value=c.q;S.limit=60;S.letter='';S.saved=false;S.browse=false;S.level='';S.src='';S.grade=0;
+  if(S.mode!==c.m)setMode(c.m,true);else{bars();render()}window.scrollTo(0,0)}
+function navPaint(){const dn=$('dnav');dn.hidden=S.mode!=='dictionary'&&S.mode!=='phrases';if(dn.hidden)return;const hm=isHome();
+  const hn='<span class="hnav"><button type="button" class="hb" data-h="-1" title="Previous search" aria-label="Previous search"'+(H.i>0?'':' disabled')+'>←</button><button type="button" class="hb" data-h="1" title="Next search" aria-label="Next search"'+(H.i<H.a.length-1?'':' disabled')+'>→</button></span>';
+  if(S.mode!=='dictionary'){dn.innerHTML=hn;return}
+  dn.innerHTML='<button class="chip" data-nav="today" aria-pressed="'+hm+'">📅 Word of the day</button><button class="chip" data-nav="az" aria-pressed="'+S.browse+'">🔤 All words A–Z</button><button class="chip" data-nav="saved" aria-pressed="'+S.saved+'">★ Saved <small>'+saved.size+'</small></button>'+hn}
 function render(){if(document.documentElement.classList.contains('mini'))try{sessionStorage.setItem('ec_dict_q',S.q.trim().slice(0,200))}catch(e){}
 
   const m=S.mode,items=filtered(),q=S.q.trim();let h='',n=items.length,unit='';
   $('levels').classList.toggle('nosrc',m==='grammar'&&S.topic===-2);
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
-  if(m==='guide'){$('list').innerHTML=guideHTML();$('list').insertBefore(ABOUT,$('list').firstChild);$('count').innerHTML='';$('more').hidden=true;return}
+  if(m==='guide'){$('list').innerHTML=guideHTML();ABOUT.open=false;$('list').appendChild(ABOUT);$('count').innerHTML='';$('more').hidden=true;return}
   navPaint();
   if(isHome()){const e=wordOfDay();
     $('count').innerHTML='<span class="wotd">📅 <b>Word of the day</b><span class="km">ពាក្យប្រចាំថ្ងៃ</span><span>· '+esc(khDay().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))+'</span></span>';
@@ -1046,12 +1064,12 @@ $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.al
 $('thbtn').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dict.theme',t)}catch(e){}paintTheme()};
 paintTheme();
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m,true)});
-let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;render();window.scrollTo(0,0)},90)});
-$('dnav').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.nav;
+let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;S.limit=60;render();window.scrollTo(0,0);hSoon()},90)});
+$('dnav').addEventListener('click',e=>{const hb=e.target.closest('[data-h]');if(hb){hGo(+hb.dataset.h);return}const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.nav;
   if(v==='today'){S.browse=false;S.saved=false;S.letter='';S.grade=0;S.level='';S.src='';S.q='';$('q').value=''}
   else if(v==='az'){S.browse=!S.browse;S.saved=false;if(S.browse){S.q='';$('q').value=''}else{S.letter='';S.grade=0;S.level='';S.src=''}}
   else if(v==='saved'){S.saved=!S.saved;S.browse=false;S.letter='';S.grade=0;S.level='';S.src='';if(S.saved){S.q='';$('q').value=''}}
-  S.limit=60;bars();render();window.scrollTo(0,0)});
+  S.limit=60;bars();render();window.scrollTo(0,0);if(v==='today')hPush()});
 $('grades').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if(b.dataset.saved)S.saved=!S.saved;else S.grade=+b.dataset.g;S.limit=60;bars();render()});
 $('letters').addEventListener('click',e=>{const b=e.target.closest('.ltr');if(!b)return;S.letter=b.dataset.l;S.limit=60;
@@ -1174,8 +1192,8 @@ window.addEventListener('message',ev=>{
   S.q=t;$('q').value=t;S.limit=60;S.letter='';S.saved=false;S.level='';S.src='';
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
-  window.scrollTo(0,0)});
-window.ECDict={ver:101,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
+  hPush();window.scrollTo(0,0)});
+window.ECDict={ver:102,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
@@ -1246,7 +1264,7 @@ if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dicted
     const sy=e.target.closest('[data-say]');if(sy){say(sy.dataset.say);return}
     const op=e.target.closest('[data-open]');
     if(op){const w=op.dataset.open;hide();S.q=w;$('q').value=w;S.limit=60;S.letter='';S.saved=false;S.browse=false;S.level='';S.src='';S.grade=0;
-      if(S.mode==='dictionary'){bars();render()}else setMode('dictionary',true);window.scrollTo(0,0);return}
+      if(S.mode==='dictionary'){bars();render()}else setMode('dictionary',true);hPush();window.scrollTo(0,0);return}
     const w2=e.target.closest('.w2');if(w2){show(w2.dataset.w,null)}});
   document.addEventListener('mousedown',e=>{if(!pop.hidden&&!pop.contains(e.target))hide()});
   document.addEventListener('touchstart',e=>{if(!pop.hidden&&!pop.contains(e.target))hide()},{passive:true});
@@ -1264,6 +1282,7 @@ if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dicted
   location.href=(last&&last.p)?last.p:'index.html'});
 
 setMode(location.hash.slice(1)||S.mode,false);
+hPush();
 })();
 </script>
 
