@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 138;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 139;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1191,5 +1191,68 @@
     });
     [].forEach.call(document.querySelectorAll('.un .gn, .gn'), noteLink);
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* Drop-down lists: the site's own small menu in place of the phone's big picker. The real <select> stays (hidden)
+   and keeps its value and change event, so every page works as before. */
+(function () {
+  if (window.ecSelInit) return; window.ecSelInit = true;
+  var st = document.createElement('style');
+  st.textContent =
+    'select.ecsel-n{display:none!important}' +
+    '.ecsel{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;max-width:100%;padding:6px 10px;border:1.5px solid var(--line,#c9d4e5);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#1d2433);font:inherit;font-size:.95em;line-height:1.3;cursor:pointer;text-align:left;vertical-align:middle}' +
+    '.ecsel>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ecsel>i{font-style:normal;font-size:.8em;opacity:.7;flex:none}' +
+    '.ecsel[hidden]{display:none!important}.ecsel:focus-visible{outline:2px solid #1F4E8C;outline-offset:1px}' +
+    '.ecsel-m{position:absolute;z-index:2147483600;min-width:140px;max-width:92vw;max-height:52vh;overflow:auto;padding:4px;background:var(--surface,#fff);color:var(--ink,#1d2433);border:1px solid var(--line,#c9d4e5);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:inherit;font-size:.95em}' +
+    '.ecsel-m button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.ecsel-m button:hover,.ecsel-m button:focus-visible{background:rgba(31,78,140,.10);outline:0}.ecsel-m button.on{background:#1F4E8C;color:#fff;font-weight:700}' +
+    '.ecsel-m .og{padding:6px 12px 2px;font-size:.8em;font-weight:700;opacity:.7}' +
+    'html[data-theme="dark"] .ecsel-m button.on{background:var(--navy,#9db8de);color:var(--navy-ink,#1f1e1d)}';
+  document.head.appendChild(st);
+  var open = null;
+  function close() { if (open) { open.m.remove(); open.b.setAttribute('aria-expanded', 'false'); open = null; } }
+  function label(s) { var o = s.options[s.selectedIndex]; return o ? o.textContent : ''; }
+  function sync(s) { var b = s._ecb; if (!b) return; b.querySelector('span').textContent = label(s); b.hidden = s.hidden || s.style.display === 'none'; b.disabled = s.disabled; }
+  function show(s) {
+    close(); var b = s._ecb, m = document.createElement('div'); m.className = 'ecsel-m'; m.setAttribute('role', 'listbox');
+    [].forEach.call(s.children, function (n) {
+      var add = function (o) { if (o.hidden) return; var x = document.createElement('button'); x.type = 'button'; x.textContent = o.textContent; x.setAttribute('role', 'option');
+        if (o.selected) { x.className = 'on'; x.setAttribute('aria-selected', 'true'); } x.disabled = o.disabled;
+        x.onclick = function () { close(); if (s.value !== o.value || s.selectedIndex !== o.index) { s.selectedIndex = o.index; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); } sync(s); b.focus(); };
+        m.appendChild(x); };
+      if (n.tagName === 'OPTGROUP') { var g = document.createElement('div'); g.className = 'og'; g.textContent = n.label; m.appendChild(g); [].forEach.call(n.children, add); } else add(n);
+    });
+    document.body.appendChild(m);
+    var r = b.getBoundingClientRect(), mh = m.offsetHeight, below = innerHeight - r.bottom;
+    m.style.minWidth = Math.max(140, r.width) + 'px';
+    var left = Math.min(r.left, innerWidth - m.offsetWidth - 6); m.style.left = Math.max(6, left) + scrollX + 'px';
+    m.style.top = (below < mh + 8 && r.top > below ? r.top - mh - 4 : r.bottom + 4) + scrollY + 'px';
+    b.setAttribute('aria-expanded', 'true'); open = { m: m, b: b };
+    var on = m.querySelector('.on'); if (on) { try { on.scrollIntoView({ block: 'nearest' }); } catch (e) {} on.focus(); }
+  }
+  function enhance(s) {
+    if (s._ecb || s.multiple || s.size > 1 || s.closest('[id^="ed-"],.ed-bar,#de-panel,.ecsel-skip') || /^(ed-|de-)/.test(s.id || '')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ecsel'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+    if (s.getAttribute('aria-label')) b.setAttribute('aria-label', s.getAttribute('aria-label'));
+    b.innerHTML = '<span></span><i aria-hidden="true">▾</i>';
+    b.onclick = function (e) { e.stopPropagation(); if (open && open.b === b) close(); else show(s); };
+    b.onkeydown = function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); show(s); } };
+    s._ecb = b; s.classList.add('ecsel-n'); s.parentNode.insertBefore(b, s.nextSibling);
+    s.addEventListener('change', function () { sync(s); });
+    try { new MutationObserver(function () { sync(s); }).observe(s, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'disabled'] }); } catch (e) {}
+    var lab = s.id && document.querySelector('label[for="' + s.id + '"]'); if (lab) lab.addEventListener('click', function (e) { e.preventDefault(); b.focus(); });
+    sync(s);
+  }
+  function scan(root) { [].forEach.call((root || document).querySelectorAll ? (root || document).querySelectorAll('select') : [], enhance); }
+  document.addEventListener('click', function (e) { if (open && !open.m.contains(e.target)) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!open) return;
+    if (e.key === 'Escape') { var b = open.b; close(); b.focus(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var bs = [].slice.call(open.m.querySelectorAll('button:not([disabled])')), i = bs.indexOf(document.activeElement); i = e.key === 'ArrowDown' ? Math.min(bs.length - 1, i + 1) : Math.max(0, i - 1); if (bs[i]) bs[i].focus(); }
+  });
+  window.addEventListener('resize', close); window.addEventListener('scroll', function (e) { if (open && !open.m.contains(e.target)) close(); }, true);
+  setInterval(function () { [].forEach.call(document.querySelectorAll('select.ecsel-n'), sync); }, 700);   // a page that sets a value in code: keep the label right
+  function init() { scan(); try { new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'SELECT') enhance(n); else if (n.querySelector) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -46,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 .search{display:flex;gap:8px}
 .search input{flex:1;min-width:0;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:1rem}
 .search input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 3px var(--chip)}
-.search select{padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);max-width:46%}
+.search select,.search .ecsel{padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);max-width:46%}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .row::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:.85rem;font-weight:500;white-space:nowrap}
@@ -237,8 +237,8 @@ details.entry.topic[open]>summary .gloss{display:none}
 :root[data-theme="dark"]{--kmc:#93d5db}
 .search{flex-wrap:wrap}
 .search input{flex:1 1 150px}
-.search select{max-width:34%;flex:0 1 auto;padding:8px 10px}
-@media (max-width:700px){.search select{flex:1 1 100%;max-width:none;order:3}}
+.search select,.search .ecsel{max-width:34%;flex:0 1 auto;padding:8px 10px}
+@media (max-width:700px){.search select,.search .ecsel{flex:1 1 100%;max-width:none;order:3}}
 .tbtn{flex:none;min-width:44px;height:44px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
 .tbtn:hover{border-color:var(--navy)}
 .tbtn[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
@@ -562,14 +562,14 @@ html.mini .mtop{display:none}
 html.mini #thbtn{display:none}
 @media (max-width:640px){html.mini .search{flex-wrap:nowrap;gap:6px}html.mini .search input{flex:1 1 0;padding:7px 10px;font-size:.95rem}
 html.mini .search .tbtn{height:38px;min-width:38px;padding:0 8px;border-radius:9px}html.mini .search .tbtn .kms{display:none}
-html.mini .search select{order:0;flex:0 1 auto;max-width:38%;height:38px!important;padding:0 4px;font-size:.78rem}
+html.mini .search select,html.mini .search .ecsel{order:0;flex:0 1 auto;max-width:38%;height:38px!important;padding:0 4px;font-size:.78rem}
 html.mini .bar .wrap{padding-block:5px 4px}}
 /* Chip rows that scroll show a soft fade on the side with more chips */
 .row.fr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .row.fl{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
 .row.fl.fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .bar .chip{min-height:32px;display:inline-flex;align-items:center;gap:4px}
-.search select#topic{height:44px}
+.search select#topic,.search .ecsel{height:44px}
 </style>
 
 </head>
@@ -1338,7 +1338,7 @@ window.addEventListener('message',ev=>{
   S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:138,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:139,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
