@@ -467,17 +467,18 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 98;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 99;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   function sideOn(on) { document.documentElement.classList.toggle('ec-side', !!on); }
   function curSel() { var t = ''; try { t = String(window.getSelection ? window.getSelection() : '').replace(/\s+/g, ' ').trim(); } catch (e) {} return t && t.length <= 1500 ? t : ''; }
-  function openMini() {
+  function openMini(auto) {
     if (document.getElementById('ec-mini')) return;
-    var q = curSel() || selWord, qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
+    var q = auto === true ? (function () { try { return sessionStorage.getItem('ec_dict_q') || ''; } catch (e) { return ''; } })() : (curSel() || selWord), qs = q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '';
     var d = document.createElement('div'); d.id = 'ec-mini';
     d.innerHTML = '<div class="mh"><b>📖 Dictionary</b><span><a href="' + ROOT + 'dictionary.html?dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : '') + '">Full page ↗</a><button type="button" id="ec-mx" aria-label="Close">✕</button></span></div>' +
       '<iframe src="' + dictSrc(q) + '" title="Dictionary"></iframe>';
-    document.body.appendChild(d); sideOn(true);                          // wide screens: a side panel, the page moves left (see #ec-mini css)
+    document.body.appendChild(d); sideOn(true); try { sessionStorage.setItem('ec_dict_open', '1'); } catch (e) {}   // it stays open on the next page until the student closes it
+                            // wide screens: a side panel, the page moves left (see #ec-mini css)
     var fb = document.getElementById('ec-dock'); if (fb) fb.style.display = 'none';
     var fr = d.querySelector('iframe'), shown = q, tm = null, acked = false, fixing = false;
     fr.addEventListener('load', function () {                          // an old saved dictionary (old offline helper): update the helper, then load the new one
@@ -506,7 +507,7 @@
       }, 450);
     }
     document.addEventListener('selectionchange', follow);
-    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); sideOn(false); selWord = ''; if (fb) fb.style.display = ''; };
+    d.querySelector('#ec-mx').onclick = function () { document.removeEventListener('selectionchange', follow); window.removeEventListener('message', onAck); clearTimeout(tm); d.remove(); sideOn(false); selWord = ''; try { sessionStorage.removeItem('ec_dict_open'); sessionStorage.removeItem('ec_dict_q'); } catch (e) {} if (fb) fb.style.display = ''; };
   }
 
   function dock() {                                                     // the bar at the bottom: Dictionary, Ask the teacher, Class Wall
@@ -520,6 +521,7 @@
     var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-dbtn'; b.title = 'Dictionary'; b.innerHTML = ICON.dict + '<span>Dictionary</span>';
     b.onclick = openMini; dock().appendChild(b);
     document.addEventListener('selectionchange', function () { var t = curSel(); if (t) selWord = t; });
+    try { if (sessionStorage.getItem('ec_dict_open') === '1') openMini(true); } catch (e) {}   // opened on an earlier page: open it again here
   }
 
   /* ---------- teacher edit mode (only for the admin check-in, see config.js ADMIN) ---------- */

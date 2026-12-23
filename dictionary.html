@@ -493,6 +493,14 @@ html.mini #levels{display:none}
 .cmp.irr .c2 b{color:var(--key)}
 .cmp .pat{color:var(--muted);font-style:italic}
 .psec>.vexp{color:var(--muted);font-size:.92rem}
+.entry:not(.fixed)>summary,.entry:not(.fixed)>summary *{cursor:pointer}
+.chev{display:inline-grid;place-items:center;width:30px;height:30px;color:var(--muted);margin-left:2px}
+.chev::before{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.entry[open]>summary .chev::before{transform:translateY(2px) rotate(-135deg)}
+.entry.fixed .chev{display:none}
+.vn{color:var(--key);font-weight:800;margin-right:2px}
+.vr .vh small{text-transform:none;letter-spacing:0;font-size:.74rem}
+.vf small{text-transform:none;letter-spacing:0;font-size:.72rem}
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -618,10 +626,10 @@ const XB='<span class="xb" title="Not in the Student Books. Added so the diction
 const canSpeak='speechSynthesis' in window;
 function say(t,l){if(window.ECSpeak&&ECSpeak.say&&(!l||l==='en-GB')){ECSpeak.say(plain(t).split(/ [–\/] /)[0]);return}try{const u=new SpeechSynthesisUtterance(plain(t).split(/ [–\/] /)[0]);u.lang=l||'en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
-function tools(w){
+function tools(w,chev){
   const on=saved.has(w.toLowerCase());
   return '<span class="tools">'+(canSpeak?'<button class="ic sp" data-say="'+esc(w)+'" data-lang="en-GB" title="Listen in British English" aria-label="Listen to '+esc(w)+' in British English">&#128266; UK</button><button class="ic sp" data-say="'+esc(w)+'" data-lang="en-US" title="Listen in American English" aria-label="Listen to '+esc(w)+' in American English">&#128266; US</button>':'')+
-    '<button class="ic'+(on?' on':'')+'" data-save="'+esc(w)+'" title="Save word" aria-label="Save '+esc(w)+'" aria-pressed="'+on+'">'+(on?'★':'☆')+'</button></span>';
+    '<button class="ic'+(on?' on':'')+'" data-save="'+esc(w)+'" title="Save word" aria-label="Save '+esc(w)+'" aria-pressed="'+on+'">'+(on?'★':'☆')+'</button>'+(chev?'<span class="chev" aria-hidden="true"></span>':'')+'</span>';
 }
 
 const POSN={n:'noun',v:'verb',adj:'adjective',adv:'adverb',prep:'preposition',pron:'pronoun',det:'determiner',conj:'conjunction',int:'interjection',interj:'interjection','phr v':'phrasal verb','modal v':'modal verb','n phr':'noun phrase','v phr':'verb phrase','adj phr':'adjective phrase',phr:'phrase',num:'number',number:'number'};
@@ -629,7 +637,9 @@ const posName=p=>POSN[p]||p.replace(/\badj\b/g,'adjective').replace(/\badv\b/g,'
 const CUN={C:['countable','c','You can count it: use a / an or a number, and it has a plural (a book, two books).'],U:['uncountable','u','You cannot count it: no a / an and no plural (water, advice). Use some, much, a lot of.'],CU:['countable and uncountable','cu','It can be both: countable (a coffee, two coffees) and uncountable (coffee, some coffee).'],PL:['plural noun','pl','It is always plural: use are / were / these / those (trousers, clothes).']};
 const TRN={T:['transitive','t','Needs an object: buy + something. I bought a book.'],I:['intransitive','i','No object after it: sleep, arrive, go. She arrived.'],TI:['transitive and intransitive','ti','Used both ways: with an object (He reads a book) and without (He reads every day).'],L:['linking verb','l','Joins the subject to a description: be, become, seem. She is happy.']};
 const tg=a=>'<span class="tg '+a[1]+'" title="'+esc(a[2])+'">'+a[0]+'</span>';
-function tagHTML(s){const f=s.f;if(!f)return '';return f.k==='n'&&CUN[f.c]?tg(CUN[f.c]):''}
+function tagHTML(s){const f=s.f;if(!f)return '';return f.k==='n'&&CUN[f.c]?tg(CUN[f.c]):f.k==='v'&&TRN[f.tr]?tg(TRN[f.tr]):''}
+const tagKey=s=>{const f=s.f;return !f?'':f.k==='n'&&CUN[f.c]?'n'+f.c:f.k==='v'&&TRN[f.tr]?'v'+f.tr:''};
+const tagOf=k=>tg(k[0]==='n'?CUN[k.slice(1)]:TRN[k.slice(1)]);
 function pron(s){const b=s.ipa,u=s.us;
   if(!u)return '<span class="pr"><span class="pp1"><span class="ipa">/'+esc(b)+'/</span></span></span>';
   if(u===b)return '<span class="pr"><span class="pp1"><span class="dia" title="British and American English sound the same">BrE · AmE</span><span class="ipa">/'+esc(b)+'/</span></span></span>';
@@ -670,11 +680,44 @@ function splitPh(en,km){const es=String(en).split(' · ');if(es.length<2)return 
   if(ks.length===es.length)return es.map((x,i)=>[[x],ks[i]]);
   return [[es,km]]}                                              // one Khmer for all the lines (a bike · bikes)
 function phLi(list,hl){return list.map(([es,km])=>'<li>'+KB(es.map(hl).join('<br>'),km||'')+'</li>').join('')}
+function wForms(e){if(e.wf)return e.wf;const s=new Set();e.n.split(' / ').forEach(x=>x&&s.add(x));(e.fs||new Set()).forEach(x=>x&&s.add(x));
+  return e.wf=[...s].filter(Boolean).sort((a,b)=>b.length-a.length)}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function wRe(e){if(e.wre)return e.wre;return e.wre=new RegExp("(^|[^A-Za-z'])("+wForms(e).map(reEsc).join('|')+")(?![A-Za-z])",'i')}
+function hlw(t,e){return esc(plain(t)).replace(new RegExp("(^|[^A-Za-z'])("+wForms(e).map(x=>reEsc(esc(x))).join('|')+")(?![A-Za-z])",'gi'),(m,a,b)=>a+'<mark>'+b+'</mark>')}
+const PDET=new Set('a an the this that these those my your his her its our their for of on in by at with some any no every each much many what which whose into from about public good bad new old big small'.split(' '));
+const PSUB=new Set("to can can't will won't would should must may might could don't doesn't didn't i you we they he she let's please not never always often sometimes usually also".split(' '));
+const POBJ=new Set('a an the my your his her its our their it them me him us some this that these those up off on in out away down back at to for with about over'.split(' '));
+const kindOf=s=>{const f=s.f;if(f)return f.k==='a'?'a':f.k;return /modal|\bv\b|verb/.test(s.pos)?'v':/\bn\b|noun/.test(s.pos)?'n':/adj/.test(s.pos)?'a':''};
+function ppKind(e,txt){
+  const toks=plain(txt).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' -]/g,' ').split(/\s+/).filter(Boolean);
+  if(/ /.test(e.n))return '';
+  const has=k=>e.s.some(s=>kindOf(s)===k);
+  const vo=new Set(),no=new Set(),ao=new Set();
+  e.s.forEach(s=>{const f=s.f;if(!f)return;if(f.k==='v')[f.s,f.g,f.p2,f.p3].forEach(x=>String(x).split(' / ').forEach(y=>vo.add(norm(y))));if(f.k==='n'&&f.pl)no.add(norm(f.pl));if(f.k==='a'&&f.cm)[f.cm,f.su].forEach(x=>ao.add(norm(x)))});
+  const sh=new Set();[...no].forEach(x=>{if(vo.has(x)){vo.delete(x);no.delete(x);sh.add(x)}});vo.delete(e.n);no.delete(e.n);sh.delete(e.n);
+  for(let i=0;i<toks.length;i++){const t=toks[i];
+    if(vo.has(t)&&has('v'))return 'v';if(no.has(t)&&has('n'))return 'n';if(ao.has(t)&&has('a'))return 'a';
+    if(sh.has(t))return PSUB.has(toks[i-1]||'')&&has('v')?'v':has('n')?'n':'v';
+    if(t!==e.n)continue;
+    const pv=toks[i-1]||'',nx=toks[i+1]||'';
+    if(PSUB.has(pv)&&has('v'))return 'v';
+    if(PDET.has(pv)&&has('n'))return 'n';
+    if(nx==='of'&&has('n'))return 'n';
+    if(!pv&&nx&&POBJ.has(nx)&&has('v'))return 'v';
+    if(!pv&&nx&&has('v')&&has('n'))return kindOf(e.s[0])==='v'?'v':'n';   // first word of the phrase: its most common use
+    return ''}
+  return ''}
+function ppRows(e){if(e.ppr)return e.ppr;const seen=new Set(),rows=[],re=wRe(e);
+  (e.pp||[]).forEach(i=>{const p=D.P[i];splitPh(p.e,p.k||'').forEach(([es,km])=>{
+    const keep=es.filter(x=>re.test(plain(x)));if(!keep.length)return;
+    const k=keep.map(norm).join('|');if(seen.has(k))return;seen.add(k);rows.push({es:keep,km,k:ppKind(e,keep.join(' '))})})});
+  return e.ppr=rows}
+function ppList(e,rows,lab){return rows.length?'<div><div class="lab">'+lab+'</div><ul class="pp pls">'+phLi(rows.map(r=>[r.es,r.km]),x=>hlw(x,e))+'</ul></div>':''}
 function ppHTML(e){
   if(!e.pp||!e.pp.length)return '';
-  const seen=new Set(),rows=[],w0=e.w.split(/[ –\/]/)[0];
-  e.pp.forEach(i=>{const p=D.P[i];splitPh(p.e,p.k||'').forEach(([es,km])=>{const k=es.map(norm).join('|');if(seen.has(k))return;seen.add(k);rows.push([es,km])})});
-  return '<div><div class="lab">Phrases with “'+esc(e.w)+'”</div><ul class="pp pls">'+phLi(rows,x=>mkq(x,w0))+'</ul></div>';
+  const multi=groupPos(e).length>1,all=ppRows(e),rows=all.filter(r=>!multi||!r.k);
+  return ppList(e,rows,(multi&&rows.length<all.length?'More phrases with “':'Phrases with “')+esc(e.w)+'”');
 }
 function sensesHTML(e){return e.s.map((s,i)=>'<div class="sense">'+KB('<span class="pos">'+esc(posName(s.pos))+'</span>'+tagHTML(s)+(i&&s.ipa!==e.s[0].ipa?pron(s)+' ':' ')+esc(s.d),s.km)+'</div>').join('')+fmLine(e)}
 function exHTML(e){const x=D.X&&D.X[e.w];if(!x)return '';const f=fverb(e);let rows;
@@ -689,9 +732,10 @@ function groupPos(e){const m=new Map();e.s.forEach((s,i)=>{const k=s.pos||'';if(
 const REGL=f=>f.ir?IRR_V+' V2 and V3 do not end in <i>-ed</i>. Learn them by heart.':REG_V+' V2 and V3 end in <i>-ed</i> (or <i>-d</i>).';
 function verbHTML(e,f,x,num){
   const r=f.rest?' '+f.rest:'',bs=e.w.split(' ')[0],al=y=>y.split(' / ').map(z=>z+r).join(' / ');
-  const F=[['V1 · base form',bs+r,0],['V2 · past simple',al(f.p2),2],['V3 · past participle',al(f.p3),3],['he / she / it',f.s+r,1],['-ing form',f.g+r,4]];
-  const body=x?'<div class="vrs">'+F.map(([l,w,k],j)=>'<div class="vr'+(j&&j<3?' x':'')+(f.ir?' irr':'')+'"><div class="vh"><small>'+esc(l)+'</small><b>'+esc(w)+'</b></div><div class="vs">'+(x[k]?mk(x[k]):'')+'</div></div>').join('')+'</div>'
-    :'<div class="vf'+(f.ir?' irr':'')+'">'+F.map(([l,w],j)=>'<div'+(j&&j<3?' class="v23"':'')+'><small>'+esc(l)+'</small><b>'+esc(w)+'</b></div>').join('')+'</div>';
+  const V=n=>'<span class="vn">V'+n+'</span> ';
+  const F=[[V(1)+'base form · present simple (I / we / you / they)',bs+r,0,0],['present simple (he / she / it)',f.s+r,1,0],[V(2)+'past simple',al(f.p2),2,1],[V(3)+'past participle',al(f.p3),3,1],['-ing form (continuous)',f.g+r,4,0]];
+  const body=x?'<div class="vrs">'+F.map(([l,w,k,p])=>'<div class="vr'+(p?' x':'')+(f.ir?' irr':'')+'"><div class="vh"><small>'+l+'</small><b>'+esc(w)+'</b></div><div class="vs">'+(x[k]?mk(x[k]):'')+'</div></div>').join('')+'</div>'
+    :'<div class="vf'+(f.ir?' irr':'')+'">'+F.map(([l,w,k,p])=>'<div'+(p?' class="v23"':'')+'><small>'+l+'</small><b>'+esc(w)+'</b></div>').join('')+'</div>';
   return '<div class="fmx"><div class="lab">'+(x?'Verb forms and examples':'Verb forms')+(num?' (meaning '+num+')':'')+'</div>'+body+'<div class="vexp">'+REGL(f)+'</div></div>'}
 function formsHTML(e,list,done){
   const seen=new Set(),fs=[];list.forEach(([s,i],j)=>{const f=s.f;if(!f)return;const k=fKey(f);if(!k||seen.has(k))return;seen.add(k);fs.push([f,j+1])});
@@ -718,22 +762,23 @@ function meaningHTML(e,s,si,num,tag,head){
   if(ADMIN)h+='<div><button type="button" class="ed" data-edit="'+e.i+':'+si+'">✎ Edit this meaning</button></div>';
   return h+'</div>'}
 function secHTML(e,list,done,k){
-  const s0=list[0][0],cs=[...new Set(list.map(([s])=>s.f&&s.f.k==='n'&&CUN[s.f.c]?s.f.c:''))],one=cs.length===1&&cs[0];
+  const s0=list[0][0],cs=[...new Set(list.map(([s])=>tagKey(s)))],one=cs.length===1&&cs[0];
   const pr=s0.ipa&&(s0.ipa!==e.s[0].ipa||s0.us!==e.s[0].us)?pron(s0):'';
-  const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tg(CUN[one]):'')+pr+'</div>';
-  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+formsHTML(e,list,done)+(one?'<div class="vexp">'+tg(CUN[one])+' '+esc(CUN[one][2])+'</div>':'')+'</section>'}
+  const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tagOf(one):'')+pr+'</div>';
+  const gp=groupPos(e),kk=kindOf(s0),pk=gp.length>1&&kk&&gp.findIndex(l=>kindOf(l[0][0])===kk)===k?ppList(e,ppRows(e).filter(r=>r.k===kk),'Phrases with “'+esc(e.w)+'” ('+esc(posName(kk==='a'?'adj':kk))+')'):'';
+  return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+formsHTML(e,list,done)+pk+(one&&one[0]==='n'?'<div class="vexp">'+tagOf(one)+' '+esc(CUN[one.slice(1)][2])+'</div>':'')+'</section>'}
 function entryHTML(e,open,fixed){
   const done={},secs=groupPos(e).map((l,k)=>secHTML(e,l,done,k)).join(''),rest=done.v?'':exHTML(e);
   const refs=[...new Set(e.s.flatMap(s=>s.r))];
   const meta='<span class="hmeta">'+lvBadge(e.lv)+(refs.length?gsrc(refs):XB)+'</span>';
   const ame=(e.am?'<div class="fline"><span class="lab">American spelling</span><b>'+esc(e.am)+'</b></div>':'')+(e.av?'<div class="fline"><span class="lab">American English word</span><b>'+esc(e.av)+'</b></div>':'');
-  return '<details class="entry'+(fixed?' fixed':'')+'"'+(open||fixed?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span>'+pron(e.s[0])+meta+'</div>'+tools(e.w)+
+  return '<details class="entry'+(fixed?' fixed':'')+'"'+(open||fixed?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span>'+pron(e.s[0])+meta+'</div>'+tools(e.w,true)+
     '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more">'+secs+rest+ame+ppHTML(e)+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
 }
 function khHTML(k,open){
   const g=k.e.map(([ei,si])=>{const e=D.E[ei],s=e.s[si];return '<div class="sense"><b>'+esc(e.w)+'</b>'+pron(s)+' <span class="pos">'+esc(posName(s.pos))+'</span>'+tagHTML(s)+'<span class="def">'+esc(s.d)+'</span>'+fmLine({w:e.w,s:[s]})+'</div>'}).join('');
   const more=k.e.map(([ei,si])=>{const e=D.E[ei];return (k.e.length>1?'<div class="lab" style="margin-top:4px">'+esc(e.w)+'</div>':'')+senseMore(e.s[si],e)}).join('');
-  return '<details class="entry"'+(open?' open':'')+'><summary><div><span class="hw km">'+esc(k.k)+'</span></div>'+tools(D.E[k.e[0][0]].w)+
+  return '<details class="entry"'+(open?' open':'')+'><summary><div><span class="hw km">'+esc(k.k)+'</span></div>'+tools(D.E[k.e[0][0]].w,true)+
     '<div class="gloss">'+g+'</div></summary><div class="more">'+more+'</div></details>';
 }
 const KB=(en,km,cls)=>km?'<div class="kb'+(cls?' '+cls:'')+'"><div class="kline">'+en+'<button type="button" class="kmb" aria-expanded="'+S.allKm+'" title="Show or hide the Khmer">ខ្មែរ</button></div><div class="kdraw km"'+(S.allKm?'':' hidden')+'>'+esc(km)+'</div></div>':'<div'+(cls?' class="'+cls+'"':'')+'>'+en+'</div>';
@@ -866,7 +911,8 @@ function wordOfDay(){const p=dayPool();if(!p.length)return null;const day=Math.f
 const isHome=()=>S.mode==='dictionary'&&!S.q.trim()&&!S.browse&&!S.saved;
 function navPaint(){const dn=$('dnav');dn.hidden=S.mode!=='dictionary';if(dn.hidden)return;const hm=isHome();
   dn.innerHTML='<button class="chip" data-nav="today" aria-pressed="'+hm+'">📅 Word of the day</button><button class="chip" data-nav="az" aria-pressed="'+S.browse+'">🔤 All words A–Z</button><button class="chip" data-nav="saved" aria-pressed="'+S.saved+'">★ Saved <small>'+saved.size+'</small></button>'}
-function render(){
+function render(){if(document.documentElement.classList.contains('mini'))try{sessionStorage.setItem('ec_dict_q',S.q.trim().slice(0,200))}catch(e){}
+
   const m=S.mode,items=filtered(),q=S.q.trim();let h='',n=items.length,unit='';
   $('levels').classList.toggle('nosrc',m==='grammar'&&S.topic===-2);
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
@@ -1013,8 +1059,8 @@ const ipaGrid=a=>'<div class="ipag">'+a.map(([sy,w,h])=>'<button type="button" c
 function guideHTML(){
   const GK=D.GK||{},gh=id=>GK['guide|'+id]?'<span class="hk">'+esc(GK['guide|'+id])+'</span>':'',gb=(id,h)=>KB(h,GK['guide|'+id]);
   const pos=[['n','noun','a name of a person, place or thing','a <b>book</b>, <b>Phnom Penh</b>'],['v','verb','an action or a state','to <b>run</b>, to <b>be</b>'],['adj','adjective','describes a noun','a <b>big</b> house'],['adv','adverb','describes a verb, adjective or sentence','<b>quickly</b>, <b>very</b>'],['prep','preposition','shows place, time or direction','<b>in</b> the box, <b>at</b> six'],['conj','conjunction','joins words or sentences','and, but, because'],['pron','pronoun','takes the place of a noun','he, they, mine'],['det','determiner','comes before a noun','a, the, this, some'],['modal','modal verb','helps another verb','can, must, should'],['interj','interjection','a short cry or greeting','oh! hello! wow!'],['num','number','a number word','three, third'],['phr v','phrasal verb','verb + small word, new meaning','give <b>up</b>, look <b>after</b>']];
-  const demo1='<div class="gdem"><span class="hw">buy</span>'+pron({ipa:'baɪ',us:'baɪ'})+'<div class="sense"><span class="pos">v</span> to get something by paying money</div>'+fmLine({w:'buy',s:[{f:{k:'v',s:'buys',g:'buying',p2:'bought',p3:'bought',tr:'T',ir:1,rest:''}}]})+
-  '<div class="ann"><b>buy</b><span>the word (tap the 🔊 button to hear it, ☆ to save it)</span><b>BrE · AmE</b><span>how to say it: BrE = British English, AmE = American English. Tap UK or US to hear each one. If both are the same you see “BrE · AmE”</span><b>v</b><span>part of speech (see the table)</span><b>V1 V2 V3</b><span>the verb forms: V1 (base), V2 (past simple), V3 (past participle), and whether the verb is regular or irregular</span></div>'+(GK['guide|ann']?KB('<span class="muted">ខ្មែរ · Khmer</span>',GK['guide|ann'].split(' | ').filter((x,i)=>i!==3).map((x,i)=>(i+1)+'. '+x).join('\n')):'')+'</div>';
+  const demo1='<div class="gdem"><span class="hw">buy</span>'+pron({ipa:'baɪ',us:'baɪ'})+'<div class="sense"><span class="pos">v</span> '+tg(TRN.T)+' to get something by paying money</div>'+fmLine({w:'buy',s:[{f:{k:'v',s:'buys',g:'buying',p2:'bought',p3:'bought',tr:'T',ir:1,rest:''}}]})+
+  '<div class="ann"><b>buy</b><span>the word (tap the 🔊 button to hear it, ☆ to save it)</span><b>BrE · AmE</b><span>how to say it: BrE = British English, AmE = American English. Tap UK or US to hear each one. If both are the same you see “BrE · AmE”</span><b>v</b><span>part of speech (see the table)</span><b>transitive</b><span>the kind of verb or noun: here “transitive” (it needs an object). See the sections below</span><b>V1 V2 V3</b><span>the verb forms: V1 (base), V2 (past simple), V3 (past participle), and whether the verb is regular or irregular</span></div>'+(GK['guide|ann']?KB('<span class="muted">ខ្មែរ · Khmer</span>',GK['guide|ann'].split(' | ').map((x,i)=>(i+1)+'. '+x).join('\n')):'')+'</div>';
   const demo2='<div class="gdem" style="margin-top:8px"><span class="hw">tomato</span>'+pron({ipa:'təˈmɑːtəʊ',us:'təˈmeɪtoʊ'})+'<div class="sense"><span class="pos">n</span> '+tg(CUN.C)+' a soft red fruit that we eat as a vegetable</div>'+fmLine({w:'tomato',s:[{f:{k:'n',c:'C',pl:'tomatoes',ir:0}}]})+'</div>'+gb('demo2','<p style="margin:4px 0 0">Here British (BrE) and American (AmE) English say the word differently. The plural is shown when it is not simply +s.</p>');
   const rows=(o,pre,keys)=>'<table class="gtab">'+keys.map(c=>'<tr><td>'+tg(o[c])+'</td><td>'+gb(pre+'.'+c,esc(o[c][2]))+'</td></tr>').join('')+'</table>';
   return '<div class="guide">'+
@@ -1090,7 +1136,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   window.scrollTo(0,0)});
-window.ECDict={ver:98,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
+window.ECDict={ver:99,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary')}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
