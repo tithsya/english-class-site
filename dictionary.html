@@ -524,6 +524,10 @@ html.mini #levels{display:none}
 .hb{min-width:40px;height:34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1.15rem;font-weight:700;cursor:pointer;line-height:1}
 .hb:hover:not(:disabled){border-color:var(--navy)}
 .hb:disabled{opacity:.35;cursor:default}
+#dnav{flex-wrap:nowrap;overflow-x:auto}
+@media (max-width:420px){#dnav .chip{padding:4px 9px}.hb{min-width:34px}}
+.entry:not(.topic)[open]{box-shadow:inset 4px 0 0 var(--navy)}
+.entry:not(.topic)[open] .dfn{border-left:0;border-radius:10px}
 .kdraw{background:none!important;border-left:0;border-radius:0;padding:0;margin:1px 0 2px!important;color:var(--kmc);font-size:1rem;line-height:1.7}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
@@ -718,7 +722,7 @@ function wForms(e){if(e.wf)return e.wf;const s=new Set();e.n.split(' / ').forEac
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function wRe(e){if(e.wre)return e.wre;return e.wre=new RegExp("(^|[^A-Za-z'])("+wForms(e).map(reEsc).join('|')+")(?![A-Za-z])",'i')}
 function hlw(t,e){return esc(plain(t)).replace(new RegExp("(^|[^A-Za-z'])("+wForms(e).map(x=>reEsc(esc(x))).join('|')+")(?![A-Za-z])",'gi'),(m,a,b)=>a+'<mark>'+b+'</mark>')}
-const PDET=new Set('a an the this that these those my your his her its our their for of on in by at with some any no every each much many what which whose into from about public good bad new old big small'.split(' '));
+const PDET=new Set('under beyond without within out lose lost losing gain gaining take took taking give gave giving have has had get got a an the this that these those my your his her its our their for of on in by at with some any no every each much many what which whose into from about public good bad new old big small'.split(' '));
 const PSUB=new Set("to can can't will won't would should must may might could don't doesn't didn't i you we they he she let's please not never always often sometimes usually also".split(' '));
 const POBJ=new Set('a an the my your his her its our their it them me him us some this that these those up off on in out away down back at to for with about over'.split(' '));
 const kindOf=s=>{const f=s.f;if(f)return f.k==='a'?'a':f.k;return /modal|\bv\b|verb/.test(s.pos)?'v':/\bn\b|noun/.test(s.pos)?'n':/adj/.test(s.pos)?'a':''};
@@ -731,7 +735,7 @@ function ppKind(e,txt){
   const sh=new Set();[...no].forEach(x=>{if(vo.has(x)){vo.delete(x);no.delete(x);sh.add(x)}});vo.delete(e.n);no.delete(e.n);sh.delete(e.n);
   for(let i=0;i<toks.length;i++){const t=toks[i];
     if(vo.has(t)&&has('v'))return 'v';if(no.has(t)&&has('n'))return 'n';if(ao.has(t)&&has('a'))return 'a';
-    if(sh.has(t))return PSUB.has(toks[i-1]||'')&&has('v')?'v':has('n')?'n':'v';
+    if(sh.has(t)){const pv=toks[i-1]||'',nx=toks[i+1]||'';if(has('v')&&(PSUB.has(pv)||(!pv&&nx&&POBJ.has(nx))))return 'v';return has('n')?'n':'v'}
     if(t!==e.n)continue;
     const pv=toks[i-1]||'',nx=toks[i+1]||'';
     if(PSUB.has(pv)&&has('v'))return 'v';
@@ -751,13 +755,12 @@ function isPhrase(es,e){const fs=new Set(wForms(e).map(x=>x.toLowerCase()));
   return plain(es.join(' ')).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' -]/g,' ').split(/\s+/).filter(Boolean).some(t=>!fs.has(t)&&!PSTOP.has(t))}
 function phPlan(e){if(e.php)return e.php;
   const gp=groupPos(e),seen=new Set(),sense=new Map(),other=gp.map(()=>[]),end=[];
-  const add=(a,r)=>{const k=r.es.map(norm).join('|');if(seen.has(k))return;seen.add(k);a.push(r)};
+  const add=(a,r)=>{const k=r.es.map(x=>norm(x).replace(/^(a|an|the) /,'')).join('|');if(seen.has(k))return;seen.add(k);a.push(r)};
   gp.forEach(l=>l.forEach(([s,si])=>{const a=[];sense.set(si,a);s.ph.flatMap(p=>splitPh(p[0],p[1]||'')).forEach(([es,km])=>{if(isPhrase(es,e))add(a,{es,km})})}));
   ppRows(e).forEach(r=>{if(!isPhrase(r.es,e))return;
-    const gi=gp.length===1?0:(r.k?gp.findIndex(l=>kindOf(l[0][0])===r.k):-1);
-    if(gi<0){add(end,r);return}
-    let hit=null;if(r.km)for(const [s,si] of gp[gi]){if(String(s.km||'').split(/\s*[\/·•,;]\s*/).some(p=>p.length>1&&r.km.includes(p))){hit=si;break}}
-    add(hit!==null?sense.get(hit):other[gi],r)});
+    let gi=gp.length===1?0:(r.k?gp.findIndex(l=>kindOf(l[0][0])===r.k):-1);if(gi<0)gi=0;      // not sure which part of speech: its most common one
+    let hit=gp[gi][0][1];if(r.km)for(const [s,si] of gp[gi]){if(String(s.km||'').split(/\s*[\/·•,;]\s*/).some(p=>p.length>1&&r.km.includes(p))){hit=si;break}}
+    add(sense.get(hit),r)});
   return e.php={sense,other,end}}
 function ppList(e,rows,lab){return rows.length?'<div><div class="lab">'+lab+'</div><ul class="pp pls">'+phLi(rows.map(r=>[r.es,r.km]),x=>hlw(x,e))+'</ul></div>':''}
 function ppHTML(e){
@@ -811,7 +814,7 @@ function secHTML(e,list,done,k){
   const s0=list[0][0],cs=[...new Set(list.map(([s])=>tagKey(s)))],one=cs.length===1&&cs[0];
   const pr=s0.ipa&&(s0.ipa!==e.s[0].ipa||s0.us!==e.s[0].us)?pron(s0):'';
   const head='<div class="dh">'+(k?'<span class="dw">'+esc(e.w)+'</span>':'')+'<span class="pos">'+esc(posName(s0.pos||'')||'meaning')+'</span>'+(one?tagOf(one):'')+((vf=>vf?(vf.ir?IRR_V:REG_V):'')(((list.find(([s])=>s.f&&s.f.k==='v')||[])[0]||{}).f))+pr+'</div>';
-  const pk=ppList(e,phPlan(e).other[k]||[],'Other phrases with “'+esc(e.w)+'”'+(groupPos(e).length>1?' ('+esc(posName(s0.pos||''))+')':'')+' · another meaning');
+  const pk='';
   return '<section class="psec">'+list.map(([s,si],j)=>meaningHTML(e,s,si,list.length>1?j+1:0,!one,j?'':head)).join('')+pk+formsHTML(e,list,done)+(one&&one[0]==='n'?'<div class="vexp">'+tagOf(one)+' '+esc(CUN[one.slice(1)][2])+'</div>':'')+'</section>'}
 function entryHTML(e,open,fixed){
   const done={},secs=groupPos(e).map((l,k)=>secHTML(e,l,done,k)).join(''),rest=done.v?'':exHTML(e);
@@ -819,7 +822,7 @@ function entryHTML(e,open,fixed){
   const meta='<span class="hmeta">'+lvBadge(e.lv)+(refs.length?gsrc(refs):XB)+'</span>';
   const ame=(e.am?'<div class="fline"><span class="lab">American spelling</span><b>'+esc(e.am)+'</b></div>':'')+(e.av?'<div class="fline"><span class="lab">American English word</span><b>'+esc(e.av)+'</b></div>':'');
   return '<details class="entry'+(fixed?' fixed':'')+'"'+(open||fixed?' open':'')+'><summary><div><span class="hw">'+esc(e.w)+'</span>'+pron(e.s[0])+meta+'</div>'+tools(e.w,true)+
-    '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more wm">'+secs+rest+ame+ppList(e,phPlan(e).end,'More phrases with “'+esc(e.w)+'”')+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
+    '<div class="gloss">'+sensesHTML(e)+'</div></summary><div class="more wm">'+secs+rest+ame+(e.note?e.note.map(x=>'<div class="note">'+esc(x)+'</div>').join(''):'')+(ADMIN?adminBar(e):'')+'</div></details>';
 }
 function khHTML(k,open){
   const g=k.e.map(([ei,si])=>{const e=D.E[ei],s=e.s[si];return '<div class="sense"><b>'+esc(e.w)+'</b>'+pron(s)+' <span class="pos">'+esc(posName(s.pos))+'</span>'+tagHTML(s)+'<span class="def">'+esc(s.d)+'</span>'+fmLine({w:e.w,s:[s]})+'</div>'}).join('');
@@ -954,10 +957,18 @@ function khDay(){return new Date(Date.now()+7*36e5)}          // Cambodia time (
 function wordOfDay(){const p=dayPool();if(!p.length)return null;const day=Math.floor(khDay().getTime()/864e5);
   const gcd=(a,b)=>b?gcd(b,a%b):a;let st=7919;while(gcd(st,p.length)!==1)st++;
   for(let k=0;k<p.length;k++){const e=p[((day+k)*st+101)%p.length];if(!e.hidden)return e}return null}
+let seenW=[];try{seenW=JSON.parse(localStorage.getItem('dict.seen')||'[]')}catch(e){}
+function noteSeen(w){if(!w)return;seenW=seenW.filter(x=>x!==w);seenW.unshift(w);seenW=seenW.slice(0,300);try{localStorage.setItem('dict.seen',JSON.stringify(seenW))}catch(e){}}
+let EIX=null;const byW=w=>{if(!EIX){EIX=new Map();EV.forEach(e=>{if(!e.hidden)EIX.set(e.w.toLowerCase(),e)})}return EIX.get(String(w).toLowerCase())};
+function explored(){const slot=Math.floor(khDay().getTime()/(4*36e5));
+  const mine=[...new Set(seenW.concat([...saved]))].map(byW).filter(e=>e&&!e.hidden);
+  const p=mine.length?mine:dayPool();if(!p.length)return [null,false];
+  const gcd=(a,b)=>b?gcd(b,a%b):a;let st=7919;while(gcd(st,p.length)!==1)st++;
+  return [p[(slot*st+101)%p.length],!!mine.length]}
 const isHome=()=>S.mode==='dictionary'&&!S.q.trim()&&!S.browse&&!S.saved;
 const H={a:[],i:-1,t:null};
 const hCur=()=>({q:S.q.trim(),m:S.mode});
-function hPush(){clearTimeout(H.t);H.t=null;if(S.mode!=='dictionary'&&S.mode!=='phrases')return;const c=hCur(),p=H.a[H.i];if(p&&p.q===c.q&&p.m===c.m)return;
+function hPush(){clearTimeout(H.t);H.t=null;if(S.mode!=='dictionary'&&S.mode!=='phrases')return;const c=hCur(),p=H.a[H.i];if(c.m==='dictionary'&&c.q){const x=byW(c.q)||EV.find(e=>!e.hidden&&e.fs&&e.fs.has(norm(c.q)));if(x)noteSeen(x.w)}if(p&&p.q===c.q&&p.m===c.m)return;
   H.a=H.a.slice(0,H.i+1);H.a.push(c);if(H.a.length>60)H.a.shift();H.i=H.a.length-1;navPaint()}
 function hSoon(){clearTimeout(H.t);H.t=setTimeout(hPush,1200)}
 function hGo(d){if(H.t)hPush();const j=H.i+d;if(j<0||j>=H.a.length)return;H.i=j;const c=H.a[j];
@@ -966,7 +977,7 @@ function hGo(d){if(H.t)hPush();const j=H.i+d;if(j<0||j>=H.a.length)return;H.i=j;
 function navPaint(){const dn=$('dnav');dn.hidden=S.mode!=='dictionary'&&S.mode!=='phrases';if(dn.hidden)return;const hm=isHome();
   const hn='<span class="hnav"><button type="button" class="hb" data-h="-1" title="Previous search" aria-label="Previous search"'+(H.i>0?'':' disabled')+'>←</button><button type="button" class="hb" data-h="1" title="Next search" aria-label="Next search"'+(H.i<H.a.length-1?'':' disabled')+'>→</button></span>';
   if(S.mode!=='dictionary'){dn.innerHTML=hn;return}
-  dn.innerHTML='<button class="chip" data-nav="today" aria-pressed="'+hm+'">📅 Word of the day</button><button class="chip" data-nav="az" aria-pressed="'+S.browse+'">🔤 All words A–Z</button><button class="chip" data-nav="saved" aria-pressed="'+S.saved+'">★ Saved <small>'+saved.size+'</small></button>'+hn}
+  dn.innerHTML='<button class="chip" data-nav="today" aria-pressed="'+hm+'">🧭 Explored</button><button class="chip" data-nav="az" aria-pressed="'+S.browse+'">🔤 A–Z</button><button class="chip" data-nav="saved" aria-pressed="'+S.saved+'">★ Saved <small>'+saved.size+'</small></button>'+hn}
 function render(){if(document.documentElement.classList.contains('mini'))try{sessionStorage.setItem('ec_dict_q',S.q.trim().slice(0,200))}catch(e){}
 
   const m=S.mode,items=filtered(),q=S.q.trim();let h='',n=items.length,unit='';
@@ -974,8 +985,8 @@ function render(){if(document.documentElement.classList.contains('mini'))try{ses
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
   if(m==='guide'){$('list').innerHTML=guideHTML();ABOUT.open=false;$('list').appendChild(ABOUT);$('count').innerHTML='';$('more').hidden=true;return}
   navPaint();
-  if(isHome()){const e=wordOfDay();
-    $('count').innerHTML='<span class="wotd">📅 <b>Word of the day</b><span class="km">ពាក្យប្រចាំថ្ងៃ</span><span>· '+esc(khDay().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))+'</span></span>';
+  if(isHome()){const [e,mine]=explored();
+    $('count').innerHTML='<span class="wotd">🧭 <b>Explored</b><span class="km">ពាក្យដែលអ្នកបានរក</span><span>· '+(mine?'a word you looked up or saved, a new one every 4 hours':'a word from your Student Books until you look up some words')+'</span></span>';
     $('list').innerHTML=e?entryHTML(e,true,true):'';$('more').hidden=true;$('bar').classList.remove('noq');return}
   const open=q&&n<=3,nq=norm(q);
   if(m==='dictionary'){const kh=items.kh;unit=kh?(n===1?'Khmer word':'Khmer words'):(n===1?'word':'words');h=items.slice(0,S.limit).map((e,j)=>kh?khHTML(e,open):entryHTML(e,open||(j===0&&!!nq&&(e.n===nq||e.fs.has(nq))))).join('')}
@@ -1043,7 +1054,7 @@ function bars(){
   $('topic').hidden=m!=='grammar';
   const gm=m==='guide';$('q').hidden=gm;$('grades').hidden=gm||(m==='dictionary'&&!S.browse);navPaint();if(gm){$('letters').hidden=true;lvEl.hidden=true}
   const um=m==='grammar'&&S.topic===-2;$('unit').hidden=!um;if(um)unitOpts();
-  $('q').placeholder=(m==='grammar'&&S.topic===-2)?'Search in this unit…':PH[m];
+  $('q').placeholder=(m==='grammar'&&S.topic===-2)?'Search in this unit…':m==='dictionary'&&innerWidth<600?'Search EN / KH':PH[m];
   MODES.forEach(x=>$('t-'+x).setAttribute('aria-selected',x===m));
 }
 function setMode(m,push){
@@ -1140,6 +1151,7 @@ function guideHTML(){
     return '<b>Grade '+g+'</b><div class="track" role="img" aria-label="'+n+' of '+t+' units"><i style="width:'+Math.min(100,100*n/t)+'%"></i></div><span>'+n+' / '+t+' units · '+(wc[g]||0)+' words</span>'}).join('')})();
 $('ntopics').textContent=D.T.length;
 const ABOUT=$('about');ABOUT.remove();
+window.addEventListener('resize',()=>{if(S.mode==='dictionary')$('q').placeholder=innerWidth<600?'Search EN / KH':PH.dictionary});
 window.addEventListener('hashchange',()=>setMode(location.hash.slice(1),false));
 
 // ?q=word opens the dictionary on that word (used by the small pop-up); mini = small version inside a lesson page
@@ -1193,7 +1205,7 @@ window.addEventListener('message',ev=>{
   const want=t.split(' ').length>1?'phrases':'dictionary';       // one word: English ⇄ ខ្មែរ; two or more words: Phrases
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:102,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:103,D,admin:ADMIN,render,apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
