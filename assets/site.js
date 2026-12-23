@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 137;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 138;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -489,7 +489,10 @@
       if (sc > bs) { bs = sc; best = v; } });
     return best;
   }
+  var lastSaid = '';
+  window.addEventListener('message', function (ev) { if (ev.origin === location.origin && ev.data && ev.data.ecreplay) autoSay(curSel() || lastSaid); });   // 🔊 turned back ON in the pop-up: read the highlighted words again
   function autoSay(t) {
+    if (t) lastSaid = String(t);
     if (!autoOn() || !t || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
     var v = ukVoice(); if (!v) { if (window.ECSpeak) window.ECSpeak.say(String(t).slice(0, 600)); return; }   // no British voice on this device: the usual voice
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(t).slice(0, 600)); u.voice = v; u.lang = v.lang; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}

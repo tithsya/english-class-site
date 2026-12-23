@@ -1178,7 +1178,7 @@ $('unit').onchange=e=>{S.unit=+e.target.value;S.limit=60;render()};
 function stepUnit(d){const opts=[...$('unit').options].map(o=>+o.value),i=opts.indexOf(S.unit),j=Math.max(0,Math.min(opts.length-1,i+d));S.unit=opts[j];$('unit').value=S.unit;render();window.scrollTo({top:0})}
 {const av=$('avbtn');let on=true;try{on=localStorage.getItem('dict.auto')!=='0'}catch(e){}   // auto voice (pop-up beside a lesson): the lesson page reads aloud what the student selects
   av.hidden=!/[?&]mini=1/.test(location.search)||!canSpeak;av.setAttribute('aria-pressed',String(on));
-  av.onclick=()=>{on=!on;av.setAttribute('aria-pressed',String(on));try{localStorage.setItem('dict.auto',on?'1':'0')}catch(e){}if(!on)try{speechSynthesis.cancel()}catch(e){}}}
+  av.onclick=()=>{on=!on;av.setAttribute('aria-pressed',String(on));try{localStorage.setItem('dict.auto',on?'1':'0')}catch(e){}if(!on)try{speechSynthesis.cancel()}catch(e){}else try{parent!==window&&parent.postMessage({ecreplay:1},location.origin)}catch(e){}}}
 $('kmbtn').onclick=()=>{S.allKm=!S.allKm;try{localStorage.setItem('dict.km',S.allKm?'1':'0')}catch(e){}
   $('kmbtn').setAttribute('aria-pressed',String(S.allKm));root.classList.toggle('kmon',S.allKm);
   document.querySelectorAll('#list .kdraw').forEach(d=>d.hidden=!S.allKm);
@@ -1338,7 +1338,7 @@ window.addEventListener('message',ev=>{
   S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:137,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:138,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
