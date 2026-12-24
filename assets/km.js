@@ -23,6 +23,7 @@
     'h2.kmh,h3.kmh{display:grid!important;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:baseline}h2.kmh>.kmc,h3.kmh>.kmc{margin-left:0;justify-self:end}h2.kmh>.kmt,h3.kmh>.kmt{grid-column:1/-1}' +
     '.gl:has(>.kmc){display:flex;align-items:center;justify-content:space-between}.gl>.kmc{margin-left:8px}' +
     '.kmt{display:none;margin:4px 0 2px;padding:4px 9px;background:#f4f8fe;border-radius:8px;color:#1F4E8C;font:400 15px/1.6 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif;font-style:normal;text-decoration:none;text-transform:none;letter-spacing:0}' +
+    '.kmhd>.kmc{display:none!important}.kmhd{cursor:pointer;-webkit-tap-highlight-color:rgba(31,78,140,.12)}' +
     '.kmt[data-o="1"]{display:block}.kmt b{font-weight:700}' +
     '.ec-editing .kmc,.ec-editing .kmt,body.printq .kmc,body.printq .kmt{display:none!important}' +
     '@media print{.kmc,.kmt{display:none!important}}';
@@ -47,7 +48,11 @@
       mk(t, '<b>' + esc(L[0]) + '</b>' + (L.length > 1 ? '<br>' + L.slice(1).map(esc).join('<br>') : ''), b);
     });
     [].forEach.call(box.querySelectorAll('h1'), function (e) { var k = D.T[own(e)]; if (k) mk(e, esc(k)); });
-    [].forEach.call(box.querySelectorAll('h2,h3'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k)); });
+    [].forEach.call(box.querySelectorAll('h2,h3'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k));
+      if (!e.querySelector(':scope > .kmc') || e.classList.contains('kmhd')) return;     // section headings: tap the heading itself (no button beside it)
+      e.classList.add('kmhd');
+      e.addEventListener('click', function (ev) { if (ev.target.closest('a,button,.kmt') || e.closest('.ec-editing')) return; var c = e.querySelector(':scope > .kmc'); if (c) c.click(); });
+    });
     [].forEach.call(box.querySelectorAll('p.note'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k)); });
     [].forEach.call(box.querySelectorAll('.li .tx'), function (e) { var k = D.P[own(e)]; if (k) mk(e, esc(k)); });
     [].forEach.call(box.querySelectorAll('.cards.gr .c'), function (c) {
