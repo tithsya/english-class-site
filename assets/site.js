@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 176;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 177;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1380,9 +1380,60 @@
     var tr = e.target.closest('tr'); if (tr && tr.querySelector('td.khc')) { [].forEach.call(tr.querySelectorAll('td.khc'), function (c) { c.classList.toggle('on'); }); return; }
     var b = e.target.closest('#test-banner'); if (b) { [].forEach.call(b.querySelectorAll('.kmo'), function (c) { c.classList.toggle('on'); }); return; }
     var el = e.target.closest('.kh') || e.target; for (var i = 0; i < 4 && el && el !== document.body; i++, el = el.parentNode) {
-      var ks = [].filter.call(el.children || [], function (c) { return c.classList && c.classList.contains('kh'); });
+      var ks = [].filter.call(el.children || [], function (c) { return c.classList && (c.classList.contains('kh') || c.classList.contains('kmi')); });
       if (el.classList && el.classList.contains('kh')) ks = [el];
       if (ks.length) { ks.forEach(function (c) { c.classList.toggle('on'); }); return; }
     }
   });
+})();
+
+/* Khmer for instruction lines on grade pages, the home page and Teen News (Dec 24: "any instruction should be translated into Khmer").
+   Hidden while the ខ្មែរ switch is OFF (tap the line to see it), shown under the English when ON. */
+(function () {
+  var M = {
+    'Your teacher teaches these in class. Study ahead or review here.': 'គ្រូបង្រៀនមេរៀនទាំងនេះនៅក្នុងថ្នាក់។ អ្នកអាចរៀនទុកមុន ឬរំលឹកមេរៀនឡើងវិញនៅទីនេះ។',
+    '📝 Review and monthly test in these two weeks': 'រំលឹកមេរៀន និងប្រឡងប្រចាំខែក្នុងពីរសប្តាហ៍នេះ',
+    'Opening the class, getting to know students (names and English backgrounds), and presenting the class requirements': 'បើកថ្នាក់ ស្គាល់សិស្ស (ឈ្មោះ និងកម្រិតភាសាអង់គ្លេស) និងណែនាំតម្រូវការរបស់ថ្នាក់',
+    'Small vacation · Khmer New Year (6–19 April)': 'វិស្សមកាលខ្លី · បុណ្យចូលឆ្នាំខ្មែរ (៦–១៩ មេសា)',
+    'Practice 1 · 2 · 3 on Day 3 · 10 · 30': 'ធ្វើលំហាត់ ១ · ២ · ៣ នៅថ្ងៃទី ៣ · ១០ · ៣០ ក្រោយមេរៀន',
+    'Review now': 'ត្រូវរំលឹកឥឡូវនេះ', 'Coming up': 'នឹងមកដល់',
+    '✅ Nothing to review today.': 'ថ្ងៃនេះមិនមានអ្វីត្រូវរំលឹកទេ។',
+    '🎉 holiday · 🏫 school · 📌 our class': 'ថ្ងៃឈប់សម្រាក · សាលា · ថ្នាក់យើង',
+    'Read the news ▸': 'អានព័ត៌មាន',
+    '1 · Read': 'អាន', '2 · Key words and verbs': 'ពាក្យគន្លឹះ និងកិរិយាសព្ទ', '3 · Questions': 'សំណួរ', '4 · Your opinion': 'មតិរបស់អ្នក', 'Sources': 'ប្រភព',
+    'Where English helps you': 'កន្លែងដែលភាសាអង់គ្លេសជួយអ្នក', 'Use your phone smart': 'ប្រើទូរស័ព្ទឱ្យឆ្លាតវៃ',
+    'Choose or type. Then press “Check answers”.': 'ជ្រើសរើស ឬវាយបញ្ចូលចម្លើយ។ បន្ទាប់មកចុច “Check answers”។',
+    'Write one sentence.': 'សរសេរមួយប្រយោគ។',
+    'Khmer: written by AI, your teacher will check it.': 'ភាសាខ្មែរ៖ សរសេរដោយ AI គ្រូនឹងពិនិត្យមើល។',
+    'Check in to write your answer and read your classmates’ answers.': 'ចុះឈ្មោះចូល (Check in) ដើម្បីសរសេរចម្លើយ និងអានចម្លើយរបស់មិត្តរួមថ្នាក់។',
+    'The English is simplified for classroom use. Numbers are as reported by these sources.': 'ភាសាអង់គ្លេសត្រូវបានសម្រួលសម្រាប់ប្រើក្នុងថ្នាក់។ តួលេខយកតាមប្រភពទាំងនេះ។',
+    'Do you think English can help you get a job? Write about your future job.': 'តើអ្នកគិតថាភាសាអង់គ្លេសអាចជួយអ្នកឱ្យរកការងារបានទេ? សរសេរអំពីការងារនាពេលអនាគតរបស់អ្នក។',
+    'How many hours a day do you use your phone? Is it too much?': 'តើអ្នកប្រើទូរស័ព្ទប៉ុន្មានម៉ោងក្នុងមួយថ្ងៃ? តើវាច្រើនពេកទេ?',
+    'How many hours a day do you use your phone? Is it too much? Should Cambodia have an age limit for social media?': 'តើអ្នកប្រើទូរស័ព្ទប៉ុន្មានម៉ោងក្នុងមួយថ្ងៃ? តើវាច្រើនពេកទេ? តើកម្ពុជាគួរកំណត់អាយុសម្រាប់ប្រើបណ្ដាញសង្គមទេ?'
+  };
+  var R = [
+    [/^📝 Monthly test: (.+)$/, 'ប្រឡងប្រចាំខែ៖ $1'],
+    [/^(\d+) words\. Simplified for Grade (\d+) students\.$/, '$1 ពាក្យ។ សម្រួលសម្រាប់សិស្សថ្នាក់ទី $2។'],
+    [/^.+ · Read · 3 quick questions$/, 'អានព័ត៌មាន ហើយឆ្លើយសំណួរខ្លីៗ ៣']
+  ];
+  function km(t) { if (M[t]) return M[t]; for (var i = 0; i < R.length; i++) if (R[i][0].test(t)) return t.replace(R[i][0], R[i][1]); return ''; }
+  function own(el) { var t = ''; [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 3) t += n.nodeValue; }); return t.replace(/\s+/g, ' ').trim(); }
+  var SEL = '#ec-cont p.hint, #ec-cont li.nt, #ec-cont .sub, #ec-cont h3 small, #ec-cont .tx2, #ec-cont .go2, h2, h2 small, p.note, div.note, section > p';
+  function run() {
+    [].forEach.call(document.querySelectorAll(SEL), function (el) {
+      if (el.getAttribute('data-kmd') || el.closest('#ec-bar, #ec-mini, .lesson, #app')) return;
+      var t = own(el), k = t && km(t); if (!k) return;
+      el.setAttribute('data-kmd', '1');
+      var inl = /^(H2|SMALL|SPAN)$/.test(el.tagName) || el.classList.contains('go2') || el.classList.contains('sub');
+      var sp = document.createElement('span'); sp.className = 'kmo kmi' + (inl ? ' inl' : ''); sp.textContent = (inl ? '· ' : '') + k;
+      var first = null; [].forEach.call(el.childNodes, function (n) { if (!first && n.nodeType === 3 && n.nodeValue.trim()) first = n; });
+      if (el.tagName === 'H2' && first) el.insertBefore(sp, first.nextSibling); else el.appendChild(sp);
+    });
+  }
+  var st = document.createElement('style');
+  st.textContent = '.kmi{display:block;color:#1F4E8C;font-weight:400;font-size:.95em;margin-top:2px;font-style:normal}.kmi.inl{display:inline;margin:0 0 0 6px}html.ec-dark .kmi{color:#99b9e3}';
+  document.head.appendChild(st);
+  var tm = null; function soon() { clearTimeout(tm); tm = setTimeout(run, 150); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  if (window.MutationObserver) new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
 })();
