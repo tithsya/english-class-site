@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 164;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 165;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -599,6 +599,9 @@
     '#ec-bar .r1,#ec-bar .r2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px}#ec-bar .r2{margin-top:4px;color:#46506a}#ec-bar .nv{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px}#ec-bar .r2 .z{margin-left:6px}' +
     '@media(max-width:560px){#ec-bar .t{display:none}}' +
     '#ec-bar #ec-km .km{color:inherit!important;display:inline!important;font-size:1.05em!important;font-weight:700!important;line-height:1.6!important}#ec-bar #ec-km small{color:inherit!important}' +
+    '@media(max-width:560px){#ec-bar{padding:4px 8px}#ec-bar .r1{flex-wrap:nowrap;gap:6px}#ec-bar .r1>span{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;min-width:0}#ec-bar .r1>span>*{flex:none}' +
+    '#ec-bar .r1 .z{margin-left:0;padding:2px 7px;min-height:30px;display:inline-flex;align-items:center;justify-content:center}#ec-bar #ec-km{padding:2px 7px 3px;min-height:30px}#ec-bar #ec-km small{display:none}' +
+    '#ec-bar #ec-km[aria-pressed="false"]{opacity:.85}}@media(max-width:340px){#ec-bar .r1 .z{padding:2px 5px}}' +
     '@media(max-width:560px){#ec-bar .r2{flex-wrap:nowrap;gap:6px}#ec-bar .r2>span:last-child{flex:none;display:flex;gap:4px}#ec-bar .r2 .z{margin-left:0}' +
     '#ec-bar .who{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;white-space:nowrap}#ec-bar .who .nm{min-width:2.5em;max-width:8em;overflow:hidden;text-overflow:ellipsis}#ec-bar .who .cl{flex:none}' +
     '#ec-bar .chip:not(:empty){flex:none;font-size:12px;background:rgba(31,78,140,.08);border-radius:10px;padding:1px 6px}' +
@@ -733,7 +736,7 @@
     return m ? ROOT + m[1] + '/unit-' + m[2] + m[3] + '.html' : '';
   }
   function navLinks() {
-    var h = page === 'index.html' ? '' : '<button type="button" class="z" id="ec-back" title="Back">← Back</button> ';
+    var h = page === 'index.html' ? '' : '<button type="button" class="z" id="ec-back" title="Back">←<span class="t"> Back</span></button> ';
     h += '<a href="' + ROOT + 'index.html" title="Home">' + ICON.home + '<span class="t"> Home</span></a>';
     var l = lessonUrl(); if (l) h += '<a href="' + l + '" title="Lesson">' + ICON.lesson + ' Lesson</a>';
     return h;                                                       // the Dictionary lives in the bottom bar now
