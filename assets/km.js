@@ -67,6 +67,15 @@
       }
       mk(gl, (lab ? '<b>' + esc(lab) + '</b><br>' : '') + out.join('<br>'), c);
     });
+    [].forEach.call(box.querySelectorAll('.kmc'), function (c) {        // lesson pages: no ខ្មែរ buttons; tap the text itself (the top-bar switch shows all)
+      var el = c.parentNode; if (!el || el.classList.contains('kmhd')) return;
+      el.classList.add('kmhd');
+      el.addEventListener('click', function (ev) {
+        if (ev.target.closest('a,button,.kmt,input,select,textarea') || el.closest('.ec-editing')) return;
+        var sel = window.getSelection && String(window.getSelection()); if (sel) return;
+        var b = el.querySelector(':scope > .kmc'); if (b) b.click();
+      });
+    });
   }
   function practice() {
     var app = document.getElementById('app'); if (!app) return;
