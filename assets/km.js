@@ -36,7 +36,7 @@
     c._k = k; k._c = c;
     c.addEventListener('click', function (e) { e.stopPropagation(); var o = k.getAttribute('data-o') === '1'; k.setAttribute('data-o', o ? '0' : '1'); c.setAttribute('aria-expanded', o ? 'false' : 'true'); });
     el.appendChild(c); (host || el).appendChild(k); (host || el).classList.add('kmh');
-    if (ls('ec_km') === 'show') { k.setAttribute('data-o', '1'); c.setAttribute('aria-expanded', 'true'); }
+    if ((function () { try { return sessionStorage.getItem('ec_km'); } catch (e) { return null; } })() === 'show') { k.setAttribute('data-o', '1'); c.setAttribute('aria-expanded', 'true'); }
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function own(el) { var c = el.cloneNode(true); [].forEach.call(c.querySelectorAll('.kmc,.kmt'), function (n) { n.remove(); }); return norm(c.textContent); }

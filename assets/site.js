@@ -485,7 +485,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 179;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 180;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1132,9 +1132,13 @@
   st.textContent = '#ec-bar #ec-km{display:inline-flex;align-items:center;justify-content:center;gap:0;box-sizing:border-box;min-height:28px;height:auto;padding:3px 9px 4px;line-height:1.6;overflow:visible;vertical-align:middle}#ec-km{font-weight:700;white-space:nowrap}#ec-km .km{font-size:1.05em;line-height:1.6;display:inline-block;padding-top:1px}#ec-km small{font-size:.66em;font-weight:700;margin-left:5px;font-family:Helvetica,Arial,sans-serif}' +
     '#ec-km[aria-pressed="true"]{background:#1F4E8C!important;color:#fff!important;border-color:#1F4E8C!important}html.ec-dark #ec-km[aria-pressed="true"]{background:#9db8de!important;color:#1f1e1d!important;border-color:#9db8de!important}';
   document.head.appendChild(st);
-  var cards = [], box = null, mode = lsGet('ec_km') === 'show' ? 'show' : 'hide';
+  // the choice lasts for this visit only: a new visit (the app closed and opened again) starts with Khmer OFF
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  try { localStorage.removeItem('ec_km'); } catch (e) {}
+  var cards = [], box = null, mode = ssGet('ec_km') === 'show' ? 'show' : 'hide';
   function apply(m, save) {
-    mode = m; if (save) lsSet('ec_km', m);
+    mode = m; if (save) ssSet('ec_km', m);
     if (window.ecKmSync) window.ecKmSync(m);
     cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
     [].forEach.call(document.querySelectorAll('.kmh .kbtn'), function (k) { k.closest('.kmh').classList.toggle('show', m === 'show'); });   // Unit Notes sections
