@@ -151,6 +151,23 @@
   var PG = ['a', 'ab', 'b', 'bc', 'c'], WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function fmtDay(d) { var x = new Date(d * 864e5); return WK[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() + 1]; }
+  // Khmer for the calendar and review lists: shown in place of the English while the top-bar ខ្មែរ switch is ON
+  var KMON = ['', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'], KWK = ['អាទិត្យ', 'ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
+  function kn(v) { return String(v).replace(/\d/g, function (c) { return '០១២៣៤៥៦៧៨៩'.charAt(+c); }); }
+  function fmtDayKm(d) { var x = new Date(d * 864e5); return KWK[x.getUTCDay()] + ' ' + kn(x.getUTCDate()) + ' ' + KMON[x.getUTCMonth() + 1]; }
+  function sw(en, km) { return km ? '<span class="eno">' + en + '</span><span class="kmo">' + km + '</span>' : en; }
+  var CALKM = { 'Peace Day': 'ទិវាសន្តិភាព', 'New Year’s Day': 'ទិវាចូលឆ្នាំសកល', 'Victory over Genocide Day': 'ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍',
+    'International Women’s Day': 'ទិវានារីអន្តរជាតិ', 'Semester 1 marks are added up': 'បូកពិន្ទុឆមាសទី១', 'Short school break (Khmer New Year)': 'វិស្សមកាលខ្លី (ចូលឆ្នាំខ្មែរ)',
+    'Khmer New Year (dates not final)': 'បុណ្យចូលឆ្នាំខ្មែរ (ថ្ងៃខែមិនទាន់ច្បាស់)', 'Labour Day': 'ទិវាពលកម្មអន្តរជាតិ', 'King’s Birthday': 'ព្រះរាជពិធីបុណ្យចម្រើនព្រះជន្មព្រះមហាក្សត្រ',
+    'Queen Mother’s Birthday (date not final)': 'ព្រះរាជពិធីបុណ្យចម្រើនព្រះជន្មព្រះវររាជមាតា (ថ្ងៃខែមិនទាន់ច្បាស់)', 'Long school break': 'វិស្សមកាលធំ',
+    'Pchum Ben (dates not final)': 'បុណ្យភ្ជុំបិណ្ឌ (ថ្ងៃខែមិនទាន់ច្បាស់)' };
+  function calKm(t) {
+    if (CALKM[t]) return CALKM[t];
+    var m = t.match(/^Monthly test · Grade (.+) · Units (\d+) and (\d+)$/); if (m) return 'ប្រឡងប្រចាំខែ · ថ្នាក់ ' + m[1] + ' · មេរៀនទី ' + kn(m[2]) + ' និង ' + kn(m[3]);
+    m = t.match(/^Semester (\d) exam \(Grade (\d+)\)$/); if (m) return 'ប្រឡងឆមាសទី' + kn(m[1]) + ' (ថ្នាក់ទី' + kn(m[2]) + ')';
+    return '';
+  }
+  function inDaysKm(n) { return n === 0 ? 'ថ្ងៃនេះ' : n === 1 ? 'ថ្ងៃស្អែក' : 'ក្នុងរយៈ ' + kn(n) + ' ថ្ងៃទៀត'; }
   function unitAnchors(g) {                                         // the day each unit was finished in class: the lessons of a period are spread over the teacher's class days (Grade 7 Tue+Thu, Grade 9 Fri)
     var O = window.OUTLINE, a = {}, dw = (O && O.days && O.days[g]) || null;
     if (O && O[g]) O[g].forEach(function (P) {
@@ -218,7 +235,7 @@
     if (cur.t) li += '<li class="nt">📝 Review and monthly test in these two weeks</li>';
     else if (nxt && nxt.t) li += '<li class="nt">📝 Monthly test: ' + periodText(nxt) + '</li>';
     var dw = (O.days && O.days[g]) || [], cls = dw.length ? ' · ' + dw.map(function (x) { return WK[x]; }).join(' · ') : '';
-    return '<section class="pn cls"><h3><span>📅 In class · ' + periodText(cur) + '</span><small>Grade ' + g.slice(1) + cls + '</small></h3><div class="pb">' +
+    return '<section class="pn cls"><h3><span>📅 ' + sw('In class · ' + periodText(cur), 'ក្នុងថ្នាក់ · ' + kn(span(cur)[0]) + '–' + kn(span(cur)[1]) + ' ' + KMON[cur.m]) + '</span><small>' + sw('Grade ' + g.slice(1) + cls, 'ថ្នាក់ទី' + kn(g.slice(1)) + (dw.length ? ' · ' + dw.map(function (x) { return KWK[x]; }).join(' · ') : '')) + '</small></h3><div class="pb">' +
       '<p class="hint">Your teacher teaches these in class. Study ahead or review here.</p><ul>' + li + '</ul></div></section>';
   }
   function loadOutline(cb) {
@@ -249,11 +266,12 @@
       var e = r.e, when = r.a === r.b ? fmtDay(r.a) : fmtDay(r.a) + ' – ' + fmtDay(r.b), dd = r.a - t;
       var tag = (r.a <= t && t <= r.b) ? 'now' : dd === 1 ? 'tomorrow' : 'in ' + dd + ' days';
       var link = (e.news ? ' <a class="cn" href="' + esc(ROOT + e.news) + '">📰 Teen News · Grade 7</a>' : '') + (e.newsg9 ? ' <a class="cn" href="' + esc(ROOT + e.newsg9) + '">📰 Teen News · Grade 9</a>' : '');
-      return '<li class="cl"><span class="ci">' + (KI[e.k] || '📌') + '</span><span class="tx"><b>' + esc(e.t) + '</b><small>' + esc(when) + ' · ' + tag + '</small>' + link + '</span></li>';
+      var whenK = r.a === r.b ? fmtDayKm(r.a) : fmtDayKm(r.a) + ' – ' + fmtDayKm(r.b), tagK = (r.a <= t && t <= r.b) ? 'ឥឡូវនេះ' : inDaysKm(dd);
+      return '<li class="cl"><span class="ci">' + (KI[e.k] || '📌') + '</span><span class="tx"><b>' + sw(esc(e.t), esc(calKm(e.t))) + '</b><small>' + sw(esc(when) + ' · ' + tag, whenK + ' · ' + tagK) + '</small>' + link + '</span></li>';
     }
     var first = rows.slice(0, 3).map(row).join(''), more = rows.slice(3);
-    return '<section class="pn cal"><h3><span>📅 Coming up</span><small>🎉 holiday · 🏫 school · 📌 our class</small></h3><div class="pb"><ul>' + first + '</ul>' +
-      (more.length ? '<details class="cm"><summary>More dates (' + more.length + ')</summary><ul>' + more.map(row).join('') + '</ul></details>' : '') + '</div></section>';
+    return '<section class="pn cal"><h3><span>📅 ' + sw('Coming up', 'ថ្ងៃខាងមុខ') + '</span><small>' + sw('🎉 holiday · 🏫 school · 📌 our class', '🎉 ថ្ងៃឈប់សម្រាក · 🏫 សាលា · 📌 ថ្នាក់យើង') + '</small></h3><div class="pb"><ul>' + first + '</ul>' +
+      (more.length ? '<details class="cm"><summary>' + sw('More dates (' + more.length + ')', 'ថ្ងៃផ្សេងទៀត (' + kn(more.length) + ')') + '</summary><ul>' + more.map(row).join('') + '</ul></details>' : '') + '</div></section>';
   }
   function homeCal() {                                               // the calendar strip lives on the home page
     var old = document.getElementById('ec-cont'); if (old) old.remove();
@@ -273,19 +291,19 @@
       var t0 = dayNum(today());
       var dueLi = function (it) {
         return '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' +
-          (it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + (it.dn ? ' · ' + it.dn + ' of ' + PG.length + ' done' : '') + '</small></span><span>▸</span></a></li>';
+          sw((it.late === 0 ? 'due today' : it.late + ' day' + (it.late > 1 ? 's' : '') + ' late') + (it.dn ? ' · ' + it.dn + ' of ' + PG.length + ' done' : ''), (it.late === 0 ? 'ត្រូវធ្វើថ្ងៃនេះ' : 'យឺត ' + kn(it.late) + ' ថ្ងៃ') + (it.dn ? ' · ធ្វើរួច ' + kn(it.dn) + '/' + kn(PG.length) : '')) + '</small></span><span>▸</span></a></li>';
       };
       var nextLi = function (it) {
         var dd = it.at - t0;
-        return '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' + fmtDay(it.at) + ' · in ' + dd + ' day' + (dd > 1 ? 's' : '') + '</small></span><span>▸</span></a></li>';
+        return '<li><a href="' + esc(ROOT + it.p) + '"><b class="dy">Day ' + OFF[it.n - 1] + '</b><span class="tx">' + esc(revLabel(it)) + '<small>' + sw(fmtDay(it.at) + ' · in ' + dd + ' day' + (dd > 1 ? 's' : ''), fmtDayKm(it.at) + ' · ' + inDaysKm(dd)) + '</small></span><span>▸</span></a></li>';
       };
       var col = function (title, list, li, empty) {
         var c = '<div class="rc"><div class="sub">' + title + '</div><ul>' + (list.length ? li(list[0]) : '<li class="nt">' + empty + '</li>') + '</ul>';
         if (list.length > 1) c += '<details class="rm"><summary><span class="o">+ ' + (list.length - 1) + ' more</span><span class="c">Show less</span></summary><ul>' + list.slice(1).map(li).join('') + '</ul></details>';
         return c + '</div>';
       };
-      html += '<section class="pn rev"><h3><span>🔔 Review time</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb rv2' + (rv.next.length ? ' two' : '') + '">' +
-        col('Review now', rv.due, dueLi, '✅ Nothing to review today.') + (rv.next.length ? col('Coming up', rv.next, nextLi, '') : '') + '</div></section>';
+      html += '<section class="pn rev"><h3><span>🔔 ' + sw('Review time', 'ពេលរំលឹកមេរៀន') + '</span><small>Practice 1 · 2 · 3 on Day 3 · 10 · 30</small></h3><div class="pb rv2' + (rv.next.length ? ' two' : '') + '">' +
+        col(sw('Review now', 'ត្រូវរំលឹកឥឡូវនេះ'), rv.due, dueLi, '✅ Nothing to review today.') + (rv.next.length ? col(sw('Coming up', 'នឹងមកដល់'), rv.next, nextLi, '') : '') + '</div></section>';
     }
     var ol = outlineHtml(g);
     if (ol) html = ol + html;                                        // In class comes first, right under the test banner
@@ -467,7 +485,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 177;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 178;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1396,9 +1414,7 @@
     'Opening the class, getting to know students (names and English backgrounds), and presenting the class requirements': 'បើកថ្នាក់ ស្គាល់សិស្ស (ឈ្មោះ និងកម្រិតភាសាអង់គ្លេស) និងណែនាំតម្រូវការរបស់ថ្នាក់',
     'Small vacation · Khmer New Year (6–19 April)': 'វិស្សមកាលខ្លី · បុណ្យចូលឆ្នាំខ្មែរ (៦–១៩ មេសា)',
     'Practice 1 · 2 · 3 on Day 3 · 10 · 30': 'ធ្វើលំហាត់ ១ · ២ · ៣ នៅថ្ងៃទី ៣ · ១០ · ៣០ ក្រោយមេរៀន',
-    'Review now': 'ត្រូវរំលឹកឥឡូវនេះ', 'Coming up': 'នឹងមកដល់',
     '✅ Nothing to review today.': 'ថ្ងៃនេះមិនមានអ្វីត្រូវរំលឹកទេ។',
-    '🎉 holiday · 🏫 school · 📌 our class': 'ថ្ងៃឈប់សម្រាក · សាលា · ថ្នាក់យើង',
     'Read the news ▸': 'អានព័ត៌មាន',
     '1 · Read': 'អាន', '2 · Key words and verbs': 'ពាក្យគន្លឹះ និងកិរិយាសព្ទ', '3 · Questions': 'សំណួរ', '4 · Your opinion': 'មតិរបស់អ្នក', 'Sources': 'ប្រភព',
     'Where English helps you': 'កន្លែងដែលភាសាអង់គ្លេសជួយអ្នក', 'Use your phone smart': 'ប្រើទូរស័ព្ទឱ្យឆ្លាតវៃ',
