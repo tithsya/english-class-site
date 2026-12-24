@@ -19,10 +19,10 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#262624; --surface:#30302e; --ink:#ece9e2; --muted:#a8a59c; --line:#45443f;
-  --navy:#9db8de; --navy-ink:#1f1e1d; --head:#1f1e1d; --head-ink:#ece9e2; --chip:#3a3936; --key:#ff8f80; --key-bg:#4a2b27; --ok:#86d1a4; color-scheme:dark } }
+  --navy:#8ab4f8; --navy-ink:#1f1e1d; --head:#1f1e1d; --head-ink:#ece9e2; --chip:#3a3936; --key:#ff8f80; --key-bg:#4a2b27; --ok:#86d1a4; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#262624; --surface:#30302e; --ink:#ece9e2; --muted:#a8a59c; --line:#45443f;
-  --navy:#9db8de; --navy-ink:#1f1e1d; --head:#1f1e1d; --head-ink:#ece9e2; --chip:#3a3936; --key:#ff8f80; --key-bg:#4a2b27; --ok:#86d1a4; color-scheme:dark }
+  --navy:#8ab4f8; --navy-ink:#1f1e1d; --head:#1f1e1d; --head-ink:#ece9e2; --chip:#3a3936; --key:#ff8f80; --key-bg:#4a2b27; --ok:#86d1a4; color-scheme:dark }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
@@ -232,9 +232,9 @@ details.entry.topic[open]>summary .gloss{display:none}
 #levels.nosrc [data-src],#levels.nosrc .vsep{display:none}
 
 /* ---- v3 ---- */
-:root{--kmc:#27666f}
+:root{--kmc:#1F4E8C}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--kmc:#93d5db}}
-:root[data-theme="dark"]{--kmc:#93d5db}
+:root[data-theme="dark"]{--kmc:#99b9e3}
 .search{flex-wrap:wrap}
 .search input{flex:1 1 150px}
 .search select,.search .ecsel{max-width:34%;flex:0 1 auto;padding:8px 10px}
@@ -546,7 +546,7 @@ html.mini #levels{display:none}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
 .pls li+li{margin-top:6px}
-.chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}
+.chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}button[data-say]{color:var(--navy)}button[data-say] .spk{vertical-align:-.15em}.ic.sp,.ic[data-say]{color:var(--navy);gap:3px;font-weight:700}.ic .spk,.tbtn .spk{display:block;flex:none}.ic.sp{display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 6px}
 
 /* Compact masthead: small logo + two-line title, theme switch on the right */
 .mtop{display:flex;align-items:center;gap:10px}
@@ -597,7 +597,7 @@ html.mini .bar .wrap{padding-block:5px 4px}}
       <input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search">
       <select id="topic" aria-label="Grammar view" hidden></select>
       <select id="unit" aria-label="Choose a unit" hidden></select>
-      <button id="avbtn" class="tbtn" type="button" aria-pressed="true" aria-label="Auto voice: read aloud the words you select in the lesson" hidden><span aria-hidden="true">🔊</span><span class="kms" aria-hidden="true"></span></button>
+      <button id="avbtn" class="tbtn" type="button" aria-pressed="true" aria-label="Auto voice: read aloud the words you select in the lesson" hidden><span aria-hidden="true" style="display:inline-flex"><svg class="spk" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="kms" aria-hidden="true"></span></button>
       <button id="kmbtn" class="tbtn" type="button" aria-pressed="false" aria-label="Show or hide Khmer"><span class="km">ខ្មែរ</span><span class="kms" aria-hidden="true"></span></button>
       <button id="thbtn" class="tbtn" type="button" aria-label="Switch between light and dark theme">☾</button>
     </div>
@@ -711,7 +711,7 @@ function say(t,l){try{const u=new SpeechSynthesisUtterance(plain(t).split(/ [–
 
 function tools(w,chev){
   const on=saved.has(w.toLowerCase());
-  return '<span class="tools">'+(canSpeak?'<button class="ic sp" data-say="'+esc(w)+'" data-lang="en-GB" aria-label="Listen to '+esc(w)+' in British English">&#128266; UK</button><button class="ic sp" data-say="'+esc(w)+'" data-lang="en-US" aria-label="Listen to '+esc(w)+' in American English">&#128266; US</button>':'')+
+  return '<span class="tools">'+(canSpeak?'<button class="ic sp" data-say="'+esc(w)+'" data-lang="en-GB" aria-label="Listen to '+esc(w)+' in British English"><svg class="spk" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> UK</button><button class="ic sp" data-say="'+esc(w)+'" data-lang="en-US" aria-label="Listen to '+esc(w)+' in American English"><svg class="spk" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> US</button>':'')+
     '<button class="ic'+(on?' on':'')+'" data-save="'+esc(w)+'" aria-label="Save '+esc(w)+'" aria-pressed="'+on+'">'+(on?'★':'☆')+'</button>'+(chev?'<span class="chev" aria-hidden="true"></span>':'')+'</span>';
 }
 
@@ -1338,7 +1338,7 @@ window.addEventListener('message',ev=>{
   S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:162,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:164,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
@@ -1364,7 +1364,7 @@ if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dicted
     if(!r.e){pop.innerHTML='<div class="wph"><span class="hw">'+esc(r.w)+'</span><span class="wpb"><button type="button" data-x="1" aria-label="Close">✕</button></span></div><div class="sense def">Not in this dictionary. · មិនមានក្នុងវចនានុក្រមនេះទេ</div>';return true}
     const e=r.e,ss=e.s.slice(0,3),form=norm(e.w)!==r.w;
     pop.innerHTML='<div class="wph"><span class="hw">'+esc(e.w)+'</span><span class="ipa">/'+esc(e.s[0].ipa)+'/</span>'+(fverb(e)?'<span class="tg '+(fverb(e).ir?'irr':'reg')+'">'+(fverb(e).ir?'irregular':'regular')+'</span>':'')+
-      '<span class="wpb">'+(canSpeak?'<button type="button" data-say="'+esc(e.w)+'" aria-label="Listen">&#128266;</button>':'')+'<button type="button" data-x="1" aria-label="Close">✕</button></span></div>'+
+      '<span class="wpb">'+(canSpeak?'<button type="button" data-say="'+esc(e.w)+'" aria-label="Listen"><svg class="spk" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>':'')+'<button type="button" data-x="1" aria-label="Close">✕</button></span></div>'+
       (form?'<div class="wf">“'+esc(r.w)+'” is a form of “'+esc(e.w)+'”</div>':'')+
       ss.map(x=>'<div class="sense"><span class="pos">'+esc(posName(x.pos))+'</span><span class="km">'+esc(x.km)+'</span> <span class="def">· '+words(x.d)+'</span></div>').join('')+
       (e.s.length>3?'<div class="wf">+ '+(e.s.length-3)+' more meaning'+(e.s.length-3>1?'s':'')+'</div>':'')+
