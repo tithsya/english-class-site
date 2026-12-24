@@ -6,7 +6,7 @@
 <title>EN G7-G12 Dictionary</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>if(/[?&]mini=1/.test(location.search))document.documentElement.classList.add("mini")</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanuman:wght@400;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanuman:wght@400;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one reading column like a school dictionary page. Navy masthead (school-uniform blue),
    sticky look-up bar, entries as ruled rows; red marks key language exactly as on the Language sheets. */
@@ -546,7 +546,7 @@ html.mini #levels{display:none}
 .dfn .kdraw{font-size:1.1rem;margin-top:3px!important}
 .more li .kdraw{font-size:.95rem}
 .pls li+li{margin-top:6px}
-.chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}.entry.topic{--f-display:var(--f-body);--f-km:"Noto Sans",Helvetica,Arial,"Hanuman","Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif}.entry.topic code,.entry.topic kbd,.entry.topic tt{font-family:var(--f-body)}button[data-say]{color:var(--navy)}button[data-say] .spk{vertical-align:-.15em}.ic.sp,.ic[data-say]{color:var(--navy);gap:3px;font-weight:700}.ic .spk,.tbtn .spk{display:block;flex:none}.ic.sp{display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 6px}
+.chip,.ltr,.ic{position:relative}.chip::after,.ic.sp::after{content:"";position:absolute;inset:-7px -3px}.ltr::after{content:"";position:absolute;inset:-6px -2px}.ic:not(.sp)::after{content:"";position:absolute;inset:-4px}:root .wrap,body,.entry.topic{--f-display:var(--f-body);--f-km:"Noto Sans",Helvetica,Arial,"Hanuman","Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif}.entry.topic code,.entry.topic kbd,.entry.topic tt{font-family:var(--f-body)}button[data-say]{color:var(--navy)}button[data-say] .spk{vertical-align:-.15em}.ic.sp,.ic[data-say]{color:var(--navy);gap:3px;font-weight:700}.ic .spk,.tbtn .spk{display:block;flex:none}.ic.sp{display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 6px}
 
 /* Compact masthead: small logo + two-line title, theme switch on the right */
 .mtop{display:flex;align-items:center;gap:10px}
@@ -1338,7 +1338,7 @@ window.addEventListener('message',ev=>{
   S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:170,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+window.ECDict={ver:171,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
 fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
