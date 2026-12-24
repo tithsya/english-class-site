@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 159;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 160;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1088,7 +1088,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var st = document.createElement('style');
-  st.textContent = '#ec-km{font-weight:700;white-space:nowrap}#ec-km .km{font-size:1.05em;line-height:1}#ec-km small{font-size:.66em;font-weight:700;margin-left:5px;font-family:Helvetica,Arial,sans-serif}' +
+  st.textContent = '#ec-bar #ec-km{display:inline-flex;align-items:center;justify-content:center;gap:0;box-sizing:border-box;min-height:28px;height:auto;padding:3px 9px 4px;line-height:1.6;overflow:visible;vertical-align:middle}#ec-km{font-weight:700;white-space:nowrap}#ec-km .km{font-size:1.05em;line-height:1.6;display:inline-block;padding-top:1px}#ec-km small{font-size:.66em;font-weight:700;margin-left:5px;font-family:Helvetica,Arial,sans-serif}' +
     '#ec-km[aria-pressed="true"]{background:#1F4E8C!important;color:#fff!important;border-color:#1F4E8C!important}html.ec-dark #ec-km[aria-pressed="true"]{background:#9db8de!important;color:#1f1e1d!important;border-color:#9db8de!important}';
   document.head.appendChild(st);
   var cards = [], box = null, mode = lsGet('ec_km') === 'show' ? 'show' : 'hide';
