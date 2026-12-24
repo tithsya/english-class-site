@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 165;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 166;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -606,7 +606,8 @@
     '#ec-bar .who{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;white-space:nowrap}#ec-bar .who .nm{min-width:2.5em;max-width:8em;overflow:hidden;text-overflow:ellipsis}#ec-bar .who .cl{flex:none}' +
     '#ec-bar .chip:not(:empty){flex:none;font-size:12px;background:rgba(31,78,140,.08);border-radius:10px;padding:1px 6px}' +
     '#ec-bar:has(#ec-wp:not(:empty)) #ec-pts{display:none}#ec-bar #ec-wp{cursor:pointer}' +
-    '#ec-bar .r2 span #ec-change{font-size:0;padding:2px 8px}#ec-bar .r2 span #ec-change::before{content:"✎";font-size:14px}}' +
+    '#ec-bar .r2 span #ec-change{padding:1px}}' +
+    '#ec-bar .z.av{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 2px;border-radius:16px}#ec-bar .avi{width:24px;height:24px;flex:none;border-radius:50%;background:#1F4E8C;color:#fff;font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}#ec-bar .avi.g{background:#aab4c3}' +
     '#ec-bar a{color:#1F4E8C;text-decoration:none;font-weight:600}#ec-bar button{font:inherit;border:0;background:none;color:#1F4E8C;text-decoration:underline;cursor:pointer;padding:0}' +
     '#ec-bar .ok{color:#1B7F4B;font-weight:600}#ec-bar .warn{color:#8a5a00}' +
     '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:2147483050;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
@@ -756,7 +757,7 @@
     if (profile.guest) {
       if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
       bar.innerHTML = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
-        '<div class="r2"><span>Guest<span class="warn">· not recorded</span></span><button type="button" class="z" id="ec-change">Check in</button></div>';
+        '<div class="r2"><span>Guest<span class="warn">· not recorded</span></span><button type="button" class="z av" id="ec-change" title="Check in"><span class="avi g"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff" aria-hidden="true"><circle cx="12" cy="9" r="4.2"/><path d="M4 20.5c.8-4 4-6.2 8-6.2s7.2 2.2 8 6.2z"/></svg></span>Check in</button></div>';
       document.getElementById('ec-change').onclick = function () { openModal(true); };
       zoomBtns();
       return;
@@ -766,7 +767,7 @@
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
     html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
       '<div class="r2"><span class="who" title="' + esc(who()) + ' · ID ' + esc(profile.id) + '"><b class="nm">' + esc(who()) + '</b><span class="cl"> · ' + esc(profile.cls) + '</span> &nbsp;' + note + ' &nbsp;<span id="ec-time" class="chip" title="Study time today"></span> <span id="ec-wp" class="chip" title="Website points this month" style="white-space:nowrap;font-weight:600;color:#1F4E8C"></span></span>' +
-      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z" id="ec-change">Change<span class="t"></span></button></span></div>';
+      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z av" id="ec-change" title="Change who is checked in"><span class="avi">' + esc((Array.from(String(who()).trim())[0] || '?').toUpperCase()) + '</span><span class="t">Change</span></button></span></div>';
     bar.innerHTML = html; showTime(); showPts();
     (function () { var w = document.getElementById('ec-wp'), b = document.getElementById('ec-pts'); if (w && b) w.onclick = function () { b.click(); }; })();
     document.getElementById('ec-change').onclick = function () { openModal(true); };
