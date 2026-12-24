@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 140;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 141;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -671,7 +671,7 @@
     return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(function (x) { return Math.round(x * 255); }); }
   function mapC(c, role) { var x = toHsl(c[0], c[1], c[2]), H = x[0], S = x[1], L = x[2], S2, L2;
     if (role === 'bg') { if (L >= .5) { L2 = .19 + (1 - L) * .45; S2 = Math.min(S, .6) * .15; if (S2 < .06) { H = .11; S2 = .03; } } else { L2 = Math.max(.26, Math.min(.36, L)); S2 = Math.min(S, .5); } }
-    else if (role === 'fg') { if (L >= .62) return 'rgba(' + c.join(',') + ')'; if (S < .25) { S2 = S; L2 = .88 - L * .5; } else if (S > .5 && (H < .03 || H > .97)) { H = .025; S2 = .86; L2 = .68; } else { S2 = Math.min(S, .75) * .9; L2 = .93 - L * .55; } }   // reds: a bright warm coral
+    else if (role === 'fg') { if (L >= .62) return 'rgba(' + c.join(',') + ')'; if (S < .25) { S2 = S; L2 = .88 - L * .5; } else if (S > .5 && (H < .03 || H > .97)) { H = .025; S2 = .86; L2 = .68; } else if (H > .63 && H < .86) { H = .11; S2 = .05; L2 = .78; } else { S2 = Math.min(S, .75) * .9; L2 = .93 - L * .55; } }   // reds: a bright warm coral
     else { if (L >= .5) { L2 = .19 + (1 - L) * .85; S2 = Math.min(S, .4) * .25; if (S2 < .05) { H = .11; S2 = .03; } } else { L2 = .5; S2 = S * .5; } }
     var r = toRgb(H, S2, L2); return 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',' + c[3] + ')'; }
   var CRX = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
