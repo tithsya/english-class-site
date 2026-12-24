@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 166;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 168;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -607,7 +607,7 @@
     '#ec-bar .chip:not(:empty){flex:none;font-size:12px;background:rgba(31,78,140,.08);border-radius:10px;padding:1px 6px}' +
     '#ec-bar:has(#ec-wp:not(:empty)) #ec-pts{display:none}#ec-bar #ec-wp{cursor:pointer}' +
     '#ec-bar .r2 span #ec-change{padding:1px}}' +
-    '#ec-bar .z.av{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 2px;border-radius:16px}#ec-bar .avi{width:24px;height:24px;flex:none;border-radius:50%;background:#1F4E8C;color:#fff;font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}#ec-bar .avi.g{background:#aab4c3}' +
+    '#ec-bar .z.av{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 2px;border-radius:16px}#ec-bar .avi{width:24px;height:24px;flex:none;border-radius:50%;background:#1F4E8C;color:#fff;font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}#ec-bar .avi.g{background:#aab4c3}#ec-bar .avi.emo{font-size:15px;color:inherit}#ec-bar .avi.pic{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}' +
     '#ec-bar a{color:#1F4E8C;text-decoration:none;font-weight:600}#ec-bar button{font:inherit;border:0;background:none;color:#1F4E8C;text-decoration:underline;cursor:pointer;padding:0}' +
     '#ec-bar .ok{color:#1B7F4B;font-weight:600}#ec-bar .warn{color:#8a5a00}' +
     '#ec-modal{position:fixed;inset:0;background:rgba(15,25,45,.62);z-index:2147483050;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif}' +
@@ -751,6 +751,18 @@
   var bar = null, pill = null;
   function zoomBtns() { wireBack(); var th = document.getElementById('ec-th'); if (th) th.onclick = toggleTheme; applyTheme(); var a = document.getElementById('ec-zm'), b = document.getElementById('ec-zp'); if (a) a.onclick = function () { bumpZoom(-0.1); }; if (b) b.onclick = function () { bumpZoom(0.1); }; }
   function who() { return profile.name ? profile.name : 'ID ' + profile.id; }
+  function given() { var w = String(who()).trim().split(/\s+/); return w[w.length - 1] || who(); }   // Khmer names put the family name first: keep the last word
+  // the round picture in the top bar: the avatar the student chose on the Class Wall (animal, or the photo the teacher accepted); first letter if none is saved on this phone yet
+  var AV_AN = ['🐶','🐱','🐰','🐼','🦊','🐯','🐨','🐸','🐵','🦁','🐮','🐷','🐥','🦄','🐙','🐢','🐬','🦋','🐝','🐞','🦉','🐘','🦒','🐳'];
+  var AV_CO = ['#FFD0CC','#FFDDB8','#FFF0A8','#DDF0A8','#BFEBC6','#B3EADF','#BFE3F8','#BFD0F8','#D6C4F3','#F8C6E2','#E3CDB8','#D5DAE4'];
+  function topAv() {
+    var W = null; try { W = JSON.parse(lsGet('ec_wallc_' + (profile && profile.id || '')) || 'null'); } catch (e) {}
+    var k = W && String(W.av || ''), m = k && k.match(/^a(\d+)c(\d+)$/), pm = k && k.match(/^p(\d+)$/);
+    if (pm && W.nick) { var d = lsGet('ec_ph_' + (profile.cls || '') + '_' + W.nick + '_' + pm[1]); if (d) return '<span class="avi pic" style="background:#e8eef8 url(data:image/jpeg;base64,' + d + ') center/cover"></span>'; }
+    if (m && AV_AN[+m[1] - 1]) return '<span class="avi emo" style="background:' + (AV_CO[+m[2] - 1] || AV_CO[0]) + '">' + AV_AN[+m[1] - 1] + '</span>';
+    return '<span class="avi">' + esc((Array.from(String(given()).trim())[0] || '?').toUpperCase()) + '</span>';
+  }
+  window.ECTopAv = function () { if (!profile || profile.guest) return; ['#ec-change .avi', '#ec-who .avi'].forEach(function (q) { var a = document.querySelector(q); if (a) { var t = document.createElement('span'); t.innerHTML = topAv(); a.parentNode.replaceChild(t.firstChild, a); } }); };
   function setStatus(ok, state) {
     var html;
     if (!profile) return;
@@ -766,8 +778,8 @@
       : (state === 'queued' ? '<span class="warn" title="Saved on your phone; it will be sent when you are online">⏳<span class="t"> Will send</span></span>' : '<span class="ok" title="Visit recorded today">✓<span class="t"> Recorded</span></span>');
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
     html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
-      '<div class="r2"><span class="who" title="' + esc(who()) + ' · ID ' + esc(profile.id) + '"><b class="nm">' + esc(who()) + '</b><span class="cl"> · ' + esc(profile.cls) + '</span> &nbsp;' + note + ' &nbsp;<span id="ec-time" class="chip" title="Study time today"></span> <span id="ec-wp" class="chip" title="Website points this month" style="white-space:nowrap;font-weight:600;color:#1F4E8C"></span></span>' +
-      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z av" id="ec-change" title="Change who is checked in"><span class="avi">' + esc((Array.from(String(who()).trim())[0] || '?').toUpperCase()) + '</span><span class="t">Change</span></button></span></div>';
+      '<div class="r2"><span class="who" title="' + esc(who()) + ' · ID ' + esc(profile.id) + '"><b class="nm">' + esc(given()) + '</b><span class="cl"> · ' + esc(profile.cls) + '</span> &nbsp;' + note + ' &nbsp;<span id="ec-time" class="chip" title="Study time today"></span> <span id="ec-wp" class="chip" title="Website points this month" style="white-space:nowrap;font-weight:600;color:#1F4E8C"></span></span>' +
+      '<span><button type="button" class="z" id="ec-pts">My points<span class="t"></span></button><button type="button" class="z av" id="ec-change" title="Change who is checked in">' + topAv() + '<span class="t">Change</span></button></span></div>';
     bar.innerHTML = html; showTime(); showPts();
     (function () { var w = document.getElementById('ec-wp'), b = document.getElementById('ec-pts'); if (w && b) w.onclick = function () { b.click(); }; })();
     document.getElementById('ec-change').onclick = function () { openModal(true); };
@@ -854,9 +866,9 @@
     if (n && c) { n.value = profile.name || ('ID ' + profile.id); c.value = profile.cls; n.readOnly = c.readOnly = true;
       n.classList.add('ec-hidefld'); c.classList.add('ec-hidefld');        // filled in already: one small line instead of two grey boxes (still sent, still printed)
       if (!document.getElementById('ec-who')) {
-        var w = document.createElement('span'); w.id = 'ec-who'; w.textContent = 'Signed in as ' + n.value + ', ' + c.value;
+        var w = document.createElement('span'); w.id = 'ec-who'; w.innerHTML = (typeof topAv === 'function' ? topAv() : '') + '<span>Signed in as ' + esc(n.value) + ', ' + esc(c.value) + '</span>';
         n.parentNode.insertBefore(w, n);
-        var st = document.createElement('style'); st.textContent = '@media screen{.ec-hidefld{display:none!important}}#ec-who{align-self:center;font-size:14px;color:#5b6478;margin-right:8px;white-space:nowrap}@media print{#ec-who{display:none}}';
+        var st = document.createElement('style'); st.textContent = '@media screen{.ec-hidefld{display:none!important}}#ec-who{align-self:center;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#5b6478;margin-right:8px;white-space:nowrap}#ec-who .avi{width:24px;height:24px;flex:none;border-radius:50%;background:#1F4E8C;color:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}#ec-who .avi.emo{font-size:15px}@media print{#ec-who{display:none}}';
         document.head.appendChild(st);
       }
     }

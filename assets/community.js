@@ -268,7 +268,7 @@
           show('<div class="card"><b>' + esc(errText(r)) + '</b><br><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); return;
         }
         var typing = $('#cw-nick', root) && $('#cw-nick', root).value;
-        W = r; try { EC.lsSet(cacheKey(), JSON.stringify(r)); } catch (e) {}
+        W = r; try { EC.lsSet(cacheKey(), JSON.stringify(r)); } catch (e) {} if (window.ECTopAv) ECTopAv();
         if (!typing) render();
       }).catch(function () { if (W && W.stale) return; show('<div class="card"><b>Cannot reach the server.</b><div class="sub">Check your internet, then try again.</div><button type="button" class="ghost" data-act="retry" style="margin-top:8px">Try again</button></div>'); });
     }
@@ -476,7 +476,7 @@
       var m = $('#cw-nm', root), btn = $('#cw-ns', root); btn.disabled = true; setMsg(m, 'Saving…');
       EC.api('av_set', { av: avKey() }).then(function (r) {
         btn.disabled = false;
-        if (r && r.ok) { W.av = r.av; AVS.set = false; (W.posts || []).forEach(function (p) { if (p.own) p.a = r.av; }); try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {} render(); load(true); return; }
+        if (r && r.ok) { W.av = r.av; AVS.set = false; (W.posts || []).forEach(function (p) { if (p.own) p.a = r.av; }); try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {} if (window.ECTopAv) ECTopAv(); render(); load(true); return; }
         if (needLogin(r)) { show(loginBox(r.error)); return; }
         setMsg(m, NICK_MSG[r && r.error] || errText(r), 'bad');
       }).catch(function () { btn.disabled = false; setMsg(m, 'Cannot reach the server. Try again.', 'bad'); });
@@ -493,7 +493,7 @@
       EC.api('nick_set', { nick: v, av: avKey() }).then(function (r) {
         btn.disabled = false;
         if (r && r.ok) {
-          W.nick = r.nick; W.av = r.av || avKey(); AVS.set = false; W.nleft = r.left || 0; W.nuntil = r.until || 0; try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {}
+          W.nick = r.nick; W.av = r.av || avKey(); AVS.set = false; W.nleft = r.left || 0; W.nuntil = r.until || 0; try { EC.lsSet(cacheKey(), JSON.stringify(W)); } catch (e) {} if (window.ECTopAv) ECTopAv();
           if (AVS.photo) { var ph0 = AVS.photo; AVS.photo = ''; AVS.pv = ''; EC.api('ph_set', { img: ph0 }).then(function (rr) { if (rr && rr.ok) { W.ph = 'Waiting'; render(); } }).catch(function () {}); }
           render();                                                    // no waiting: show the wall with the new name, refresh quietly
           load(true); return;
