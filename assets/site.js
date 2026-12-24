@@ -485,7 +485,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 178;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 179;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1424,6 +1424,8 @@
     'Check in to write your answer and read your classmates’ answers.': 'ចុះឈ្មោះចូល (Check in) ដើម្បីសរសេរចម្លើយ និងអានចម្លើយរបស់មិត្តរួមថ្នាក់។',
     'The English is simplified for classroom use. Numbers are as reported by these sources.': 'ភាសាអង់គ្លេសត្រូវបានសម្រួលសម្រាប់ប្រើក្នុងថ្នាក់។ តួលេខយកតាមប្រភពទាំងនេះ។',
     'Do you think English can help you get a job? Write about your future job.': 'តើអ្នកគិតថាភាសាអង់គ្លេសអាចជួយអ្នកឱ្យរកការងារបានទេ? សរសេរអំពីការងារនាពេលអនាគតរបស់អ្នក។',
+    'More grades and units will be added during the year.': 'ថ្នាក់ និងមេរៀនផ្សេងទៀតនឹងត្រូវបន្ថែមក្នុងឆ្នាំសិក្សានេះ។',
+    'How many English lessons do you have each week?': 'តើអ្នករៀនភាសាអង់គ្លេសប៉ុន្មានដងក្នុងមួយសប្តាហ៍?',
     'How many hours a day do you use your phone? Is it too much?': 'តើអ្នកប្រើទូរស័ព្ទប៉ុន្មានម៉ោងក្នុងមួយថ្ងៃ? តើវាច្រើនពេកទេ?',
     'How many hours a day do you use your phone? Is it too much? Should Cambodia have an age limit for social media?': 'តើអ្នកប្រើទូរស័ព្ទប៉ុន្មានម៉ោងក្នុងមួយថ្ងៃ? តើវាច្រើនពេកទេ? តើកម្ពុជាគួរកំណត់អាយុសម្រាប់ប្រើបណ្ដាញសង្គមទេ?'
   };
@@ -1434,8 +1436,26 @@
   ];
   function km(t) { if (M[t]) return M[t]; for (var i = 0; i < R.length; i++) if (R[i][0].test(t)) return t.replace(R[i][0], R[i][1]); return ''; }
   function own(el) { var t = ''; [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 3) t += n.nodeValue; }); return t.replace(/\s+/g, ' ').trim(); }
-  var SEL = '#ec-cont p.hint, #ec-cont li.nt, #ec-cont .sub, #ec-cont h3 small, #ec-cont .tx2, #ec-cont .go2, h2, h2 small, p.note, div.note, section > p';
+  var SEL = '#ec-cont p.hint, #ec-cont li.nt, #ec-cont .sub, #ec-cont h3 small, #ec-cont .tx2, #ec-cont .go2, h2, h2 small, p.note, div.note, section > p, .wrap p, .wrap b';
+  // short headings, buttons and labels: the Khmer takes the place of the English while the switch is ON
+  var KD = '០១២៣៤៥៦៧៨៩'; function kn(v) { return String(v).replace(/\d/g, function (c) { return KD.charAt(+c); }); }
+  var SWM = { 'Choose your grade': 'ជ្រើសរើសថ្នាក់របស់អ្នក', '📚 Lessons · Practice · Homework': '📚 មេរៀន · លំហាត់ · កិច្ចការផ្ទះ',
+    '3 sessions a week': '៣ ដងក្នុងមួយសប្តាហ៍', '2 sessions a week': '២ ដងក្នុងមួយសប្តាហ៍', 'Units A · B · C': 'មេរៀន A · B · C', 'Units AB · BC': 'មេរៀន AB · BC',
+    'Unit Notes': 'កំណត់ត្រាមេរៀន', 'Grade 7': 'ថ្នាក់ទី៧', 'Grade 9': 'ថ្នាក់ទី៩' };
+  var SWR = [[/^Practice (\d)$/, function (m) { return 'លំហាត់ទី ' + kn(m[1]); }],
+    [/^Unit (\d+)([A-C]{0,2})$/, function (m) { return 'មេរៀនទី ' + kn(m[1]) + m[2]; }],
+    [/^Chapter (\d+) · (.+)$/, function (m) { return 'ជំពូកទី ' + kn(m[1]) + ' · ' + m[2]; }]];
+  function swKm(t) { if (SWM[t]) return SWM[t]; for (var i = 0; i < SWR.length; i++) { var m = t.match(SWR[i][0]); if (m) return SWR[i][1](m); } return ''; }
+  function swapPass() {
+    if (/(^|\/)dictionary\.html$/.test(location.pathname)) return;
+    var w = document.createTreeWalker(document.body, 4), n, L = [];
+    while ((n = w.nextNode())) { var t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (!t || t.length > 60) continue; var p = n.parentNode;
+      if (!p || p.closest('#ec-bar, #ec-mini, .lesson, #app, .eno, .kmo, script, style, textarea, #ec-modal, #test-banner')) continue; var k = swKm(t); if (k) L.push([n, k]); }
+    L.forEach(function (x) { var n = x[0], f = document.createDocumentFragment(), a = document.createElement('span'), b = document.createElement('span');
+      a.className = 'eno'; a.textContent = n.nodeValue; b.className = 'kmo'; b.textContent = x[1]; f.appendChild(a); f.appendChild(b); n.parentNode.replaceChild(f, n); });
+  }
   function run() {
+    swapPass();
     [].forEach.call(document.querySelectorAll(SEL), function (el) {
       if (el.getAttribute('data-kmd') || el.closest('#ec-bar, #ec-mini, .lesson, #app')) return;
       var t = own(el), k = t && km(t); if (!k) return;
