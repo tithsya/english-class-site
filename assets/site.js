@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 154;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 155;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -840,7 +840,15 @@
   function prefill() {
     if (!profile || profile.guest) return;
     var n = document.getElementById('name'), c = document.getElementById('cls');
-    if (n && c) { n.value = profile.name || ('ID ' + profile.id); c.value = profile.cls; n.readOnly = c.readOnly = true; }
+    if (n && c) { n.value = profile.name || ('ID ' + profile.id); c.value = profile.cls; n.readOnly = c.readOnly = true;
+      n.classList.add('ec-hidefld'); c.classList.add('ec-hidefld');        // filled in already: one small line instead of two grey boxes (still sent, still printed)
+      if (!document.getElementById('ec-who')) {
+        var w = document.createElement('span'); w.id = 'ec-who'; w.textContent = 'Signed in as ' + n.value + ', ' + c.value;
+        n.parentNode.insertBefore(w, n);
+        var st = document.createElement('style'); st.textContent = '@media screen{.ec-hidefld{display:none!important}}#ec-who{align-self:center;font-size:14px;color:#5b6478;margin-right:8px;white-space:nowrap}@media print{#ec-who{display:none}}';
+        document.head.appendChild(st);
+      }
+    }
   }
   function hookPractice() {
     var btn = document.getElementById('check');
