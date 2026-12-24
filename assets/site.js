@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 157;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 158;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1291,6 +1291,56 @@
     st.textContent = 'header > h1[data-short]{margin-bottom:0}header > p.ec-chap{font-size:14px;color:#6b7488;font-weight:700;margin:2px 0 0}' +
       'p.noprint.ec-inst{display:flex;gap:8px;align-items:flex-start;background:#FFF7DC;border:1.5px solid #e6a23c;border-radius:10px;padding:8px 12px;margin:8px 0 10px!important;font-size:15px!important;color:#1d2433;font-weight:600}p.noprint.ec-inst::before{content:"✍️";flex:none;font-size:18px;line-height:1.2}';
     document.head.appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* TRY (Dec 24): practice and homework exercises look like a tidy online test. Each question is a numbered card,
+   gaps are tighter, choices are bigger to tap, and a small line shows "3 of 10 answered".
+   To roll back, delete this whole block. Marking, scores and printing are not touched. */
+(function () {
+  if (!/\/g\d+\/(practice\d+|homework)-unit[^/]*\.html/.test(location.pathname)) return;
+  var css = '@media screen{' +
+    '#app section{padding:12px 12px 6px;margin:10px 0}#app h2{margin:0 0 6px}#app .box{margin:2px 0 8px}#app .text{margin-bottom:8px}' +
+    '#app .it{position:relative;margin:0 0 8px;padding:10px 12px 10px 46px;background:#fafcff;border:1px solid #dde5f0;border-radius:10px}' +
+    '#app .it.ok{background:#e6f5ec;border-color:#9fd3b4}#app .it.bad{background:#fdecea;border-color:#f0b4ae}' +
+    '#app .it .ec-no{position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;background:#1F4E8C;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}' +
+    '#app .it .q{margin-right:0;line-height:1.9}' +
+    '#app .it .ecsel,#app .it input[type=text]{min-height:40px;font-size:16px;vertical-align:middle}' +
+    '#app .it label.opt{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 0 0;padding:7px 14px;border:1.5px solid #c9d4e5;border-radius:20px;background:#fff;cursor:pointer;min-height:40px}' +
+    '#app .it label.opt:has(input:checked){border-color:#1F4E8C;background:#EAF1FB;font-weight:700}' +
+    '#app .it .tok{padding:7px 12px;min-height:38px}#app .it .fb{margin-top:4px}' +
+    '#ec-prog{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dde5f0;border-radius:10px;padding:6px 12px;margin:0 0 8px;font-size:14px;font-weight:700;color:#1F4E8C}' +
+    '#ec-prog .tr{flex:1;height:6px;border-radius:3px;background:#e3e9f2;overflow:hidden}#ec-prog .tr i{display:block;height:100%;width:0;background:#1F4E8C;transition:width .2s}' +
+    '@media (max-width:560px){#app section{padding:10px 8px 4px}#app .it{padding:9px 10px 9px 42px}#app .it .ec-no{left:8px}}' +
+    '}@media print{#ec-prog{display:none}}';
+  function run() {
+    var app = document.getElementById('app'); if (!app || app.getAttribute('data-try')) return;
+    var its = app.querySelectorAll('.it'); if (!its.length) return setTimeout(run, 200);
+    app.setAttribute('data-try', '1');
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    [].forEach.call(its, function (d) {                                  // the "(1)" at the start becomes a round number badge
+      var q = d.querySelector('.q'), no = '', t = q && q.firstChild;
+      if (t && t.nodeType === 3) { var m = t.nodeValue.match(/^\((\d+)\)\s*/); if (m) { no = m[1]; t.nodeValue = t.nodeValue.slice(m[0].length); } }
+      if (!no) { var sib = [].filter.call(d.parentNode.children, function (x) { return x.classList.contains('it'); }); no = String(sib.indexOf(d) + 1); }
+      var b = document.createElement('span'); b.className = 'ec-no'; b.textContent = no; d.insertBefore(b, d.firstChild);
+    });
+    var pg = document.createElement('div'); pg.id = 'ec-prog'; pg.innerHTML = '<span class="t"></span><span class="tr"><i></i></span>';
+    app.parentNode.insertBefore(pg, app);
+    function done(d) {                                                   // answered? (questions the page marks by itself)
+      var s = d.querySelector('select'); if (s) return !!s.value;
+      var r = d.querySelectorAll('input[type=radio]'); if (r.length) return !!d.querySelector('input[type=radio]:checked');
+      var b = d.querySelector('.built'); if (b) return !!b.textContent.trim();
+      var x = d.querySelector('input[type=text]'); if (x) return !!x.value.trim();
+      return null;
+    }
+    function upd() {
+      var n = 0, a = 0; [].forEach.call(app.querySelectorAll('.it'), function (d) { var v = done(d); if (v === null) return; n++; if (v) a++; });
+      pg.querySelector('.t').textContent = a + ' of ' + n + ' answered';
+      pg.querySelector('.tr i').style.width = (n ? Math.round(a * 100 / n) : 0) + '%';
+    }
+    ['change', 'input', 'click'].forEach(function (e) { document.addEventListener(e, function () { setTimeout(upd, 30); }, true); });
+    setInterval(upd, 1000); upd();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
