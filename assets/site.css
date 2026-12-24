@@ -197,4 +197,5 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .lesson table:has(col:nth-child(5)) td:nth-child(5){grid-column:1/-1;grid-row:2;text-align:left;font-size:.95em}
 .lesson table:has(col:nth-child(5)) td:nth-child(4){grid-row:3}
 .lesson .cards.ph .c{display:block}
-.lesson .cards.ph .k{display:block;text-align:left;margin:2px 0 0;font-size:.95em}
+.lesson .cards.ph .k{text-align:left;margin:2px 0 0;font-size:.95em}
+.lesson .cards.ph .c:not(.kx) .k,.lesson.ec-editing .cards.ph .k{display:block}
