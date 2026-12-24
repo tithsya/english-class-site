@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 160;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 161;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1310,7 +1310,8 @@
     '#app .it label.opt{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 0 0;padding:7px 14px;border:1.5px solid #c9d4e5;border-radius:20px;background:#fff;cursor:pointer;min-height:40px}' +
     '#app .it label.opt:has(input:checked){border-color:#1F4E8C;background:#EAF1FB;font-weight:700}' +
     '#app .it .tok{padding:7px 12px;min-height:38px}#app .it .fb{margin-top:4px}' +
-    '#ec-prog{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dde5f0;border-radius:10px;padding:6px 12px;margin:0 0 8px;font-size:14px;font-weight:700;color:#1F4E8C}' +
+    '#ec-prog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 20px));z-index:9997;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #c9d4e5;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700;color:#1F4E8C;box-shadow:0 2px 10px rgba(0,0,0,.12)}' +
+    'body.ec-has-dock #ec-prog{bottom:calc(54px + env(safe-area-inset-bottom))}body{padding-bottom:60px}body.ec-has-dock{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}' +
     '#ec-prog .tr{flex:1;height:6px;border-radius:3px;background:#e3e9f2;overflow:hidden}#ec-prog .tr i{display:block;height:100%;width:0;background:#1F4E8C;transition:width .2s}' +
     '@media (max-width:560px){#app section{padding:10px 8px 4px}#app .it{padding:9px 10px 9px 42px}#app .it .ec-no{left:8px}}' +
     '}@media print{#ec-prog{display:none}}';
