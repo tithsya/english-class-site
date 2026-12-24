@@ -1,8 +1,8 @@
 /* Offline cache: pages try the network first (so your updates show), everything else is
    served from the phone's cache first. The dictionary (7 MB) is kept in its own cache, 'ec-dict',
    and is downloaded again only when site.js asks for a new dictionary version (?dv=…). */
-var CACHE = 'ec-v169', DCACHE = 'ec-dict';
-var DV = '169';   // the dictionary's version: keep the same as DICT_V in assets/site.js. A link to dictionary.html without ?dv= gets this version too.
+var CACHE = 'ec-v170', DCACHE = 'ec-dict';
+var DV = '170';   // the dictionary's version: keep the same as DICT_V in assets/site.js. A link to dictionary.html without ?dv= gets this version too.
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(['./', 'index.html', 'assets/site.js', 'assets/config.js', 'assets/site.css', 'assets/dictedit.js', 'assets/outline.js', 'assets/km.js', 'assets/community.js', 'wall.html', 'assets/fonts/siemreap-khmer-400-normal.woff2'].map(function (u) { return new Request(u, { cache: 'reload' }); })).catch(function () {});
