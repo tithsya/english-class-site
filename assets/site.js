@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 145;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 146;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -671,7 +671,7 @@
     return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(function (x) { return Math.round(x * 255); }); }
   function mapC(c, role) { var x = toHsl(c[0], c[1], c[2]), H = x[0], S = x[1], L = x[2], S2, L2;
     if (role === 'bg') { if (L >= .5) { L2 = .19 + (1 - L) * .45; S2 = Math.min(S, .6) * .15; if (S2 < .06) { H = .11; S2 = .03; } } else { L2 = Math.max(.26, Math.min(.36, L)); S2 = Math.min(S, .5); } }
-    else if (role === 'fg') { if (L >= .62) return 'rgba(' + c.join(',') + ')'; if (S < .25) { S2 = S; L2 = .88 - L * .5; } else if (S > .5 && (H < .03 || H > .97)) { H = .04; S2 = .9; L2 = .74; } else if (H > .63 && H < .86) { H = .11; S2 = .05; L2 = .78; } else { S2 = Math.min(S, .75) * .9; L2 = .93 - L * .55; } }   // reds: a bright warm coral
+    else if (role === 'fg') { if (L >= .62) return 'rgba(' + c.join(',') + ')'; if (S < .25) { S2 = S; L2 = .88 - L * .5; } else if (S > .5 && (H < .03 || H > .97)) { H = .025; S2 = .86; L2 = .68; } else if (H > .63 && H < .86) { H = .11; S2 = .05; L2 = .78; } else { S2 = Math.min(S, .75) * .9; L2 = .93 - L * .55; } }   // reds: a bright warm coral
     else { if (L >= .5) { L2 = .19 + (1 - L) * .85; S2 = Math.min(S, .4) * .25; if (S2 < .05) { H = .11; S2 = .03; } } else { L2 = .5; S2 = S * .5; } }
     var r = toRgb(H, S2, L2); return 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',' + c[3] + ')'; }
   var CRX = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
@@ -698,13 +698,13 @@
   function buildDark() { RS = null; var css = DP + '{color-scheme:dark}' + DP + ' img{filter:brightness(.92)}';
     for (var i = 0; i < document.styleSheets.length; i++) { var sh = document.styleSheets[i]; if (sh.ownerNode === dst) continue; var rs; try { rs = sh.cssRules; } catch (e) { continue; } if (!rs) continue;
       for (var j = 0; j < rs.length; j++) { try { css += twin(rs[j]); } catch (e) {} } }
-    css += DP + ' body{background:#262624!important}' + DP + ' .lesson h2{border-left:3px solid #ff6b6b!important;padding-left:8px}' + DP + ' .lesson h1 span,' + DP + ' .lesson .kicker span{text-decoration-color:#ff6b6b!important}'; dst.textContent = css; if (!dst.parentNode) document.head.appendChild(dst); lastN = document.styleSheets.length; }
+    css += DP + ' body{background:#262624!important}' + DP + ' .lesson h2{border-left:3px solid #8ab4f8!important;padding-left:8px}' + DP + ' .lesson h1 span,' + DP + ' .lesson .kicker span{text-decoration-color:#8ab4f8!important}'; dst.textContent = css; if (!dst.parentNode) document.head.appendChild(dst); lastN = document.styleSheets.length; }
   /* colours written straight into the lesson pages (style="color:#333399") */
   function inlineDark(root) { var on = document.documentElement.classList.contains('ec-dark') && !isDic;
     var els = (root || document).querySelectorAll ? (root || document).querySelectorAll('[style]') : []; if (root && root.getAttribute && root.getAttribute('style') !== null) els = [root].concat([].slice.call(els));
     [].forEach.call(els, function (el) { if (el.closest && el.closest('#ec-mini')) return;
       if (on) { if (el.hasAttribute('data-ecl')) return; var st = el.getAttribute('style') || '', out = st, ch = false;
-        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), hd = el.closest('h1,h2,h3,h4,.kicker'), mm = /^background/i.test(prop) && hd ? 'transparent' : /^color$/i.test(prop.trim()) && hd && el.closest('.lesson') ? '#ff6b6b' : mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
+        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), hd = el.closest('h1,h2,h3,h4,.kicker'), mm = /^background/i.test(prop) && hd ? 'transparent' : /^color$/i.test(prop.trim()) && hd && el.closest('.lesson') ? '#8ab4f8' : mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
         if (ch) { el.setAttribute('data-ecl', st); el.setAttribute('style', out); } }
       else if (el.hasAttribute('data-ecl')) { el.setAttribute('style', el.getAttribute('data-ecl')); el.removeAttribute('data-ecl'); } }); }
   var reb = null; function soon() { clearTimeout(reb); reb = setTimeout(function () { if (document.styleSheets.length !== lastN) buildDark(); inlineDark(); }, 250); }
