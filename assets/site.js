@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 152;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 153;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -704,7 +704,7 @@
     var els = (root || document).querySelectorAll ? (root || document).querySelectorAll('[style]') : []; if (root && root.getAttribute && root.getAttribute('style') !== null) els = [root].concat([].slice.call(els));
     [].forEach.call(els, function (el) { if (el.closest && el.closest('#ec-mini')) return;
       if (on) { if (el.hasAttribute('data-ecl')) return; var st = el.getAttribute('style') || '', out = st, ch = false;
-        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), hd = el.closest('h1,h2,h3,h4,.kicker'), mm = /^background/i.test(prop) && hd ? 'transparent' : /^color$/i.test(prop.trim()) && hd && el.closest('.lesson') ? '#8ab4f8' : mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
+        out = st.replace(/(^|;)\s*([a-z-]+)\s*:\s*([^;]*)/gi, function (m, a, prop, val) { var imp = /!important/i.test(val), v = val.replace(/!important/i, '').trim(), hd = el.closest('h1,h2,h3,h4,.kicker'), mm = /^background/i.test(prop) && hd ? 'transparent' : /^color$/i.test(prop.trim()) && hd && el.closest('.lesson') ? (el.closest('.kicker') ? 'rgba(178,175,168,1)' : '#8ab4f8') : mapDecl(prop, v); if (!mm) return m; ch = true; return a + prop + ':' + mm + (imp ? '!important' : ''); });
         if (ch) { el.setAttribute('data-ecl', st); el.setAttribute('style', out); } }
       else if (el.hasAttribute('data-ecl')) { el.setAttribute('style', el.getAttribute('data-ecl')); el.removeAttribute('data-ecl'); } }); }
   var reb = null; function soon() { clearTimeout(reb); reb = setTimeout(function () { if (document.styleSheets.length !== lastN) buildDark(); inlineDark(); }, 250); }

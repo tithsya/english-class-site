@@ -203,3 +203,8 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .lesson:not(.ec-editing) .gh2.kx .g2{display:none}
 /* Unit Notes: no ខ្មែរ button on each bar; tap the bar */
 .kmh .bar .kbtn{display:none!important}.kmh .bar{cursor:pointer}
+/* chapter line: about the size of I. Purposes, softer colour, sits right on the unit title */
+.lesson .kicker{font-size:17px!important;line-height:1.3;margin:0 0 2px!important;letter-spacing:0}
+.lesson .kicker span{color:var(--muted)!important;text-decoration:none!important;font-weight:700}
+.lesson .kicker+h1{margin-top:0}
+.lesson h1 span{text-decoration:none!important}
