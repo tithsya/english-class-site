@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 158;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 159;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1288,7 +1288,7 @@
     if (ins && after) { ins.classList.add('ec-inst'); after.parentNode.insertBefore(ins, after.nextSibling); after = ins; }
     if (bar && after) after.parentNode.insertBefore(bar, after.nextSibling);
     var st = document.createElement('style');
-    st.textContent = 'header > h1[data-short]{margin-bottom:0}header > p.ec-chap{font-size:14px;color:#6b7488;font-weight:700;margin:2px 0 0}' +
+    st.textContent = 'header > h1[data-short]{margin-bottom:0}header > p.ec-chap{font-size:14px;color:#6b7488;font-weight:700;margin:2px 0 0}html:not(.ec-dark) header > p.ec-chap{color:#d3e0f2;opacity:1}' +
       'p.noprint.ec-inst{display:flex;gap:8px;align-items:flex-start;background:#FFF7DC;border:1.5px solid #e6a23c;border-radius:10px;padding:8px 12px;margin:8px 0 10px!important;font-size:15px!important;color:#1d2433;font-weight:600}p.noprint.ec-inst::before{content:"✍️";flex:none;font-size:18px;line-height:1.2}';
     document.head.appendChild(st);
   }
