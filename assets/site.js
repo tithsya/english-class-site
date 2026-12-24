@@ -485,7 +485,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 180;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 181;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1443,12 +1443,11 @@
   var SEL = '#ec-cont p.hint, #ec-cont li.nt, #ec-cont .sub, #ec-cont h3 small, #ec-cont .tx2, #ec-cont .go2, h2, h2 small, p.note, div.note, section > p, .wrap p, .wrap b';
   // short headings, buttons and labels: the Khmer takes the place of the English while the switch is ON
   var KD = '០១២៣៤៥៦៧៨៩'; function kn(v) { return String(v).replace(/\d/g, function (c) { return KD.charAt(+c); }); }
-  var SWM = { 'Choose your grade': 'ជ្រើសរើសថ្នាក់របស់អ្នក', '📚 Lessons · Practice · Homework': '📚 មេរៀន · លំហាត់ · កិច្ចការផ្ទះ',
+  // key English words (Grade, Chapter, Unit, Lesson, Practice, Homework, Unit Notes) stay English; only instructions and descriptions get Khmer (Dec 24)
+  var SWM = { 'Choose your grade': 'ជ្រើសរើសថ្នាក់របស់អ្នក',
     '3 sessions a week': '៣ ដងក្នុងមួយសប្តាហ៍', '2 sessions a week': '២ ដងក្នុងមួយសប្តាហ៍', 'Units A · B · C': 'មេរៀន A · B · C', 'Units AB · BC': 'មេរៀន AB · BC',
-    'Unit Notes': 'កំណត់ត្រាមេរៀន', 'Grade 7': 'ថ្នាក់ទី៧', 'Grade 9': 'ថ្នាក់ទី៩' };
-  var SWR = [[/^Practice (\d)$/, function (m) { return 'លំហាត់ទី ' + kn(m[1]); }],
-    [/^Unit (\d+)([A-C]{0,2})$/, function (m) { return 'មេរៀនទី ' + kn(m[1]) + m[2]; }],
-    [/^Chapter (\d+) · (.+)$/, function (m) { return 'ជំពូកទី ' + kn(m[1]) + ' · ' + m[2]; }]];
+};
+  var SWR = [[/^Day (\d+)$/, function (m) { return 'ថ្ងៃទី ' + kn(m[1]); }]];
   function swKm(t) { if (SWM[t]) return SWM[t]; for (var i = 0; i < SWR.length; i++) { var m = t.match(SWR[i][0]); if (m) return SWR[i][1](m); } return ''; }
   function swapPass() {
     if (/(^|\/)dictionary\.html$/.test(location.pathname)) return;

@@ -218,3 +218,5 @@ html:not(.ec-kmon) .kmo:not(.on){display:none}
 html:not(.ec-kmon) .kh:not(.on){display:none!important}
 html:not(.ec-kmon) td.khc:not(.on){color:transparent!important}tr:has(td.khc){cursor:pointer}
 html.ec-kmon .eno{display:none}
+/* grade pages: the small description under each step is Khmer while the switch is ON; the step names stay English */
+html.ec-kmon .st.s1::after{content:"ចាប់ផ្តើមនៅទីនេះ"}html.ec-kmon .st.s3::after{content:"ធ្វើនៅផ្ទះ"}html.ec-kmon .st.sw::after{content:"ចម្លងកំណត់ត្រានេះនៅផ្ទះ"}html.ec-kmon .st.sx::after{content:"ត្រូវការលំហាត់បន្ថែម? បោះពុម្ព ហើយចម្លង"}
