@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 168;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 169;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1120,10 +1120,11 @@
     if (window.ecKmSync) window.ecKmSync(m);
     cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
     [].forEach.call(document.querySelectorAll('.kmh .kbtn'), function (k) { k.closest('.kmh').classList.toggle('show', m === 'show'); });   // Unit Notes sections
+    var hx = document.querySelector('.pts #kmx'); if (hx) hx.hidden = m !== 'show';                       // home page points box
     var b = document.getElementById('ec-km');
     if (b) { b.setAttribute('aria-pressed', m === 'show' ? 'true' : 'false'); b.querySelector('small').textContent = m === 'show' ? 'ON' : 'OFF'; }
   }
-  function wanted() { return cards.length || document.querySelector('.kmc, .kmh .kbtn'); }
+  function wanted() { return cards.length || document.querySelector('.kmc, .kmh .kbtn, .pts #kmx'); }
   function place() {
     if (document.getElementById('ec-km') || !wanted()) return;
     var th = document.getElementById('ec-th') || document.getElementById('ec-zm'); if (!th) return;
