@@ -211,3 +211,10 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 /* Khmer under a flex heading or line (practice section titles), lined up under the English, not beside it */
 h2.kmhd{flex-wrap:wrap}h2.kmhd>.kmt{flex:0 0 100%;margin:2px 0 0!important;font-size:15px;font-weight:400}
 #app h2.kmhd>.kmt{padding-left:38px}
+
+/* Khmer on buttons and banners follows the top-bar switch */
+small[data-km]:empty{display:none}
+html:not(.ec-kmon) .kmo:not(.on){display:none}
+html:not(.ec-kmon) .kh:not(.on){display:none!important}
+html:not(.ec-kmon) td.khc:not(.on){color:transparent!important}tr:has(td.khc){cursor:pointer}
+html.ec-kmon .eno{display:none}

@@ -189,7 +189,7 @@
      CLASS WALL
      ====================================================================== */
   var TOPICS = [['😀 My day', 'Today I '], ['👨‍👩‍👧 My family', 'In my family, '], ['⚽ My hobby', 'I like '], ['🍜 Food', 'My favourite food is '], ['🎵 Music', 'I like listening to '], ['📚 I learned', 'Today I learned '], ['🤝 Advice', 'Can you help me? '], ['🎉 Good news', 'I am happy because ']];
-  var RX = [['clap', '👏', 'Great sentence', 'Clap'], ['star', '❤️', 'Love it', 'Love'], ['me', '😆', 'Fun!', 'Funny'], ['idea', '💡', 'Good idea!', 'Idea'], ['well', '🎉', 'Well done!', 'Party'], ['wow', '😮', 'Wow!', 'Wow'], ['hug', '🤗', 'Sending a hug', 'Hug']];   // [key, emoji, tooltip, word under the emoji]
+  var RX = [['clap', '👏', 'Great sentence', 'Clap', 'ទះដៃ'], ['star', '❤️', 'Love it', 'Love', 'ស្រលាញ់'], ['me', '😆', 'Fun!', 'Funny', 'សើច'], ['idea', '💡', 'Good idea!', 'Idea', 'គំនិតល្អ'], ['well', '🎉', 'Well done!', 'Party', 'អបអរ'], ['wow', '😮', 'Wow!', 'Wow', 'អស្ចារ្យ'], ['hug', '🤗', 'Sending a hug', 'Hug', 'ឱប']];   // [key, emoji, tooltip, word under the emoji]
   var ANIMALS = ['🐶','🐱','🐰','🐼','🦊','🐯','🐨','🐸','🐵','🦁','🐮','🐷','🐥','🦄','🐙','🐢','🐬','🦋','🐝','🐞','🦉','🐘','🦒','🐳'];
   var COLORS = ['#FFD0CC','#FFDDB8','#FFF0A8','#DDF0A8','#BFEBC6','#B3EADF','#BFE3F8','#BFD0F8','#D6C4F3','#F8C6E2','#E3CDB8','#D5DAE4'];
   function avParse(k) { var m = String(k || '').match(/^a(\d+)c(\d+)$/); return m ? { n: +m[1], c: +m[2] } : null; }
@@ -303,7 +303,7 @@
       if (!p.own) {
         var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
         mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-act="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : IC.smile + '<span>React</span>') + '</button>' +
-          '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small>' + r[3] + '</small></button>'; }).join('') + '</div></div>';
+          '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small><span class="eno">' + r[3] + '</span><span class="kmo">' + r[4] + '</span></small></button>'; }).join('') + '</div></div>';
       } else mine = '<span></span>';
       var sum = total ? '<button type="button" class="rxs" data-act="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
       return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
@@ -598,7 +598,7 @@
       if (!p.own && p.id) {
         var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
         mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-nw="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : SMILE + '<span>React</span>') + '</button>' +
-          '<div class="rxpop" id="nrp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-nw="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small>' + r[3] + '</small></button>'; }).join('') + '</div></div>';
+          '<div class="rxpop" id="nrp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-nw="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small><span class="eno">' + r[3] + '</span><span class="kmo">' + r[4] + '</span></small></button>'; }).join('') + '</div></div>';
       }
       var sum = total ? '<button type="button" class="rxs" data-nw="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
       return '<div class="post' + (p.own ? ' mine' : '') + '" id="np-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +

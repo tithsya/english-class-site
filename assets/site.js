@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 173;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 176;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1121,10 +1121,12 @@
     cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
     [].forEach.call(document.querySelectorAll('.kmh .kbtn'), function (k) { k.closest('.kmh').classList.toggle('show', m === 'show'); });   // Unit Notes sections
     var hx = document.querySelector('.pts #kmx'); if (hx) hx.hidden = m !== 'show';                       // home page points box
+    document.documentElement.classList.toggle('ec-kmon', m === 'show'); [].forEach.call(document.querySelectorAll('.kh.on, .khc.on, .kmo.on'), function (e) { e.classList.remove('on'); });                               // buttons and banners: English when OFF, Khmer when ON
+    [].forEach.call(document.querySelectorAll('[data-km]'), function (e) { if (!e.hasAttribute('data-en')) e.setAttribute('data-en', e.textContent); e.textContent = m === 'show' ? e.getAttribute('data-km') : e.getAttribute('data-en'); });
     var b = document.getElementById('ec-km');
     if (b) { b.setAttribute('aria-pressed', m === 'show' ? 'true' : 'false'); b.querySelector('small').textContent = m === 'show' ? 'ON' : 'OFF'; }
   }
-  function wanted() { return cards.length || document.querySelector('.kmc, .kmh .kbtn, .pts #kmx'); }
+  function wanted() { return !/(^|\/)dictionary\.html$/.test(location.pathname) && !/[?&]mini=1/.test(location.search); }   // the switch is on every page (Dec 24); the dictionary has its own
   function place() {
     if (document.getElementById('ec-km') || !wanted()) return;
     var th = document.getElementById('ec-th') || document.getElementById('ec-zm'); if (!th) return;
@@ -1368,4 +1370,19 @@
     setInterval(upd, 1000); upd();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* Khmer on grade pages, the Class Wall and Teen News: hidden while the switch is OFF; tap the line, row or banner to show it */
+(function () {
+  document.addEventListener('click', function (e) {
+    if (document.documentElement.classList.contains('ec-kmon') || !e.target.closest || e.target.closest('a,button,input,select,textarea,label')) return;
+    if (String(window.getSelection && window.getSelection())) return;
+    var tr = e.target.closest('tr'); if (tr && tr.querySelector('td.khc')) { [].forEach.call(tr.querySelectorAll('td.khc'), function (c) { c.classList.toggle('on'); }); return; }
+    var b = e.target.closest('#test-banner'); if (b) { [].forEach.call(b.querySelectorAll('.kmo'), function (c) { c.classList.toggle('on'); }); return; }
+    var el = e.target.closest('.kh') || e.target; for (var i = 0; i < 4 && el && el !== document.body; i++, el = el.parentNode) {
+      var ks = [].filter.call(el.children || [], function (c) { return c.classList && c.classList.contains('kh'); });
+      if (el.classList && el.classList.contains('kh')) ks = [el];
+      if (ks.length) { ks.forEach(function (c) { c.classList.toggle('on'); }); return; }
+    }
+  });
 })();
