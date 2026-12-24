@@ -191,3 +191,10 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .cards.gr .gx{margin-top:6px;padding-top:5px;border-top:1px dashed #bcd9be}
 .cards.gr .gx .li{margin:2px 0}
 .cards.gr .gx .li.ans .tx{font-weight:400}
+/* Trial (G9 Unit 6BC only, data-ktrial): no "Khmer" pill on each card; a dotted underline says "tap me", the Khmer shows under the word */
+.lesson[data-ktrial]:not(.ec-editing) .kx::after{content:none;display:none}
+.lesson[data-ktrial] table:has(col:nth-child(5)) td:nth-child(1) span,.lesson[data-ktrial] .cards.ph .c .e span{text-decoration:underline dotted 1.5px;text-decoration-color:#8fb0de;text-underline-offset:4px}
+.lesson[data-ktrial] table:has(col:nth-child(5)) td:nth-child(5){grid-column:1/-1;grid-row:2;text-align:left;font-size:.95em}
+.lesson[data-ktrial] table:has(col:nth-child(5)) td:nth-child(4){grid-row:3}
+.lesson[data-ktrial] .cards.ph .c{display:block}
+.lesson[data-ktrial] .cards.ph .k{display:block;text-align:left;margin:2px 0 0;font-size:.95em}
