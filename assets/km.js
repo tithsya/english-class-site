@@ -18,7 +18,7 @@
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   var css = document.createElement('style');
   css.textContent =
-    '.kmc{display:inline-block;font:400 12.5px/1.5 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif!important;color:#1F4E8C;border:1px dashed #8fb0de;background:#f4f8fe;border-radius:10px;padding:0 9px;margin:0 0 0 8px;cursor:pointer;white-space:nowrap;vertical-align:middle;text-decoration:none;text-transform:none;letter-spacing:0}' +
+    '.kmc{display:inline-block;font:400 11px/1.6 Helvetica,Arial,Siemreap,"Noto Sans Khmer","Khmer OS",sans-serif!important;color:#5f7fae;border:1px dashed #c3d3ea;background:transparent;border-radius:10px;padding:1px 7px;opacity:.9;margin:0 0 0 8px;cursor:pointer;white-space:nowrap;vertical-align:middle;text-decoration:none;text-transform:none;letter-spacing:0}' +
     '.kmc[aria-expanded="true"]{background:#1F4E8C;color:#fff;border:1px solid #1F4E8C}' +
     'h2.kmh,h3.kmh{display:grid!important;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:baseline}h2.kmh>.kmc,h3.kmh>.kmc{margin-left:0;justify-self:end}h2.kmh>.kmt,h3.kmh>.kmt{grid-column:1/-1}' +
     '.gl:has(>.kmc){display:flex;align-items:center;justify-content:space-between}.gl>.kmc{margin-left:8px}' +
