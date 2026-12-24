@@ -208,3 +208,6 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .lesson .kicker span{color:#6b7488!important;text-decoration:none!important;font-weight:700}
 .lesson .kicker+h1{margin-top:0}
 .lesson h1 span{text-decoration:none!important}
+/* Khmer under a flex heading or line (practice section titles), lined up under the English, not beside it */
+h2.kmhd{flex-wrap:wrap}h2.kmhd>.kmt{flex:0 0 100%;margin:2px 0 0!important;font-size:15px;font-weight:400}
+#app h2.kmhd>.kmt{padding-left:38px}
