@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 155;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 156;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1268,4 +1268,22 @@
   setInterval(function () { [].forEach.call(document.querySelectorAll('select.ecsel-n'), sync); }, 700);   // a page that sets a value in code: keep the label right
   function init() { scan(); try { new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'SELECT') enhance(n); else if (n.querySelector) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* Practice and homework pages: a short header. "Practice 1 · Unit 7AB" in bold, the chapter in one small grey line.
+   The unit's long name, the day to do it and the skills line are left out (the page itself shows them). */
+(function () {
+  if (!/\/g\d+\/(practice\d+|homework)-unit[^/]*\.html/.test(location.pathname)) return;
+  function run() {
+    var h = document.querySelector('header > h1'), p = h && h.nextElementSibling;
+    if (!h || h.getAttribute('data-short')) return;
+    var full = h.textContent, i = full.indexOf(':');
+    if (i > 0) { h.setAttribute('title', full); h.textContent = full.slice(0, i).trim(); }
+    h.setAttribute('data-short', '1');
+    if (p && p.tagName === 'P') { var m = p.textContent.match(/Chapter\s*\d+\s*:[^·]*/); if (m) { p.textContent = m[0].trim(); p.className = (p.className + ' ec-chap').trim(); } }
+    var st = document.createElement('style');
+    st.textContent = 'header > h1[data-short]{margin-bottom:0}header > p.ec-chap{font-size:14px;color:#6b7488;font-weight:700;margin:2px 0 0}';
+    document.head.appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
