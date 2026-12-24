@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 156;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 157;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1280,9 +1280,16 @@
     var full = h.textContent, i = full.indexOf(':');
     if (i > 0) { h.setAttribute('title', full); h.textContent = full.slice(0, i).trim(); }
     h.setAttribute('data-short', '1');
-    if (p && p.tagName === 'P') { var m = p.textContent.match(/Chapter\s*\d+\s*:[^·]*/); if (m) { p.textContent = m[0].trim(); p.className = (p.className + ' ec-chap').trim(); } }
+    if (p && p.tagName === 'P') { var m = p.textContent.match(/Chapter\s*\d+\s*:[^·]*/), when = p.textContent.match(/·\s*(do this [^·]*)/i);
+      if (m) { p.textContent = m[0].trim() + (when ? ' · ' + when[1].trim() : ''); p.className = (p.className + ' ec-chap').trim(); } }
+    var hd = h.parentNode, rem = document.querySelector('.rem'), ins = document.querySelector('p.noprint'), bar = document.querySelector('.bar');   // header, then Remember, then the instruction, then the name boxes
+    if (hd && rem) hd.parentNode.insertBefore(rem, hd.nextSibling);
+    var after = rem || hd;
+    if (ins && after) { ins.classList.add('ec-inst'); after.parentNode.insertBefore(ins, after.nextSibling); after = ins; }
+    if (bar && after) after.parentNode.insertBefore(bar, after.nextSibling);
     var st = document.createElement('style');
-    st.textContent = 'header > h1[data-short]{margin-bottom:0}header > p.ec-chap{font-size:14px;color:#6b7488;font-weight:700;margin:2px 0 0}';
+    st.textContent = 'header > h1[data-short]{margin-bottom:0}header > p.ec-chap{font-size:14px;color:#6b7488;font-weight:700;margin:2px 0 0}' +
+      'p.noprint.ec-inst{display:flex;gap:8px;align-items:flex-start;background:#FFF7DC;border:1.5px solid #e6a23c;border-radius:10px;padding:8px 12px;margin:8px 0 10px!important;font-size:15px!important;color:#1d2433;font-weight:600}p.noprint.ec-inst::before{content:"✍️";flex:none;font-size:18px;line-height:1.2}';
     document.head.appendChild(st);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
