@@ -467,7 +467,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 150;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 151;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1088,10 +1088,11 @@
     mode = m; if (save) lsSet('ec_km', m);
     if (window.ecKmSync) window.ecKmSync(m);
     cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
+    [].forEach.call(document.querySelectorAll('.kmh .kbtn'), function (k) { k.closest('.kmh').classList.toggle('show', m === 'show'); });   // Unit Notes sections
     var b = document.getElementById('ec-km');
     if (b) { b.setAttribute('aria-pressed', m === 'show' ? 'true' : 'false'); b.querySelector('small').textContent = m === 'show' ? 'ON' : 'OFF'; }
   }
-  function wanted() { return cards.length || document.querySelector('.kmc'); }
+  function wanted() { return cards.length || document.querySelector('.kmc, .kmh .kbtn'); }
   function place() {
     if (document.getElementById('ec-km') || !wanted()) return;
     var th = document.getElementById('ec-th') || document.getElementById('ec-zm'); if (!th) return;
@@ -1103,7 +1104,7 @@
   function init() {
     box = document.querySelector('.lesson[data-editable]') || document.querySelector('.lesson');
     if (box) {
-      cards = [].slice.call(box.querySelectorAll('table:has(col:nth-child(5)) tr, .cards.ph .c'));
+      cards = [].slice.call(box.querySelectorAll('table:has(col:nth-child(5)) tr, .cards.ph .c, .cards.se .c, .cards.se .gh2'));
       cards.forEach(function (c) { c.classList.add('kc'); if (c.tagName === 'TR') c.classList.add('k0'); });
       box.addEventListener('click', function (e) {
         if (box.classList.contains('ec-editing')) return;
@@ -1113,6 +1114,10 @@
       });
       cards.forEach(function (c) { c.classList.toggle('kx', mode === 'hide'); });
     }
+    document.addEventListener('click', function (e) {                    // Unit Notes: tap a section bar to show or hide its Khmer
+      var bar = e.target.closest && e.target.closest('.kmh > .bar'); if (!bar || !bar.querySelector('.kbtn') || e.target.closest('a,button')) return;
+      bar.parentNode.classList.toggle('show');
+    });
     place(); setInterval(place, 1000);                                   // the top bar can be drawn again later
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

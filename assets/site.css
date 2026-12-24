@@ -199,3 +199,7 @@ body.s3 .s2only,body.s2 .s3only{display:none}
 .lesson .cards.ph .c{display:block}
 .lesson .cards.ph .k{text-align:left;margin:2px 0 0;font-size:.95em}
 .lesson .cards.ph .c:not(.kx) .k,.lesson.ec-editing .cards.ph .k{display:block}
+
+.lesson:not(.ec-editing) .gh2.kx .g2{display:none}
+/* Unit Notes: no ខ្មែរ button on each bar; tap the bar */
+.kmh .bar .kbtn{display:none!important}.kmh .bar{cursor:pointer}
