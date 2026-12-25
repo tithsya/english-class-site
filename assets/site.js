@@ -758,6 +758,7 @@
   function goBack() {
     var same = document.referrer && document.referrer.indexOf(ROOT) === 0, app = false;
     try { app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+    try { sessionStorage.setItem('ec_goback', String(Date.now())); } catch (e) {}   // the grade page then opens where the student left it
     if (history.length > 1 && (same || app)) history.back(); else location.href = backUrl();
   }
   function lessonUrl() {                                              // practice / homework page -> its lesson page
@@ -1493,7 +1494,8 @@
    Teacher check: add ?fit=1 to a Unit Notes page, or to the Unit Notes list page (all units), to see how much each one is shrunk. */
 (function () {
   var root = document.documentElement, W = 718, H = 1046;                 // A4 (210 x 297 mm) minus 10 mm margins, in CSS pixels
-  var box = document.querySelector('.wrap .un'), isList = /(^|\/)unit-notes\.html$/.test(location.pathname);
+  var box = document.querySelector('.wrap div.un > .meta'), isList = /(^|\/)unit-notes\.html$/.test(location.pathname);
+  box = box && box.parentNode;                                            // the Unit Notes box itself (a span.un elsewhere, like the test banner's units line, is not one)
   if (!box && !(isList && /[?&]fit=1/.test(location.search))) return;
   var css = '@page{size:A4 portrait;margin:10mm}' +
     '.ec-prb{font:inherit;font-weight:700;cursor:pointer}' +
@@ -1584,4 +1586,47 @@
     nx.appendChild(b);
   }
   if (/[?&]fit=1/.test(location.search)) later(function () { panel(['A4 check · ' + report(wrap)]); });
+})();
+
+/* Back to the same place (Dec 25): a student opens a tile on a grade page (Lesson, Practice, Homework, Unit Notes, Extra · Say and copy…),
+   then presses Back (the site's or the browser's): the grade page comes back on the same sessions tab, with the same unit open,
+   scrolled to that tile, which glows for a moment. Works on every page with units, new ones too. */
+(function () {
+  if (!document.querySelector('.unit > .uh')) return;
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  var KEY = 'ec_ret:' + location.pathname.replace(/index\.html$/, '');
+  var st = document.createElement('style');
+  st.textContent = '@keyframes ecRet{0%,60%{box-shadow:0 0 0 4px rgba(230,162,60,.9)}100%{box-shadow:0 0 0 4px rgba(230,162,60,0)}}.ec-ret{animation:ecRet 2.6s ease-out;position:relative;z-index:1}';
+  document.head.appendChild(st);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.origin !== location.origin) return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#') return;
+    var u = a.closest('.unit'), b = document.body.className;
+    ssSet(KEY, JSON.stringify({ h: h, u: u && u.id || '', s: /\bs3\b/.test(b) ? '3' : /\bs2\b/.test(b) ? '2' : '', t: Date.now() }));
+    try { history.scrollRestoration = 'manual'; } catch (e2) {}
+  }, true);
+  function cameBack(rec) {
+    var g = +ssGet('ec_goback') || 0; try { sessionStorage.removeItem('ec_goback'); } catch (e) {}
+    if (g && Date.now() - g < 20000) return true;
+    var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'back_forward') return true;
+    try { var r = new URL(document.referrer); return r.origin === location.origin && new URL(rec.h, location.href).pathname === r.pathname; } catch (e) { return false; }
+  }
+  function go(persisted) {
+    var rec = null; try { rec = JSON.parse(ssGet(KEY) || 'null'); } catch (e) {}
+    if (!rec || Date.now() - rec.t > 6 * 3600 * 1000 || !(persisted || cameBack(rec))) return;
+    if (rec.s && !document.body.classList.contains('s' + rec.s)) { var tb = document.getElementById('b' + rec.s); if (tb) tb.click(); }
+    var u = rec.u && document.getElementById(rec.u);
+    if (u && !u.classList.contains('open')) { var uh = u.querySelector('.uh'); if (uh) uh.click(); }
+    setTimeout(function () {
+      var c = [].filter.call((u || document).querySelectorAll('a[href]'), function (a) { return a.getAttribute('href') === rec.h && a.offsetParent; })[0];
+      if (!c) { if (u) u.scrollIntoView({ block: 'start' }); return; }
+      c.scrollIntoView({ block: 'center' });
+      c.classList.remove('ec-ret'); void c.offsetWidth; c.classList.add('ec-ret');
+      setTimeout(function () { c.classList.remove('ec-ret'); }, 2800);
+    }, 350);
+  }
+  if (document.readyState === 'complete') setTimeout(function () { go(false); }, 0); else window.addEventListener('load', function () { setTimeout(function () { go(false); }, 0); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) go(true); });
 })();
