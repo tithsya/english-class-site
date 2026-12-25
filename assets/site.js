@@ -485,7 +485,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 181;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 182;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -1147,12 +1147,12 @@
     cards.forEach(function (c) { c.classList.toggle('kx', m === 'hide'); });
     [].forEach.call(document.querySelectorAll('.kmh .kbtn'), function (k) { k.closest('.kmh').classList.toggle('show', m === 'show'); });   // Unit Notes sections
     var hx = document.querySelector('.pts #kmx'); if (hx) hx.hidden = m !== 'show';                       // home page points box
-    document.documentElement.classList.toggle('ec-kmon', m === 'show'); [].forEach.call(document.querySelectorAll('.kh.on, .khc.on, .kmo.on'), function (e) { e.classList.remove('on'); });                               // buttons and banners: English when OFF, Khmer when ON
+    document.documentElement.classList.toggle('ec-kmon', m === 'show'); try { var fr = document.querySelector('#ec-mini iframe'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ eckm: m === 'show' }, location.origin); } catch (e) {}   // the dictionary pop-up follows the switch [].forEach.call(document.querySelectorAll('.kh.on, .khc.on, .kmo.on'), function (e) { e.classList.remove('on'); });                               // buttons and banners: English when OFF, Khmer when ON
     [].forEach.call(document.querySelectorAll('[data-km]'), function (e) { if (!e.hasAttribute('data-en')) e.setAttribute('data-en', e.textContent); e.textContent = m === 'show' ? e.getAttribute('data-km') : e.getAttribute('data-en'); });
     var b = document.getElementById('ec-km');
     if (b) { b.setAttribute('aria-pressed', m === 'show' ? 'true' : 'false'); b.querySelector('small').textContent = m === 'show' ? 'ON' : 'OFF'; }
   }
-  function wanted() { return !/(^|\/)dictionary\.html$/.test(location.pathname) && !/[?&]mini=1/.test(location.search); }   // the switch is on every page (Dec 24); the dictionary has its own
+  function wanted() { return !/[?&]mini=1/.test(location.search); }   // the switch is on every page (Dec 24), the full dictionary too (Dec 25); not inside the pop-up
   function place() {
     if (document.getElementById('ec-km') || !wanted()) return;
     var th = document.getElementById('ec-th') || document.getElementById('ec-zm'); if (!th) return;
