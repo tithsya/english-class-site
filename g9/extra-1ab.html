@@ -50,7 +50,7 @@
 .sc-row .no{width:22px;height:22px;line-height:22px;border-radius:50%;background:#e6ecf6;color:var(--ink2);font-size:13px;font-weight:700;text-align:center;align-self:start;margin-top:5px}
 .sc-row .lab{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:30px}
 .sc-row .wr{display:flex;flex-wrap:wrap;gap:4px 14px;align-self:start;justify-content:flex-start}
-.sc-row .wr span{display:flex;align-items:flex-end;height:30px;border-bottom:1.5px solid var(--ln);flex:1 0 auto;max-width:100%;overflow:hidden}
+.sc-row .wr span{display:flex;align-items:flex-end;height:30px;border-bottom:1.5px solid var(--ln);flex:1 0 auto;max-width:100%;overflow:visible}
 .sc-row.p,.sc-row.s{grid-template-columns:26px 1fr}
 .sc-row.p .lab,.sc-row.s .lab{grid-column:2}
 .sc-row.p .wr,.sc-row.s .wr{grid-column:2;justify-content:flex-start}
@@ -61,7 +61,7 @@
 .sc-mem .h{font-weight:700;color:#46506a;font-size:14.5px}
 .sc-mem .h span{font-weight:400;font-size:13px;margin-left:6px}
 .sc-mem div.m{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end;padding:5px 0 0}
-.sc-mem div.m>span:last-child{height:30px;border-bottom:1.5px solid var(--ln)}
+.sc-mem div.m>span:last-child{height:30px;border-bottom:1.5px solid var(--ln);display:flex;align-items:flex-end}
 .sc-own .lab span{display:block;width:100%;height:30px;border-bottom:1.5px solid #46506a}
 .sc-foot{margin-top:14px;padding-top:5px;border-top:1px solid #e1e6ee;font-size:11.5px;color:#8a97ab;text-align:center}
 @media (max-width:640px){.sc{padding:12px}.sc-talk,.sc-say{grid-template-columns:1fr}.sc-steps{flex-wrap:wrap}.sc-steps div{flex:1 0 45%}.sc-steps div::after{display:none}
@@ -74,8 +74,9 @@
  .sc-part{margin-top:14px}.sc-row{padding:6px 0 5px}.sc-row .wr span,.sc-mem div.m>span:last-child{height:32px}.sc-row.s .wr span{height:34px}
  .sc-hero{margin-top:10px}}
 @font-face{font-family:"SC Hand";src:url(../assets/fonts/patrick-hand-latin.woff2) format("woff2");font-display:swap}
-.sc .pa{display:none;font-family:"SC Hand","Comic Sans MS",cursive;font-style:normal;font-weight:400;color:#3b3b3b;font-size:22px;line-height:1;padding:0 0 2px 6px;white-space:nowrap;letter-spacing:.2px;text-shadow:0 0 .5px rgba(60,60,60,.6)}
+.sc .pa{display:none;font-family:"SC Hand","Comic Sans MS",cursive;font-style:normal;font-weight:400;color:#3b3b3b;font-size:22px;line-height:1;padding:0 0 0 6px;position:relative;top:calc(.135em + 1px);white-space:nowrap;letter-spacing:.2px;text-shadow:0 0 .5px rgba(60,60,60,.6)}
 .sc.show-ans .pa{display:inline-block}
+/* pencil answers: letters sit on the line (baseline touches it), only g, p, y go below */
 .sc-head .ak{display:none;margin-left:10px;font-size:13px;font-weight:700;color:#fff;background:#3b3b3b;border-radius:6px;padding:2px 8px;vertical-align:middle;letter-spacing:.3px}
 .sc.show-ans .sc-head .ak{display:inline-block}
 #sc-ans[aria-pressed="true"]{background:#3b3b3b;color:#fff;border-color:#3b3b3b}
