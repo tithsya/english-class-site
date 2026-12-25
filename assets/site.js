@@ -1489,7 +1489,9 @@
     '.ec-prb{font:inherit;font-weight:700;cursor:pointer}' +
     '.wrap.ec-pm{position:absolute!important;left:-99999px!important;top:0!important;max-width:none!important;margin:0!important;padding:0!important;visibility:hidden!important;zoom:1!important;font-size:17px!important;line-height:1.45!important}.wrap.ec-pm .next{display:none!important}' +
     '#ec-fitx{position:fixed;left:8px;right:8px;bottom:70px;z-index:2147483000;background:#FFF7DC;border:1.5px solid #e6a23c;border-radius:10px;padding:8px 12px;font-size:15px;color:#1d2433;box-shadow:0 3px 10px rgba(0,0,0,.2);max-height:60vh;overflow:auto}' +
+    // tighter lines on paper (their choice Dec 25): same colours and layout, less space between lines; the screen keeps its spacing
     '.wrap.ec-pm.ec-tight .un .ln{padding:3px 2px 1px;min-height:0}.wrap.ec-pm.ec-tight .un .bar{margin:9px 0 3px}.wrap.ec-pm.ec-tight .un .pt{margin-top:6px}.wrap.ec-pm.ec-tight .un .gn{margin-top:6px}' +
+    '@media print{html.ec-unp .un .ln{padding:3px 2px 1px!important;min-height:0!important}html.ec-unp .un .bar{margin:9px 0 3px!important}html.ec-unp .un .pt{margin-top:6px!important}html.ec-unp .un .gn{margin-top:6px!important}}' +
     '@media print{html.ec-unp,html.ec-unp body{background:#fff!important;zoom:1!important;margin:0!important;padding:0!important;min-height:0!important}' +
     'html.ec-unp body>*:not(.wrap){display:none!important}' +
     'html.ec-unp .wrap{max-width:none!important;margin:0!important;padding:0!important;font-size:17px!important;line-height:1.45!important;zoom:var(--ecfit,1)}' +
@@ -1514,7 +1516,7 @@
     return out;
   }
   function t(r) { return Math.round(r.natural * 100) + '% of a page → prints at ' + Math.round(r.scale * 100) + '% (text ' + (Math.round(17 * r.scale * 0.75 * 2) / 2) + ' pt)'; }
-  function report(src) { return 'Khmer OFF: ' + t(measure(src, 'hide')) + ' | Khmer ON: ' + t(measure(src, 'show')) + ' || tighter lines: OFF ' + Math.round(measure(src, 'hide', 1).scale * 100) + '%, ON ' + Math.round(measure(src, 'show', 1).scale * 100) + '%'; }
+  function report(src) { return 'Khmer OFF: ' + t(measure(src, 'hide', 1)) + ' | Khmer ON: ' + t(measure(src, 'show', 1)); }   // as printed (tighter lines)
   function panel(lines) { var d = document.getElementById('ec-fitx') || document.createElement('div'); d.id = 'ec-fitx'; d.innerHTML = '';
     lines.forEach(function (l) { var p = document.createElement('div'); p.textContent = l; d.appendChild(p); }); if (!d.parentNode) document.body.appendChild(d); }
   function later(fn) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fn, 600); }); else setTimeout(fn, 1500); }
@@ -1535,7 +1537,7 @@
   }
   var wrap = box.closest('.wrap');
   root.classList.add('ec-unp');
-  function fit() { var r = measure(wrap); root.style.setProperty('--ecfit', String(r.scale)); return r; }
+  function fit() { var r = measure(wrap, '', 1); root.style.setProperty('--ecfit', String(r.scale)); return r; }
   window.addEventListener('beforeprint', fit);                           // also when the browser menu or Ctrl+P is used
 
   var nx = wrap.querySelector('.next');
