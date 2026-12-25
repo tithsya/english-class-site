@@ -594,8 +594,12 @@
   function loadEditor() {
     var A = S.ADMIN;
     if (!A || !profile || profile.guest || String(profile.id) !== String(A.id) || String(profile.cls) !== String(A.cls)) return;
-    if (!document.querySelector('[data-editable]')) return;
-    var sc = document.createElement('script'); sc.src = ROOT + 'assets/edit.js'; sc.setAttribute('data-page', page);
+    if (!/^(dictionary|wall)\.html$/.test(page) && !document.getElementById('ec-fxjs')) {   // "Fix words" on every page (assets/fix.js)
+      var fx = document.createElement('script'); fx.id = 'ec-fxjs'; fx.src = ROOT + 'assets/fix.js'; fx.setAttribute('data-page', page);
+      document.head.appendChild(fx);
+    }
+    if (!document.querySelector('[data-editable]') || document.getElementById('ec-edjs')) return;
+    var sc = document.createElement('script'); sc.id = 'ec-edjs'; sc.src = ROOT + 'assets/edit.js'; sc.setAttribute('data-page', page);
     document.head.appendChild(sc);
   }
 

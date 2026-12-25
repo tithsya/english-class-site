@@ -29,9 +29,10 @@
 
   function idle() {
     editing = false; box.removeAttribute('contenteditable'); box.classList.remove('ec-editing');
-    bar.innerHTML = '<div class="r"><button type="button" class="p" id="ed-go">✎ Edit this page</button><span class="m" id="ed-m"></span></div>';
+    bar.innerHTML = '<div class="r"><button type="button" class="p" id="ed-go">✎ Edit this page</button><button type="button" id="ed-fix">✏ Fix words</button><span class="m" id="ed-m"></span></div>';
     msg = bar.querySelector('#ed-m');
     bar.querySelector('#ed-go').onclick = start;
+    bar.querySelector('#ed-fix').onclick = function () { if (window.ecFix) window.ecFix.start(); else say('Still loading. Try again in a moment.', 'err'); };
   }
   function start() {
     editing = true; box.setAttribute('contenteditable', 'true'); box.setAttribute('spellcheck', 'false'); box.classList.add('ec-editing');
