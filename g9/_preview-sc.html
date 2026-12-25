@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extra · Say and copy 1AB · Grade 9</title><link rel="stylesheet" href="../assets/site.css"><style>@font-face{font-family:Siemreap;src:url(../assets/fonts/siemreap-khmer-400-normal.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}body{font-family:Helvetica,Arial,Siemreap,sans-serif}
+.sc{--acc:#C00000;--ink2:#1F4E8C;--ln:#9db3d6;background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:18px 20px 14px;margin:10px 0 14px;color:var(--ink2);font-size:16px;line-height:1.45}
+.sc *{box-sizing:border-box}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2.5px solid var(--acc);padding-bottom:5px}
+.sc-head .t{color:var(--acc);font-weight:700;font-size:21px;letter-spacing:.04em}
+.sc-head .t span{font-size:15px;font-weight:400;letter-spacing:0;margin-left:8px}
+.sc-head .u{color:var(--ink2);font-size:14px;text-align:right}
+.sc-meta{display:flex;gap:4px 20px;margin:8px 0 2px;flex-wrap:wrap}
+.sc-meta div{flex:1 1 150px;border-bottom:1px dotted var(--ln);padding:8px 2px 2px;min-height:1.7em}
+.sc-meta div:first-child{flex:2 1 220px}
+.sc-meta b{color:var(--acc)}
+.sc-hero{margin:14px 0 6px;background:#F3F7FD;border:1px solid #d7e3f4;border-radius:14px;padding:12px 14px}
+.sc-hero h2{margin:0;color:var(--ink2);font-size:21px;text-align:center;line-height:1.3}
+.sc-hero h2 span{font-weight:400;font-size:17px;margin-left:8px}
+.sc-hero .ls{text-align:center;color:#5b6b84;font-size:13px;margin:1px 0 8px}
+.sc-talk{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc-p{display:flex;align-items:flex-end;gap:8px}
+.sc-p.r{flex-direction:row-reverse}
+.sc-p figure{margin:0;flex:none;width:76px;text-align:center}
+.sc-p figure img{width:76px;height:auto;display:block}
+.sc-p figcaption{font-size:12px;color:#5b6b84;margin-top:1px}
+.sc-b{position:relative;flex:1;background:#fff;border:2px solid var(--ink2);border-radius:16px;padding:8px 12px;margin-bottom:26px;font-weight:700;font-size:16.5px;line-height:1.35}
+.sc-b::after{content:"";position:absolute;bottom:12px;left:-9px;width:14px;height:14px;background:#fff;border-left:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg)}
+.sc-p.r .sc-b::after{left:auto;right:-9px;transform:rotate(-135deg)}
+.sc-b.ans{color:#1B7F4B;border-color:#1B7F4B}.sc-b.ans::after{border-color:#1B7F4B}
+.sc-b.no{color:#B3261E;border-color:#B3261E}.sc-b.no::after{border-color:#B3261E}
+.sc-b small{display:block;font-weight:400;font-size:14.5px;margin-top:2px}
+.sc-say{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:4px 0 0;padding:8px 4px 0;border-top:1px solid #d7e3f4}
+.sc-say div{display:flex;gap:7px;align-items:baseline;font-size:15.5px}
+.sc-say i{font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--ink2);border-radius:10px;padding:1px 8px;flex:none;line-height:1.5}
+.sc-say i.a{background:#1B7F4B}.sc-say i.n{background:#B3261E}
+.sc-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
+.sc-steps div{border:1px solid #f0d9a8;background:#FFF8E6;border-radius:10px;padding:6px 6px 5px;text-align:center;font-size:13px;line-height:1.3;color:#5a4a26}
+.sc-steps b{display:block;margin:0 auto 3px;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px}
+.sc-steps span{display:block;font-size:12.5px;color:#7a6a46;margin-top:1px}
+.sc-key{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:13.5px;color:#46506a;margin:6px 0 2px}
+.snd{display:inline-block;border:1.5px solid #8a97ab;border-radius:6px;padding:0 6px;color:#2d3a4f;background:#fff;font-size:15px;line-height:1.55;white-space:nowrap}
+.mng{display:inline-block;border-radius:6px;padding:0 7px;background:#E9EEF5;color:#2d3a4f;font-size:15px;line-height:1.6}
+.wl{display:inline-block;width:46px;border-bottom:1.5px solid #46506a;height:1em;vertical-align:baseline}
+.sc-part{display:flex;align-items:center;gap:8px;margin:18px 0 6px;padding:4px 2px 4px;border-bottom:2px solid var(--acc);color:var(--acc);font-weight:700;font-size:17.5px;break-after:avoid;page-break-after:avoid}
+.sc-part .n{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;flex:none}
+.sc-part .k{font-weight:400;font-size:15px;color:var(--ink2)}
+.sc-part .bx{margin-left:auto;width:18px;height:18px;border:2px solid var(--acc);border-radius:4px;flex:none}
+.sc-row{display:grid;grid-template-columns:26px minmax(0,auto) 1fr;gap:6px 10px;align-items:end;padding:7px 0 6px;border-bottom:1px solid #eef2f7;break-inside:avoid;page-break-inside:avoid}
+.sc-row .no{width:22px;height:22px;line-height:22px;border-radius:50%;background:#e6ecf6;color:var(--ink2);font-size:13px;font-weight:700;text-align:center;align-self:center}
+.sc-row .lab{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:300px}
+.sc-row .wr{display:grid;gap:4px 12px;align-self:end}
+.sc-row .wr span{display:block;height:30px;border-bottom:1.5px solid var(--ln)}
+.sc-row.w .wr{grid-template-columns:repeat(5,1fr)}
+.sc-row.p .wr{grid-template-columns:repeat(3,1fr)}
+.sc-row.s{grid-template-columns:26px 1fr}
+.sc-row.s .lab{max-width:none;grid-column:2}
+.sc-row.s .wr{grid-column:2;grid-template-columns:1fr}
+.sc-row.s .wr span{height:32px}
+.sc-row .x{font-size:11.5px;color:#8a97ab;font-weight:700;align-self:center}
+.sc-mem{margin:8px 0 2px;background:#F7F8FA;border:1px dashed #c3ccd9;border-radius:10px;padding:6px 12px 8px;break-inside:avoid;page-break-inside:avoid}
+.sc-mem .h{font-weight:700;color:#46506a;font-size:14.5px}
+.sc-mem .h span{font-weight:400;font-size:13px;margin-left:6px}
+.sc-mem div.m{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end;padding:5px 0 0}
+.sc-mem div.m>span:last-child{height:30px;border-bottom:1.5px solid var(--ln)}
+.sc-own .lab span{display:block;width:150px;height:30px;border-bottom:1.5px solid #46506a}
+.sc-foot{margin-top:14px;padding-top:5px;border-top:1px solid #e1e6ee;font-size:11.5px;color:#8a97ab;text-align:center}
+@media (max-width:640px){.sc{padding:12px}.sc-talk,.sc-say{grid-template-columns:1fr}.sc-steps{grid-template-columns:repeat(3,1fr)}
+ .sc-row.w .wr{grid-template-columns:repeat(3,1fr)}.sc-row{grid-template-columns:26px 1fr}.sc-row .lab,.sc-row .wr{grid-column:2}.sc-row .lab{max-width:none}}
+@page{size:A4 portrait;margin:9mm 10mm}
+@media print{body>*:not(.wrap){display:none!important}.wrap>*:not(.sc){display:none!important}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}.wrap{max-width:none!important;margin:0!important;padding:0!important}
+ .sc{border:0!important;border-radius:0;padding:0!important;margin:0!important;font-size:11pt}
+ .sc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sc-part{margin-top:12px}.sc-row{padding:5px 0 4px}.sc-row .wr span,.sc-mem div.m>span:last-child{height:24px}.sc-row.s .wr span{height:26px}
+ .sc-hero{margin-top:10px}}
+</style></head><body><div class="wrap"><div class="next"><a class="btn main" href="index.html#u1">← Back</a></div><h1 style="color:#C00000;margin:8px 0 2px">Extra · Say and copy</h1><p style="margin:2px 0"><b>Unit 1AB · Meet Vuthy and Piseth + What are they doing now?</b></p><p style="margin:2px 0">Need more practice? Print this sheet, then say and copy. This is extra: it gives no points.</p><p class="km kmo kmi" style="margin:0 0 6px;color:#46506a">ត្រូវការហាត់បន្ថែមទេ? បោះពុម្ពសន្លឹកនេះ រួចនិយាយ និងចម្លង។ នេះជាការហាត់បន្ថែម៖ មិនមានពិន្ទុទេ។</p><div class="next" style="margin:6px 0 10px"><button type="button" class="btn main" onclick="window.print()">🖨 Print (A4)</button></div>
+<article class="sc">
+<div class="sc-head"><div class="t">SAY AND COPY<span>និយាយ និងចម្លង</span></div><div class="u">Grade 9 · Lesson 1A + 1B</div></div>
+<div class="sc-meta"><div><b>Name:</b> </div><div><b>Class:</b> </div><div><b>Date:</b> </div></div>
+<div class="sc-hero"><h2>Every day and now<span>រាល់ថ្ងៃ និងឥឡូវនេះ</span></h2><div class="ls">Meet Vuthy and Piseth + What are they doing now?</div><div class="sc-talk">
+<div class="sc-p"><figure><img src="../assets/extra/chars/vuthy.svg" alt="Vuthy" width="76" height="84"><figcaption>Vuthy</figcaption></figure><div class="sc-b">What are you doing, Piseth?</div></div>
+<div class="sc-p r"><figure><img src="../assets/extra/chars/piseth.svg" alt="Piseth" width="76" height="84"><figcaption>Piseth</figcaption></figure><div class="sc-b ans">I’m throwing the boule.<small>ខ្ញុំកំពុងគប់ដុំបូល។</small></div></div>
+</div><div class="sc-say">
+<div><i class="">Ask</i>Where does Vuthy live?</div>
+<div><i class="a">Answer</i>Vuthy lives above a restaurant.</div>
+<div><i class="">Ask</i>What is he doing?</div>
+<div><i class="a">Answer</i>Piseth is throwing the boule.</div>
+</div></div>
+<div class="sc-steps"><div><b>1</b>Read aloud<span>អានឱ្យឮៗ</span></div><div><b>2</b>Write the English on the line<span>សរសេរអង់គ្លេស លើបន្ទាត់</span></div><div><b>3</b>Words × 5<span>ពាក្យ ៥ដង</span></div><div><b>4</b>Phrases and sentences × 3<span>ឃ្លា និងប្រយោគ ៣ដង</span></div><div><b>5</b>Write from memory<span>សរសេរដោយចាំ</span></div></div>
+<div class="sc-key"><span><span class="snd">លីវ</span> = sound សំឡេង</span><span><span class="mng">រស់នៅ</span> = meaning អត្ថន័យ</span><span><span class="wl"></span> = write the English សរសេរអង់គ្លេស</span></div>
+<div class="sc-part"><span class="n">1</span>Key words<span class="k">ពាក្យគន្លឹះ</span><span class="bx"></span></div>
+<div class="sc-row w"><span class="no">1</span><div class="lab"><span class="snd">លីវ</span><span class="mng">រស់នៅ</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w"><span class="no">2</span><div class="lab"><span class="snd">ប្រេកទីស</span><span class="mng">ហាត់</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w"><span class="no">3</span><div class="lab"><span class="snd">ស៊ីត</span><span class="mng">អង្គុយ</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w"><span class="no">4</span><div class="lab"><span class="snd">វែរ</span><span class="mng">ស្លៀកពាក់</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w"><span class="no">5</span><div class="lab"><span class="snd">ត្រូ</span><span class="mng">គប់</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w"><span class="no">6</span><div class="lab"><span class="snd">ស្គូលយ៉ាត</span><span class="mng">សួនសាលា</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-part"><span class="n">2</span>Vuthy lives above a restaurant.<span class="k">រាល់ថ្ងៃ</span><span class="bx"></span></div>
+<div class="sc-row w"><span class="no">1</span><div class="lab"><span class="snd">លីវស៍</span><span class="mng">រស់នៅ</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row p"><span class="no">2</span><div class="lab"><span class="snd">អឹបាវ</span><span class="snd">អឹ</span><span class="snd">រេស្ទរ៉ង់</span><span class="mng">នៅលើភោជនីយដ្ឋាន</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-row p"><span class="no">3</span><div class="lab"><span class="snd">អ៊ិន</span><span class="snd">ធ</span><span class="snd">ខាន់ទ្រីសាយ</span><span class="mng">នៅជនបទ</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-row s"><span class="no">4</span><div class="lab"><span class="snd">វុទ្ធី លីវស៍ អឹបាវ អឹ រេស្ទរ៉ង់</span><span class="mng">វុទ្ធីរស់នៅលើភោជនីយដ្ឋាន។</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-row s"><span class="no">5</span><div class="lab"><span class="snd">ហ៊ី ប្រេកទីសស៊ីស ប៉េតង់ វីដ ហ៊ីស ហ្វ្រេនស៍</span><span class="mng">គាត់ហាត់លេងប៉េតង់ ជាមួយមិត្តភក្តិ។</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-mem"><div class="h">Write from memory<span>សរសេរដោយចាំ ដោយមិនមើលខាងលើ</span></div><div class="m"><span class="mng">វុទ្ធីរស់នៅលើភោជនីយដ្ឋាន។</span><span></span></div><div class="m"><span class="mng">គាត់ហាត់លេងប៉េតង់ ជាមួយមិត្តភក្តិ។</span><span></span></div></div>
+<div class="sc-part"><span class="n">3</span>What is he doing?<span class="k">កំពុងធ្វើអ្វី?</span><span class="bx"></span></div>
+<div class="sc-row w"><span class="no">1</span><div class="lab"><span class="snd">វែរីង</span><span class="mng">កំពុងស្លៀក</span><span class="x">× 5</span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row p"><span class="no">2</span><div class="lab"><span class="snd">អ៊ីស</span><span class="snd">ត្រូវីង</span><span class="mng">កំពុងគប់</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-row p"><span class="no">3</span><div class="lab"><span class="snd">អឹ</span><span class="snd">ធីសឺត</span><span class="snd">អែន</span><span class="snd">ជីនស៍</span><span class="mng">អាវយឺតនិងខោខូវប៊យ</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-row s"><span class="no">4</span><div class="lab"><span class="snd">ហ៊ី អ៊ីស វែរីង អឹ ធីសឺត អែន ជីនស៍</span><span class="mng">គាត់កំពុងស្លៀកអាវយឺតនិងខោខូវប៊យ។</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-row s"><span class="no">5</span><div class="lab"><span class="snd">ដេ អា ស្គីពពីង អ៊ិន ធ ស្គូលយ៉ាត</span><span class="mng">ពួកគេកំពុងលោតខ្សែក្នុងសួនសាលា។</span><span class="x">× 3</span></div><div class="wr"><span></span><span></span><span></span></div></div>
+<div class="sc-mem"><div class="h">Write from memory<span>សរសេរដោយចាំ ដោយមិនមើលខាងលើ</span></div><div class="m"><span class="mng">គាត់កំពុងស្លៀកអាវយឺតនិងខោខូវប៊យ។</span><span></span></div><div class="m"><span class="mng">ពួកគេកំពុងលោតខ្សែក្នុងសួនសាលា។</span><span></span></div></div>
+<div class="sc-part"><span class="n">4</span>My own words<span class="k">រើសពាក្យ ៥ ពីមេរៀន ដែលអ្នកចង់ហាត់</span><span class="bx"></span></div>
+<div class="sc-row w sc-own"><span class="no">1</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">2</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">3</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">4</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">5</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-mem"><div class="h">Write from memory<span>សរសេរដោយចាំ ដោយមិនមើលខាងលើ</span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div></div>
+<div class="sc-foot">Grade 9 · Lesson 1A+1B · Say and copy · TS@TL2026</div>
+</article>
+<div class="next"><a class="btn main" href="index.html#u1">← Back</a></div></div><script>if(/a4/.test(location.search)){document.querySelector(".wrap").style.maxWidth="794px";document.querySelector(".sc").style.padding="34px 38px";setTimeout(function(){var h=document.querySelector(".sc").offsetHeight;document.title="H="+h+" pages="+(h/1123).toFixed(2)},800)}</script></body></html>
