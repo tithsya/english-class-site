@@ -220,3 +220,18 @@ html:not(.ec-kmon) td.khc:not(.on){color:transparent!important}tr:has(td.khc){cu
 html.ec-kmon .eno{display:none}
 /* grade pages: the small description under each step is Khmer while the switch is ON; the step names stay English */
 html.ec-kmon .st.s1::after{content:"ចាប់ផ្តើមនៅទីនេះ"}html.ec-kmon .st.s3::after{content:"ធ្វើនៅផ្ទះ"}html.ec-kmon .st.sw::after{content:"ចម្លងកំណត់ត្រានេះនៅផ្ទះ"}html.ec-kmon .st.sx::after{content:"ត្រូវការលំហាត់បន្ថែម? បោះពុម្ព ហើយចម្លង"}
+/* board box (Dec 25): styled like the adapted plans' board box (unit line, function title, the lines to copy), fitted to the lesson page */
+.lesson .gbox{box-sizing:border-box;width:fit-content;max-width:100%;min-width:min(100%,440px);border:2px solid #BF8F00;border-radius:10px;background:#FFFCF0;padding:9px 16px 11px;margin:10px 0 16px;line-height:1.4}
+.lesson .gbox .gbu{font-size:13.5px;color:#6b7488;line-height:1.35;margin:0 0 5px}
+.lesson .gbox .gbt{font-weight:700;font-size:16.5px;letter-spacing:.2px;color:#1d1d1f;margin:0 0 5px}
+.lesson .gbox .gbl{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:8px;margin:3px 0}
+.lesson .gbox .gbl>b{color:var(--blue);font-weight:700}
+.lesson .gbox .kmc{display:none!important}
+.lesson .gbox .kmt{font-size:14.5px;line-height:1.55;margin:1px 0 3px}
+.lesson .gbox .gbt>.kmt,.lesson .gbox .gbl>b>.kmt{font-weight:400}
+@media (max-width:560px){.lesson .gbox{min-width:0;width:auto;padding:8px 11px 10px}.lesson .gbox .gbt{font-size:15.5px}}
+html.ec-dark:not(.ec-dic) .lesson .gbox{background:#2d2a22!important;border-color:#C9A227!important}
+html.ec-dark:not(.ec-dic) .lesson .gbox .gbu{color:#a9b0bf!important}
+html.ec-dark:not(.ec-dic) .lesson .gbox .gbt{color:#f2f2f0!important}
+html.ec-dark:not(.ec-dic) .lesson .gbox .gbl>b{color:#8ab4f8!important}
+@media print{.lesson .gbox{background:#fff;border:1.5pt solid #BF8F00;break-inside:avoid}}

@@ -42,10 +42,20 @@
   function own(el) { var c = el.cloneNode(true); [].forEach.call(c.querySelectorAll('.kmc,.kmt'), function (n) { n.remove(); }); return norm(c.textContent); }
   function lesson(box) {
     [].forEach.call(box.querySelectorAll('p.kicker'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k)); });
-    [].forEach.call(box.querySelectorAll('.gbox[data-km]'), function (g) {   // board box: one chip on the title, Khmer under the lines
-      var t = g.firstElementChild, b = t && t.nextElementSibling; if (!b || t.querySelector('.kmc')) return;
-      var L = g.getAttribute('data-km').split('|');
-      mk(t, '<b>' + esc(L[0]) + '</b>' + (L.length > 1 ? '<br>' + L.slice(1).map(esc).join('<br>') : ''), b);
+    [].forEach.call(box.querySelectorAll('.gbox[data-kmb]'), function (g) {   // board box (Dec 25): Khmer under each line in the same box, English stays
+      var t = g.querySelector('.gbt'); if (!t || t.querySelector('.kmc')) return;
+      var L = g.getAttribute('data-kmb').split('|'), rows = g.querySelectorAll('.gbl');
+      mk(t, esc(L[0]));
+      [].forEach.call(rows, function (r, i) {
+        var km = L[i + 1], b = r.querySelector('b'), sp = r.querySelector('span'); if (!km || !sp) return;
+        var j = km.indexOf('៖'), lab = j > 0 ? km.slice(0, j).trim() : '', txt = j > 0 ? km.slice(j + 1).trim() : km;
+        mk(r, txt.split(' / ').map(esc).join('<br>'), sp);
+        if (lab && b) {                                // the label's Khmer under the label, shown and hidden with the line
+          var c = r.querySelector(':scope > .kmc'), k2 = document.createElement('span'); k2.className = 'kmt'; k2.setAttribute('contenteditable', 'false'); k2.textContent = lab;
+          k2.setAttribute('data-o', c._k.getAttribute('data-o') || '0'); b.appendChild(k2);
+          c.addEventListener('click', function () { k2.setAttribute('data-o', c._k.getAttribute('data-o')); });
+        }
+      });
     });
     [].forEach.call(box.querySelectorAll('h1'), function (e) { var k = D.T[own(e)]; if (k) mk(e, esc(k)); });
     [].forEach.call(box.querySelectorAll('h2,h3'), function (e) { var k = D.H[own(e)]; if (k) mk(e, esc(k));
