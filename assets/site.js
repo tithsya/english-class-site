@@ -1537,6 +1537,24 @@
   }
   var wrap = box.closest('.wrap');
   root.classList.add('ec-unp');
+
+  /* Date styles (Dec 25): under the Unit / Title / Pages / Date row, today's date written the British and the American way,
+     so students choose one style for the Date line. The Date line itself stays blank to write on. */
+  (function () {
+    var meta = box.querySelector('.meta'); if (!meta || box.querySelector('.ec-dt')) return;
+    var d = new Date(), D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()],
+      M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()],
+      dd = d.getDate(), mm = d.getMonth() + 1, y = d.getFullYear(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var x = document.createElement('div'); x.className = 'ec-dt';
+    x.innerHTML = '<div class="dh">Write the date in one style <span class="kmo kmi inl" data-kmd="1">· សរសេរកាលបរិច្ឆេទតាមរបៀបមួយ</span></div>' +
+      '<div class="dg"><div class="ln"><b class="l">BrE:</b> ' + D + ', ' + dd + ' ' + M + ' ' + y + ' &nbsp;·&nbsp; ' + p2(dd) + '/' + p2(mm) + '/' + y + '</div>' +
+      '<div class="ln"><b class="l">AmE:</b> ' + D + ', ' + M + ' ' + dd + ', ' + y + ' &nbsp;·&nbsp; ' + p2(mm) + '/' + p2(dd) + '/' + y + '</div></div>';
+    meta.parentNode.insertBefore(x, meta.nextSibling);
+    var s2 = document.createElement('style');
+    s2.textContent = '.un .ec-dt{margin:2px 0 0}.un .ec-dt .dh{font-size:14px;color:#46506a;padding:4px 2px 0}.un .ec-dt .dg{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.un .ec-dt .ln{font-size:15px}' +
+      '@media(max-width:560px){.un .ec-dt .dg{grid-template-columns:1fr}}html.ec-dark .un .ec-dt .dh{color:#b2afa8}@media print{html.ec-unp .un .ec-dt .dh{color:#46506a!important}}';
+    document.head.appendChild(s2);
+  })();
   function fit() { var r = measure(wrap, '', 1); root.style.setProperty('--ecfit', String(r.scale)); return r; }
   window.addEventListener('beforeprint', fit);                           // also when the browser menu or Ctrl+P is used
 
