@@ -27,6 +27,7 @@
     '#ec-fxm textarea{width:100%;box-sizing:border-box;min-height:120px;font:17px/1.6 Helvetica,Arial,Siemreap,sans-serif;padding:9px;border:1px solid #b9c4d8;border-radius:8px;color:#1d2433;background:#fff}' +
     '#ec-fxm .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}#ec-fxm button{font:inherit;font-size:16px;padding:8px 14px;border-radius:8px;border:1px solid #1F4E8C;background:#fff;color:#1F4E8C;cursor:pointer}' +
     '#ec-fxm button.g{background:#1B7F4B;border-color:#1B7F4B;color:#fff}#ec-fxm .m{min-height:20px;margin-top:8px;font-size:14px;color:#46506a}#ec-fxm .m.err{color:#B3261E}#ec-fxm .m.ok{color:#1B7F4B;font-weight:700}' +
+    '#ec-fxm .ec-ch{margin-top:10px;border-top:1px solid #d0d7e2;padding-top:6px}#ec-fxm .ec-cr{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid #eef1f6;font-size:15px;cursor:pointer}#ec-fxm .ec-cr input{margin-top:4px;width:18px;height:18px;flex:none}#ec-fxm mark{background:#FFF3A0;color:#1d2433;padding:0 2px;border-radius:3px}' +
     '@media print{#ec-fxb,#ec-fxt,#ec-fxm{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -124,9 +125,20 @@
     return ENT[c] ? '(?:' + lit + '|' + ENT[c] + ')' : lit;
   }
   function rxText(s) { var o = '', i = 0; while (i < s.length) { if (/\s/.test(s[i])) { while (i < s.length && /\s/.test(s[i])) i++; o += rxChar(' '); } else { o += rxChar(s[i]); i++; } } return o; }
-  // the regex for old[L..R) with the changed part [a..b) as group 2
-  function rxFor(old, L, a, b, R) { return new RegExp('(' + rxText(old.slice(L, a)) + ')(' + rxText(old.slice(a, b)) + ')(' + rxText(old.slice(b, R)) + ')', 'g'); }
-  function count(src, rx) { rx.lastIndex = 0; var n = 0, m; while ((m = rx.exec(src))) { n++; if (!m[0].length) rx.lastIndex++; } return n; }
+  var WC = '\\u1780-\\u17FF\\u19E0-\\u19FFA-Za-z0-9';               // word letters: Khmer and Latin
+  function isW(c) { return !!c && /[\u1780-\u17FF\u19E0-\u19FFA-Za-z0-9]/.test(c); }
+  /* The regex for old[L..R) with the changed part [a..b) as group 3. With whole = true, an edge that sits at the start or end of a word
+     must also be a word edge in the file, so a single letter never matches inside another word (ធ inside ធ្វើ). */
+  function rxFor(old, L, a, b, R, whole) {
+    var needL = whole && isW(old[L]) && !isW(old[L - 1]), needR = whole && isW(old[R - 1]) && !isW(old[R]);
+    return new RegExp((needL ? '(^|[^' + WC + '])' : '()') + '(' + rxText(old.slice(L, a)) + ')(' + rxText(old.slice(a, b)) + ')(' + rxText(old.slice(b, R)) + ')' + (needR ? '(?![' + WC + '])' : ''), 'g');
+  }
+  function all(src, rx) {
+    rx.lastIndex = 0; var out = [], m;
+    while ((m = rx.exec(src))) { var st = m.index + m[1].length; out.push({ s: st, e: st + m[2].length + m[3].length + m[4].length, g1: m[2], g3: m[4] }); if (!m[0].length) rx.lastIndex++; }
+    return out;
+  }
+  function count(src, rx) { return all(src, rx).length; }
   function inScript(src, i, file) {
     if (/\.js$/.test(file)) return true;
     var a = src.lastIndexOf('<script', i), z = src.lastIndexOf('</script', i);
@@ -136,27 +148,54 @@
     return js ? s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
       : s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  /* Where is old -> neu in this file? Returns {n: places, rx} or null when the words are not in the file as one piece. */
-  function locate(src, old, neu) {
+  // the words around a place in the file, as a reader sees them (no tags, no spaces)
+  var DEC = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&rsquo;': '\u2019', '&lsquo;': '\u2018', '&nbsp;': ' ', '&ndash;': '\u2013', '&mdash;': '\u2014' };
+  function plain(h) { return h.replace(/<[^>]*>/g, ' ').replace(/^[^<]*>/, ' ').replace(/<[^>]*$/, ' ').replace(/&[a-z#0-9]+;/gi, function (x) { return DEC[x] || ' '; }).replace(/\\"/g, '"').replace(/\s+/g, ' '); }
+  function bare(t) { return t.replace(/\s+/g, ''); }
+  /* Where is old -> neu in this file? ctx = {l, r}: the words just before and after the tapped part on the screen.
+     Returns {list: places, best: the tapped place, add, whole} or null when the words are not in the file as one piece. */
+  function locate(src, old, neu, ctx) {
     var p = 0; while (p < old.length && p < neu.length && old[p] === neu[p]) p++;
     var s = 0; while (s < old.length - p && s < neu.length - p && old[old.length - 1 - s] === neu[neu.length - 1 - s]) s++;
-    var a = p, b = old.length - s, L = a, R = b;
-    // start from whole words (Latin letters) so "go" -> "goes" does not match inside "going"
-    while (L > 0 && /[A-Za-z0-9]/.test(old[L - 1]) && /[A-Za-z0-9]/.test(old[L] || '')) L--;
-    while (R < old.length && /[A-Za-z0-9]/.test(old[R]) && /[A-Za-z0-9]/.test(old[R - 1] || '')) R++;
-    if (L === R) { if (L > 0) L--; else if (R < old.length) R++; }
-    var n = count(src, rxFor(old, L, a, b, R));
-    if (!n) return null;
-    var canL = true, canR = true;
-    while (n > 1 && (canL || canR)) {
-      if (canL) { if (L > 0) { var c1 = count(src, rxFor(old, L - 1, a, b, R)); if (c1) { L--; n = c1; } else canL = false; } else canL = false; }
-      if (n > 1 && canR) { if (R < old.length) { var c2 = count(src, rxFor(old, L, a, b, R + 1)); if (c2) { R++; n = c2; } else canR = false; } else canR = false; }
+    var a = p, b = old.length - s;
+    function find(whole) {
+      var L = a, R = b;
+      if (whole) { while (L > 0 && isW(old[L - 1]) && (isW(old[L]) || L === a && a === b)) L--; while (R < old.length && isW(old[R]) && (isW(old[R - 1]) || R === b && a === b)) R++; }
+      if (L === R) { if (L > 0) L--; else if (R < old.length) R++; }
+      var n = count(src, rxFor(old, L, a, b, R, whole));
+      if (!n) return null;
+      var canL = true, canR = true;
+      while (n > 1 && (canL || canR)) {
+        if (canL) { if (L > 0) { var c1 = count(src, rxFor(old, L - 1, a, b, R, whole)); if (c1) { L--; n = c1; } else canL = false; } else canL = false; }
+        if (n > 1 && canR) { if (R < old.length) { var c2 = count(src, rxFor(old, L, a, b, R + 1, whole)); if (c2) { R++; n = c2; } else canR = false; } else canR = false; }
+      }
+      return { list: all(src, rxFor(old, L, a, b, R, whole)), L: L, R: R };
     }
-    return { n: n, rx: rxFor(old, L, a, b, R), add: neu.slice(a, neu.length - s) };
+    var f = find(true), whole = true;
+    if (!f) { f = find(false); whole = false; }                      // the words are split by formatting at a word edge: only the tapped place will change
+    if (!f) return null;
+    // which place did the teacher tap? the one whose words around it match the screen best
+    var refL = bare((ctx && ctx.l || '') + old.slice(0, f.L)), refR = bare(old.slice(f.R) + (ctx && ctx.r || ''));
+    f.list.forEach(function (m) {
+      var bl = bare(plain(src.slice(Math.max(0, m.s - 400), m.s))), br = bare(plain(src.slice(m.e, m.e + 400))), sc = 0, i;
+      for (i = 1; i <= Math.min(bl.length, refL.length) && bl[bl.length - i] === refL[refL.length - i]; i++) sc++;
+      for (i = 0; i < Math.min(br.length, refR.length) && br[i] === refR[i]; i++) sc++;
+      m.score = sc;
+      m.before = plain(src.slice(Math.max(0, m.s - 300), m.s)).replace(/^\s+|\s+$/g, '').slice(-28);
+      m.after = plain(src.slice(m.e, m.e + 300)).replace(/^\s+|\s+$/g, '').slice(0, 28);
+      m.word = plain(m.g1 + src.slice(m.s + m.g1.length, m.e - m.g3.length) + m.g3).trim();
+    });
+    var best = 0; f.list.forEach(function (m, k) { if (m.score > f.list[best].score) best = k; });
+    return { list: f.list, best: best, add: neu.slice(a, neu.length - s), whole: whole };
   }
-  function apply(src, f, file) {
-    f.rx.lastIndex = 0;
-    return src.replace(f.rx, function (m, g1, g2, g3, off) { return g1 + enc(f.add, inScript(src, off, file)) + g3; });
+  // change the chosen places (indexes into f.list)
+  function apply(src, f, file, pick) {
+    var out = src;
+    pick.slice().sort(function (x, y) { return y - x; }).forEach(function (k) {
+      var m = f.list[k], from = m.s + m.g1.length, to = m.e - m.g3.length;
+      out = out.slice(0, from) + enc(f.add, inScript(src, m.s, file)) + out.slice(to);
+    });
+    return out;
   }
 
   /* ---------- GitHub ---------- */
@@ -189,23 +228,24 @@
   function fix(el, old, neu, say) {
     token = lsGet('ec_gh') || '';
     var ready = token ? Promise.resolve() : askToken();
-    var done = '';
+    var done = '', places = 1;
     return ready.then(function () {
       say('Looking for the words…');
       return getFile(page);
     }).then(function (pf) {
-      var f = locate(pf.text, old, neu);
+      var ctx = ctxOf(el), f = locate(pf.text, old, neu, ctx);
       if (f) return { file: page, src: pf, f: f };
       if (page === KM) return null;
-      return getFile(KM).then(function (kf) { var g = locate(kf.text, old, neu); return g ? { file: KM, src: kf, f: g } : null; });
+      return getFile(KM).then(function (kf) { var g = locate(kf.text, old, neu, ctx); return g ? { file: KM, src: kf, f: g } : null; });
     }).then(function (hit) {
       if (!hit) throw { s: 0, m: 'I could not find these words in this page\'s file. They may be in a picture, or made by the site\'s program. Ask Claude to change them.' };
-      if (hit.f.n > 1 && !confirm('These words are in ' + hit.f.n + ' places on ' + (hit.file === KM ? 'the Khmer help list (used by many pages)' : 'this page') + '. Change all ' + hit.f.n + '?')) throw { s: -1 };
-      if (hit.file === KM && hit.f.n === 1 && !confirm('This line is in the Khmer help list. Pages with the same English line will show your new Khmer too. Save?')) throw { s: -1 };
-      say('Saving…');
-      var out = apply(hit.src.text, hit.f, hit.file);
-      done = hit.file;
-      return putFile(hit.file, hit.src, out, neu).then(function () { return hit; });
+      return choose(hit, say).then(function (pick) {
+        if (hit.file === KM && !confirm('This line is in the Khmer help list. Pages with the same English line will show your new Khmer too. Save?')) throw { s: -1 };
+        say('Saving…');
+        var out = apply(hit.src.text, hit.f, hit.file, pick);
+        done = hit.file;
+        return putFile(hit.file, hit.src, out, neu).then(function () { hit.pick = pick; places = pick.length; return hit; });
+      });
     }).then(function (hit) {
       // the Khmer help line is looked up by its English words: when an English line changes, give its Khmer to the new words too
       if (hit.file === KM || el.classList.contains('kmt')) return;
@@ -231,7 +271,7 @@
       }).catch(function () {});
     }).then(function () {
       showNow(el, old, neu);
-      say('✓ Saved. Everyone sees it on the live site in about a minute.', 'ok');
+      say('✓ Saved' + (places > 1 ? ' in ' + places + ' places' : '') + '. Everyone sees it on the live site in about a minute.', 'ok');
       return true;
     }).catch(function (e) {
       if (e && e.s === -1) { say(''); return false; }
@@ -240,6 +280,46 @@
       say((done ? 'Saved part of it, then stopped: ' : 'Could not save: ') + ((e && e.m) || 'no internet?'), 'err'); return false;
     });
   }
+  /* the words just before and after the tapped part, inside its paragraph or box */
+  function ctxOf(el) {
+    var anc = el.parentNode, i = 0;
+    while (anc && anc.parentNode && anc !== document.body && i < 4 && (anc.textContent || '').length < (el.textContent || '').length + 40) { anc = anc.parentNode; i++; }
+    if (!anc || anc === document.body || anc === document.documentElement) return { l: '', r: '' };
+    try {
+      var r1 = document.createRange(); r1.setStart(anc, 0); r1.setEndBefore(el);
+      var r2 = document.createRange(); r2.setStartAfter(el); r2.setEnd(anc, anc.childNodes.length);
+      return { l: String(r1.toString()).slice(-120), r: String(r2.toString()).slice(0, 120) };
+    } catch (e) { return { l: '', r: '' }; }
+  }
+  /* one place: change it. Several places: show each with its words around it; only the tapped place is ticked */
+  function choose(hit, say) {
+    var f = hit.f;
+    if (f.list.length === 1) return Promise.resolve([0]);
+    if (!f.whole) return Promise.resolve([f.best]);                 // found only by part of a word: never change other places
+    return new Promise(function (ok, no) {
+      var form = M && M.querySelector('form'); if (!form) { ok([f.best]); return; }
+      var old = form.querySelector('.ec-ch'); if (old) old.remove();
+      var box = document.createElement('div'); box.className = 'ec-ch';
+      var where = hit.file === KM ? 'the Khmer help list (used by many pages)' : 'this page';
+      box.innerHTML = '<p><b>These words are in ' + f.list.length + ' places on ' + where + '.</b> Only the place you tapped is ticked. Tick other places to change them too.</p>' +
+        f.list.map(function (m, k) {
+          return '<label class="ec-cr"><input type="checkbox" value="' + k + '"' + (k === f.best ? ' checked' : '') + '><span>…' + esc(m.before) + ' <mark>' + esc(m.word) + '</mark> ' + esc(m.after) + '…' + (k === f.best ? ' <b>(you tapped this)</b>' : '') + '</span></label>';
+        }).join('') +
+        '<div class="r"><button type="button" class="g" data-a="ok">💾 Save ticked</button><button type="button" data-a="all">Tick all</button><button type="button" data-a="no">Back</button></div>';
+      form.querySelector('.r').style.display = 'none';
+      form.insertBefore(box, form.querySelector('.m'));
+      say('');
+      function close() { box.remove(); form.querySelector('.r').style.display = ''; }
+      box.querySelector('[data-a="all"]').onclick = function () { [].forEach.call(box.querySelectorAll('input'), function (c) { c.checked = true; }); };
+      box.querySelector('[data-a="no"]').onclick = function () { close(); no({ s: -1 }); };
+      box.querySelector('[data-a="ok"]').onclick = function () {
+        var pick = [].filter.call(box.querySelectorAll('input'), function (c) { return c.checked; }).map(function (c) { return +c.value; });
+        if (!pick.length) { say('Tick at least one place.', 'err'); return; }
+        close(); ok(pick);
+      };
+    });
+  }
+
   /* show the change on this screen at once (the live file updates in about a minute) */
   function showNow(el, old, neu) {
     var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n;
