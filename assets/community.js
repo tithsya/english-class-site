@@ -65,7 +65,16 @@
     '.cw .avc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.cw .avd{height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd8e6;cursor:pointer;padding:0}.cw .avd.on{box-shadow:0 0 0 3px #1F4E8C}',
     '.cw .me{display:flex;align-items:center;gap:12px;margin:2px 2px 4px}.cw .me b{font-size:18px;color:#1F4E8C;display:block}.cw .me .sub{margin:2px 0 0}.cw .me .sub a{color:#1F4E8C}.cw .meav{position:relative;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent}.cw .meav::after{content:"✎";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#1F4E8C;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #f4f6fa}',
     '.cw .avph{margin-top:10px}.cw .avup{display:inline-flex;align-items:center;gap:6px;border:1px solid #1F4E8C;color:#1F4E8C;background:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;cursor:pointer}.cw .avph .sub{margin-top:6px;font-size:13px}.cw .phw{display:flex;align-items:center;gap:6px;color:#8a5a00;font-size:13px;font-weight:600;margin-top:4px}.cw .phw svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.cw .phw.no{color:#B3261E}',
-    '.cw .rxpop{padding:4px 4px 2px;border-radius:16px;gap:0;max-width:calc(100vw - 28px)}.cw .rxpop button{width:42px;height:50px;border-radius:12px;font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.cw .rxpop button small{font:600 10px/1 Helvetica,Arial,sans-serif;color:#5b6780}'
+    '.cw .rxpop{padding:4px 4px 2px;border-radius:16px;gap:0;max-width:calc(100vw - 28px)}.cw .rxpop button{width:42px;height:50px;border-radius:12px;font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.cw .rxpop button small{font:600 10px/1 Helvetica,Arial,sans-serif;color:#5b6780}',
+    /* replies (Dec 2026): under a Class Wall post or a Teen News answer */
+    '.cw .frl{display:flex;align-items:center;gap:2px;min-width:0}.cw .rpy{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 Helvetica,Arial,sans-serif;color:#5b6780;background:none;border:0;border-radius:10px;padding:0 8px;min-height:32px;cursor:pointer}.cw .rpy svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.cw .rpy:active{background:#EAF1FB}',
+    '.cw .rps{margin:2px 0 4px 2px;padding-left:10px;border-left:2px solid #e6ebf3}.cw .rpl{position:relative;display:flex;gap:8px;align-items:flex-start;margin:6px 0}.cw .rpl>.av{margin-top:3px}.cw .rpb{flex:1;min-width:0}',
+    '.cw .rpc{display:inline-block;max-width:100%;background:#f1f4f9;border-radius:14px;padding:6px 11px 7px;font-size:15.5px;line-height:1.3;color:#1d2433;overflow-wrap:anywhere}.cw .rpc b{display:block;color:#1F4E8C;font-size:13.5px;line-height:1.3}.cw .rpl.mine .rpc b::after{content:" (you)";font-weight:400;color:#5b6780}.cw .rpl.pend .rpc{background:#fff;border:1px dashed #c4cfe0}',
+    '.cw .rpf{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;font:12.5px/1.2 Helvetica,Arial,sans-serif;color:#5b6780;padding:1px 0 0 10px}.cw .rpf .rxw{position:static}.cw .rpk{font:700 12.5px/1 Helvetica,Arial,sans-serif;color:#5b6780;background:none;border:0;padding:4px 2px;min-height:30px;cursor:pointer;border-radius:8px}.cw .rpk.on{color:#1F4E8C}.cw .rpk .e{font-size:16px}.cw .rpk:active{background:#EAF1FB}',
+    '.cw .rpl .rxpop{left:-14px;bottom:30px}.cw .rpf .rxs{min-height:28px;padding:0 2px;font-size:12.5px}.cw .rpf .rcs i{width:20px;height:20px;font-size:12px}.cw .rpf .stt{margin:0}.cw .rpf .fixn{color:#B3261E;flex-basis:100%;padding:2px 0}',
+    '.cw .rpmore{font:700 13.5px/1.2 Helvetica,Arial,sans-serif;color:#1F4E8C;background:none;border:0;padding:6px 0;min-height:32px;cursor:pointer}',
+    '.cw .rpbox{margin:6px 0 4px;background:#f7f9fd;border:1px solid #dbe5f5;border-radius:12px;padding:8px}.cw .rpto{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#46506a;margin-bottom:6px}.cw .rpto b{color:#1F4E8C}.cw .rpto .rpx{margin-left:auto;border:0;background:#EEF2F8;color:#46506a;width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;flex:none}',
+    '.cw .rpbox textarea{min-height:58px;font-size:16px;background:#fff;padding:7px 9px}.cw .rpgo{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.cw .go.sm{font-size:15px;padding:7px 18px;min-height:38px}.cw .rpbox .msg{margin:4px 0 0}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -77,7 +86,7 @@
     busy: 'The server is busy. Please try again in a moment.', server: 'Something went wrong. Please try again.', slow: 'Please wait a few seconds, then send again.',
     empty: 'Please write a little more.', off: 'This is not open for your class yet. Your teacher will open it soon.', gone: 'That post is not available any more.',
     link: 'Please do not write links or social media names.', phone: 'Please do not write phone numbers or ID numbers.', address: 'Please do not write your address.',
-    full: 'You already have some waiting. Please wait for your teacher to read them.', nick: 'Choose your nickname first.', own: 'You cannot react to your own post.', once: 'You already answered this question. Your teacher reads it first.', bad: 'Something went wrong. Please reload the page.'
+    full: 'You already have some waiting. Please wait for your teacher to read them.', nick: 'Choose your nickname first.', own: 'You cannot react to your own post.', locked: 'Your teacher already checked this, so it cannot change now.', once: 'You already answered this question. Your teacher reads it first.', bad: 'Something went wrong. Please reload the page.'
   };
   function errText(r) { return (r && (r.note || ERR[r.error])) || ERR.server; }
   function needLogin(r) { return r && (r.error === 'login' || r.error === 'expired'); }
@@ -238,15 +247,102 @@
       if (d) { el.removeAttribute('data-ph'); el.textContent = ''; el.style.background = '#e8eef8 url(data:image/jpeg;base64,' + d + ') center/cover'; }
     });
   }
+  /* ---------- replies: one level under each post or Teen News answer; a reply to a reply goes under the same post ----------
+     A = the click attribute of the page part ('act' on the Class Wall, 'nw' on Teen News), pop = id start of the reaction pop-ups, me() = {nick, av} */
+  var RPLY_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/></svg>';
+  function kmw(en, km) { return '<span class="eno">' + en + '</span><span class="kmo">' + km + '</span>'; }
+  function Replies(A, pop, me) {
+    var R = { box: null, open: {} };
+    function at(act, more) { return 'data-' + A + '="' + act + '"' + (more || ''); }
+    function rxPart(q) {
+      var total = 0, list = [], r0 = q.r || {}, h = '';
+      RX.forEach(function (r) { var n = r0[r[0]] || 0; if (n) { total += n; list.push([r, n]); } });
+      list.sort(function (x, y) { return y[1] - x[1]; });
+      if (!q.own) {
+        var cur = null; RX.forEach(function (r) { if (r[0] === q.my) cur = r; });
+        h += '<span class="rxw"><button type="button" class="rpk' + (cur ? ' on' : '') + '" ' + at('rxopen', ' data-p="' + esc(q.id) + '"') + ' aria-label="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : 'React') + '</button>' +
+          '<div class="rxpop" id="' + pop + esc(q.id) + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (q.my === r[0] ? 'sel' : '') + '" ' + at('react', ' data-p="' + esc(q.id) + '" data-t="' + r[0] + '"') + ' aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small><span class="eno">' + r[3] + '</span><span class="kmo">' + r[4] + '</span></small></button>'; }).join('') + '</div></span>';
+      }
+      return { mine: h, sum: total ? '<button type="button" class="rxs" ' + at('who', ' data-p="' + esc(q.id) + '"') + ' aria-label="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '' };
+    }
+    function item(q, top) {
+      var x = rxPart(q);
+      return '<div class="rpl' + (q.own ? ' mine' : '') + '" id="ry-' + esc(q.id) + '">' + avHtml(q.a, q.n, 26) + '<div class="rpb"><div class="rpc"><b>' + esc(q.n) + '</b>' + esc(q.t) + '</div>' +
+        '<div class="rpf"><span>' + esc(fmtDay(q.d)) + '</span>' + x.mine + '<button type="button" class="rpk" ' + at('ropen', ' data-p="' + esc(top) + '" data-to="' + esc(q.n) + '"' + (q.own ? '' : ' data-pre="1"')) + '>' + kmw('Reply', 'ឆ្លើយតប') + '</button>' + x.sum + '</div></div></div>';
+    }
+    function pend(m, top) {
+      var u = me(), editing = R.box && R.box.fix === m.id;
+      if (editing) return '';
+      var s = m.st === 'Fix' ? '<span class="stt f">✏️ Please fix</span>' : '<span class="stt w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Waiting for your teacher</span>';
+      return '<div class="rpl pend">' + avHtml(u.av, u.nick, 26) + '<div class="rpb"><div class="rpc"><b>' + esc(u.nick) + '</b>' + esc(m.t) + '</div>' +
+        '<div class="rpf">' + s + (m.st === 'Fix' ? '<span class="fixn">' + esc(m.note || 'Please check your sentence and send it again.') + '</span>' : '') +
+        '<button type="button" class="rpk" ' + at('redit', ' data-p="' + esc(top) + '" data-id="' + esc(m.id) + '"') + '>' + kmw('Edit', 'កែ') + '</button></div></div></div>';
+    }
+    function boxHtml(p) {
+      var b = R.box, u = me();
+      return '<div class="rpbox"><div class="rpto">' + avHtml(u.av, u.nick, 24) + '<span>' + (b.fix ? kmw('Edit your reply', 'កែការឆ្លើយតបរបស់អ្នក') : kmw('Replying to', 'ឆ្លើយតបទៅ') + ' <b>' + esc(b.to || p.n) + '</b>') + '</span><button type="button" class="rpx" ' + at('rcancel') + ' aria-label="Cancel">✕</button></div>' +
+        '<textarea class="rptx" id="rptx" maxlength="240" placeholder="Write a reply in English…">' + esc(b.text || '') + '</textarea>' +
+        '<div class="rpgo"><span class="cnt" id="rpcnt">' + (b.text || '').length + ' / 240</span><button type="button" class="go sm" ' + at('rsend') + ' id="rpsend">' + kmw(b.fix ? 'Send again' : 'Send', b.fix ? 'ផ្ញើម្តងទៀត' : 'ផ្ញើ') + '</button></div><div class="msg" id="rpmsg"></div></div>';
+    }
+    /* the reply button for the post's own footer */
+    R.btn = function (p) { return '<button type="button" class="rpy" ' + at('ropen', ' data-p="' + esc(p.id) + '" data-to="' + esc(p.n) + '"') + '>' + RPLY_IC + kmw('Reply', 'ឆ្លើយតប') + '</button>'; };
+    /* everything under the post: replies, my waiting replies, the reply box */
+    R.html = function (p) {
+      var rp = p.rp || [], rm = p.rm || [], h = '', show = rp;
+      if (rp.length > 3 && !R.open[p.id]) { show = rp.slice(-2); h += '<button type="button" class="rpmore" ' + at('rmore', ' data-p="' + esc(p.id) + '"') + '>' + kmw('View ' + (rp.length - 2) + ' earlier replies', 'មើលការឆ្លើយតប ' + (rp.length - 2) + ' មុនៗ') + '</button>'; }
+      show.forEach(function (q) { h += item(q, p.id); });
+      rm.forEach(function (m) { h += pend(m, p.id); });
+      if (R.box && R.box.top === p.id) h += boxHtml(p);
+      return h ? '<div class="rps">' + h + '</div>' : '';
+    };
+    /* find a post or a reply by id in a list of posts: {p: the reply or post, top: its post} */
+    R.find = function (posts, id) {
+      var out = null;
+      (posts || []).forEach(function (t) { if (t.id === id) out = { p: t, top: t }; (t.rp || []).forEach(function (q) { if (q.id === id) out = { p: q, top: t }; }); });
+      return out;
+    };
+    R.openBox = function (b, posts) {
+      var top = b.getAttribute('data-p'), act = b.getAttribute('data-' + A), t = R.find(posts, top);
+      if (!t) return '';
+      if (act === 'redit') { var id = b.getAttribute('data-id'), txt = ''; (t.top.rm || []).forEach(function (m) { if (m.id === id) txt = m.t; }); R.box = { top: top, fix: id, to: '', text: txt }; }
+      else { var to = b.getAttribute('data-to') || '', u = me(); R.box = { top: top, fix: '', to: to, text: b.getAttribute('data-pre') && to && to !== u.nick ? to + ', ' : '' }; }
+      return top;
+    };
+    R.focus = function (root) {
+      var ta = $('#rptx', root); if (!ta) return;
+      ta.focus(); var n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (e) {}
+      try { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    };
+    R.input = function (e, root) { if (e.target.id !== 'rptx' || !R.box) return; R.box.text = e.target.value; var c = $('#rpcnt', root); if (c) c.textContent = e.target.value.length + ' / 240'; };
+    R.send = function (root, done, login) {
+      var b = R.box, ta = $('#rptx', root), btn = $('#rpsend', root), msg = $('#rpmsg', root);
+      if (!b || !ta) return;
+      var t = ta.value.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) { setMsg(msg, 'Please write your reply first.', 'bad'); return; }
+      btn.disabled = true; setMsg(msg, 'Sending…');
+      EC.api('reply', { post: b.top, text: t, fix: b.fix, rid: Math.random().toString(36).slice(2) + Date.now().toString(36) }).then(function (r) {
+        btn.disabled = false;
+        if (r && r.ok) { R.box = null; EC.toast(r.status === 'Fix' ? 'Please check your reply.' : 'Sent. Your teacher checks it first.'); done(); return; }
+        if (needLogin(r)) { login(r.error); return; }
+        if (r && r.error === 'unknown action') { setMsg(msg, 'Replies open soon. Your teacher is updating the site.', 'bad'); return; }
+        if (r && (r.error === 'locked' || r.error === 'gone')) { R.box = null; EC.toast(errText(r)); setTimeout(done, 300); return; }
+        if (r && r.error === 'full') { setMsg(msg, 'You already have 5 replies waiting. Please wait for your teacher.', 'bad'); return; }
+        setMsg(msg, errText(r), 'bad');
+      }).catch(function () { btn.disabled = false; setMsg(msg, 'Cannot reach the server. Your reply is still here. Try again.', 'bad'); });
+    };
+    return R;
+  }
+
   function initWall(root) {
     var W = null, timer = null, nickOk = '';
+    var RP = Replies('act', 'rp-', function () { return { nick: W && W.nick || '', av: W && W.av || '' }; });
     function draftKey() { var p = EC.profile(); return 'ec_wd_' + (p && p.id || ''); }
     function show(html) { root.innerHTML = html; }
     function rulesCard() {
       return '<details><summary>Wall rules <span class="kh" style="display:inline;margin-left:6px">ច្បាប់ក្តារថ្នាក់</span></summary><ul>' +
         '<li>Write in English. Be kind.<span class="kh">សរសេរជាភាសាអង់គ្លេស។ និយាយពាក្យសុភាព។</span></li>' +
         '<li>Never write your phone number, address or social media.<span class="kh">កុំសរសេរលេខទូរស័ព្ទ អាសយដ្ឋាន ឬគណនីបណ្តាញសង្គមរបស់អ្នក។</span></li>' +
-        '<li>Your teacher reads every post before your classmates can see it.<span class="kh">គ្រូអានរាល់សាររបស់អ្នក មុនពេលមិត្តរួមថ្នាក់អាចមើលឃើញ។</span></li>' +
+        '<li>Your teacher reads every post and reply before your classmates can see it.<span class="kh">គ្រូអានរាល់សារ និងការឆ្លើយតបរបស់អ្នក មុនពេលមិត្តរួមថ្នាក់អាចមើលឃើញ។</span></li>' +
         '<li>Your avatar can be any photo you like. Your teacher checks it first.<span class="kh">អ្នកអាចប្រើរូបថតអ្វីក៏បាន ជារូបតំណាងរបស់អ្នក។ គ្រូនឹងពិនិត្យជាមុន។</span></li>' +
         '<li>Use your nickname, not your real name.<span class="kh">ប្រើឈ្មោះហៅក្រៅ មិនមែនឈ្មោះពិតរបស់អ្នកទេ។</span></li>' +
         '<li>You can write about anything: your day, family, hobbies, food, music, sport.<span class="kh">អ្នកអាចសរសេរអំពីអ្វីក៏បាន ដូចជា ថ្ងៃរបស់អ្នក គ្រួសារ ចំណូលចិត្ត អាហារ តន្ត្រី កីឡា។</span></li>' +
@@ -304,10 +400,11 @@
         var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
         mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-act="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : IC.smile + '<span>React</span>') + '</button>' +
           '<div class="rxpop" id="rp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-act="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small><span class="eno">' + r[3] + '</span><span class="kmo">' + r[4] + '</span></small></button>'; }).join('') + '</div></div>';
-      } else mine = '<span></span>';
+      } else mine = '';
       var sum = total ? '<button type="button" class="rxs" data-act="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
+      var rep = W && W.rep;                                   // replies need the version 2.14 script; before that the post looks as it did
       return '<div class="post' + (isStar ? ' star' : '') + (p.own ? ' mine' : '') + '" id="p-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
-        ((!p.own || total) ? '<div class="fr">' + mine + sum + '</div>' : '') + '</div>';
+        ((!p.own || total || rep) ? '<div class="fr"><span class="frl">' + mine + (rep ? RP.btn(p) : '') + '</span>' + sum + '</div>' : '') + (rep ? RP.html(p) : '') + '</div>';
     }
     function render() {
       var h = '', pr = W.prompt, ta = $('#cw-text', root), keep = ta ? ta.value : (EC.lsGet(draftKey()) || '');
@@ -357,16 +454,16 @@
       updateCount();
     }
     function react(btn) {
-      var pid = btn.getAttribute('data-p'), type = btn.getAttribute('data-t'), p = null;
-      W.posts.forEach(function (x) { if (x.id === pid) p = x; });
-      if (!p) return;
+      var pid = btn.getAttribute('data-p'), type = btn.getAttribute('data-t'), f = RP.find(W.posts, pid);
+      if (!f) return;
+      var p = f.p, top = f.top; p.r = p.r || {}; p.my = p.my || '';
       var before = JSON.stringify([p.my, p.r]);
       function dec(k) { if (k && p.r[k]) { p.r[k]--; if (!p.r[k]) delete p.r[k]; } }
       if (p.my === type) { dec(type); p.my = ''; } else { dec(p.my); p.r[type] = (p.r[type] || 0) + 1; p.my = type; }
-      replacePost(p);
+      replacePost(top); delete whoMemo[pid];
       EC.api('react', { post: pid, type: type }).then(function (r) {
-        if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(p); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
-      }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(p); EC.toast('Cannot reach the server.'); });
+        if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(top); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
+      }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; replacePost(top); EC.toast('Cannot reach the server.'); });
     }
     var whoMemo = {};
     function showWho(btn) {
@@ -528,12 +625,17 @@
       else if (a === 'avn') { AVS.n = +b.getAttribute('data-i'); AVS.set = true; avNoPhoto(); avPick(); }
       else if (a === 'avc') { AVS.c = +b.getAttribute('data-i'); AVS.set = true; avNoPhoto(); avPick(); }
       else if (a === 'nickno') { AVS.set = false; render(); }
+      else if (a === 'ropen' || a === 'redit') { var prevTop = RP.box && RP.box.top, tp = RP.openBox(b, W.posts); if (tp) { redrawById(prevTop); redrawById(tp); RP.focus(root); } }
+      else if (a === 'rcancel') { var ct = RP.box && RP.box.top; RP.box = null; redrawById(ct); }
+      else if (a === 'rmore') { RP.open[b.getAttribute('data-p')] = 1; redrawById(b.getAttribute('data-p')); }
+      else if (a === 'rsend') RP.send(root, function () { load(true); }, function (why) { show(loginBox(why)); });
     });
-    on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); });
+    function redrawById(id) { if (!id) return; var f = RP.find(W.posts, id); if (f) replacePost(f.top); }
+    on(root, 'input', function (e) { if (e.target.id === 'cw-text') updateCount(); else RP.input(e, root); });
     on(root, 'change', function (e) { if (e.target.id === 'av-file') photoPick(e.target.files && e.target.files[0]); });
     window.addEventListener('ec-checkin', function () { load(); });
     clearInterval(timer);
-    timer = setInterval(function () { var t = $('#cw-text', root); if (document.visibilityState !== 'visible' || !W || !W.nick || (t && (t === document.activeElement || t.value.trim()))) return; load(true); }, 60000);
+    timer = setInterval(function () { var t = $('#cw-text', root); if (document.visibilityState !== 'visible' || !W || !W.nick || RP.box || (t && (t === document.activeElement || t.value.trim()))) return; load(true); }, 60000);
     var say = (location.search.match(/[?&]say=([^&]*)/) || [])[1];
     var firstLoad = load;
     load();
@@ -548,6 +650,7 @@
   function initNews(root) {
     var issue = +root.getAttribute('data-issue') || 0, start = root.getAttribute('data-say') || '', N = null, fixId = '';
     var CLK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    var RP = Replies('nw', 'nrp-', function () { return { nick: N && N.nick || '', av: N && N.av || '' }; });
     root.classList.add('cw', 'nws');
     function dk() { var p = EC.profile(); return 'ec_nd_' + issue + '_' + (p && p.id || ''); }
     function show(h) { root.innerHTML = h; }
@@ -594,29 +697,30 @@
       var id = esc(p.id || ''), total = 0, list = [], r0 = p.r || {};
       RX.forEach(function (r) { var n = r0[r[0]] || 0; if (n) { total += n; list.push([r, n]); } });
       list.sort(function (x, y) { return y[1] - x[1]; });
-      var mine = '<span></span>';
+      var mine = '';
       if (!p.own && p.id) {
         var cur = null; RX.forEach(function (r) { if (r[0] === p.my) cur = r; });
         mine = '<div class="rxw"><button type="button" class="rxb' + (cur ? ' on' : '') + '" data-nw="rxopen" data-p="' + id + '" aria-label="React" title="React">' + (cur ? '<span class="e">' + cur[1] + '</span>' : SMILE + '<span>React</span>') + '</button>' +
           '<div class="rxpop" id="nrp-' + id + '" hidden>' + RX.map(function (r) { return '<button type="button" class="' + (p.my === r[0] ? 'sel' : '') + '" data-nw="react" data-p="' + id + '" data-t="' + r[0] + '" aria-label="' + esc(r[2]) + '" title="' + esc(r[2]) + '">' + r[1] + '<small><span class="eno">' + r[3] + '</span><span class="kmo">' + r[4] + '</span></small></button>'; }).join('') + '</div></div>';
       }
       var sum = total ? '<button type="button" class="rxs" data-nw="who" data-p="' + id + '" aria-label="Who reacted" title="Who reacted"><span class="rcs">' + list.slice(0, 3).map(function (x) { return '<i>' + x[0][1] + '</i>'; }).join('') + '</span><b>' + total + '</b></button>' : '';
+      var rep = N && N.rep && p.id;                            // replies need the version 2.14 script
       return '<div class="post' + (p.own ? ' mine' : '') + '" id="np-' + id + '"><div class="who"><span class="wn">' + avHtml(p.a, p.n) + '<b>' + esc(p.n) + '</b></span><span>' + esc(fmtDay(p.d)) + '</span></div><div class="tx">' + esc(p.t) + '</div>' +
-        ((!p.own || total) && p.id ? '<div class="fr">' + mine + sum + '</div>' : '') + '</div>';
+        ((!p.own || total || rep) && p.id ? '<div class="fr"><span class="frl">' + mine + (rep ? RP.btn(p) : '') + '</span>' + sum + '</div>' : '') + (rep ? RP.html(p) : '') + '</div>';
     }
     function redraw(p) { var el = document.getElementById('np-' + p.id); if (el) { var d = document.createElement('div'); d.innerHTML = postN(p); el.replaceWith(d.firstChild); loadPhotos(); } }
     function react(btn) {
-      var pid = btn.getAttribute('data-p'), type = btn.getAttribute('data-t'), p = null;
-      (N.posts || []).forEach(function (x) { if (x.id === pid) p = x; });
-      if (!p) return;
+      var pid = btn.getAttribute('data-p'), type = btn.getAttribute('data-t'), f = RP.find(N.posts, pid);
+      if (!f) return;
+      var p = f.p, top = f.top;
       p.r = p.r || {};
       var before = JSON.stringify([p.my || '', p.r]);
       function dec(k) { if (k && p.r[k]) { p.r[k]--; if (!p.r[k]) delete p.r[k]; } }
       if (p.my === type) { dec(type); p.my = ''; } else { dec(p.my); p.r[type] = (p.r[type] || 0) + 1; p.my = type; }
-      redraw(p); delete whoMemo[pid];
+      redraw(top); delete whoMemo[pid];
       EC.api('react', { post: pid, type: type }).then(function (r) {
-        if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; redraw(p); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
-      }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; redraw(p); EC.toast('Cannot reach the server.'); });
+        if (!r || !r.ok) { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; redraw(top); EC.toast(needLogin(r) ? 'Please check in again.' : errText(r)); }
+      }).catch(function () { var b = JSON.parse(before); p.my = b[0]; p.r = b[1]; redraw(top); EC.toast('Cannot reach the server.'); });
     }
     var whoMemo = {};
     function showWho(btn) {
@@ -676,8 +780,13 @@
       else if (a === 'react') react(b);
       else if (a === 'who') showWho(b);
       else if (a === 'edit') { var id = b.getAttribute('data-id'), t = ''; (N.mine || []).forEach(function (m) { if (m.id === id) t = m.t; }); fixId = id; EC.lsSet(dk(), t); var old = $('#nw-text', root); if (old) old.remove(); render(); var ta = $('#nw-text', root); if (ta) ta.focus(); }
+      else if (a === 'ropen' || a === 'redit') { var prevTop = RP.box && RP.box.top, tp = RP.openBox(b, N.posts); if (tp) { redrawById(prevTop); redrawById(tp); RP.focus(root); } }
+      else if (a === 'rcancel') { var ct = RP.box && RP.box.top; RP.box = null; redrawById(ct); }
+      else if (a === 'rmore') { RP.open[b.getAttribute('data-p')] = 1; redrawById(b.getAttribute('data-p')); }
+      else if (a === 'rsend') RP.send(root, function () { load(); }, function (why) { show(loginBox(why)); });
     });
-    on(root, 'input', function (e) { if (e.target.id === 'nw-text') { var c = $('#nw-cnt', root); if (c) c.textContent = e.target.value.length + ' / 240'; EC.lsSet(dk(), e.target.value); } });
+    function redrawById(id) { if (!id) return; var f = RP.find(N.posts, id); if (f) redraw(f.top); }
+    on(root, 'input', function (e) { RP.input(e, root); if (e.target.id === 'nw-text') { var c = $('#nw-cnt', root); if (c) c.textContent = e.target.value.length + ' / 240'; EC.lsSet(dk(), e.target.value); } });
     on(root, 'focusin', function (e) { var t = e.target; if (t.id === 'nw-text' && !t.getAttribute('data-f')) { t.setAttribute('data-f', '1'); var i = t.value.indexOf('___'); if (i >= 0) setTimeout(function () { try { t.setSelectionRange(i, i + 3); } catch (x) {} }, 0); } });
     window.addEventListener('ec-checkin', function () { N = null; load(); });
     load();
