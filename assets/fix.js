@@ -81,7 +81,7 @@
   function textOf(el) {
     var c = el.cloneNode(true);
     if (!(el.classList && el.classList.contains('kmt'))) [].forEach.call(c.querySelectorAll('.kmc,.kmt'), function (n) { n.remove(); });
-    [].forEach.call(c.querySelectorAll('script,style,select,option,input,textarea,button,svg,.ec-prb'), function (n) { n.remove(); });
+    [].forEach.call(c.querySelectorAll('script,style,select,option,input,textarea,button,svg,.ec-prb,.ec-dt'), function (n) { n.remove(); });
     return String(c.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
