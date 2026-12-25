@@ -128,7 +128,10 @@
 
   /* ---------- small conveniences: text size, finished practices, "continue", install ---------- */
   var zoom = parseFloat(lsGet('ec_zoom') || '1') || 1;
-  function applyZoom() { document.documentElement.style.zoom = zoom === 1 ? '' : String(zoom); }
+  // A− / A+ is for the screen only: it sits in @media screen, so every Print (A4) on the site prints at its own fixed size (Dec 25)
+  var zst = document.createElement('style'); zst.id = 'ec-zoom-css'; document.head.appendChild(zst);
+  function applyZoom() { document.documentElement.style.zoom = ''; zst.textContent = (zoom === 1 ? '' : '@media screen{html{zoom:' + zoom + '}}') + '@media print{html,body{zoom:1!important}}'; }
+  window.ecZoomOff = function (on) { zst.disabled = !!on; };           // print code measures pages without the screen size
   function bumpZoom(d) { zoom = Math.max(0.9, Math.min(1.6, Math.round((zoom + d) * 10) / 10)); lsSet('ec_zoom', String(zoom)); applyZoom(); }
   applyZoom();
   function doneKey() { return 'ec_done_' + (profile && !profile.guest ? profile.id : 'guest'); }
@@ -1510,7 +1513,7 @@
 
   // how tall the notes are on A4 and how much they must shrink to fit one page, measured on a hidden copy
   function measure(src, kmMode, tight) {
-    var z0 = root.style.zoom; root.style.zoom = '';                     // the A− / A+ size is not printed
+    var z0 = root.style.zoom; root.style.zoom = ''; if (window.ecZoomOff) window.ecZoomOff(true);   // the A− / A+ size is not printed
     var c = src.cloneNode(true); c.classList.add('ec-pm'); if (tight) c.classList.add('ec-tight'); c.removeAttribute('id');
     if (kmMode) [].forEach.call(c.querySelectorAll('.kmh'), function (k) { k.classList.toggle('show', kmMode === 'show'); });
     document.body.appendChild(c);
@@ -1519,7 +1522,7 @@
     if (h(W) <= H * 0.98) lo = 1;
     else for (var i = 0; i < 9; i++) { var z = (lo + hi) / 2; if (h(W / z) * z <= H * 0.98) lo = z; else hi = z; }
     out.scale = Math.floor(lo * 100) / 100;
-    c.parentNode.removeChild(c); root.style.zoom = z0;
+    c.parentNode.removeChild(c); root.style.zoom = z0; if (window.ecZoomOff) window.ecZoomOff(false);
     return out;
   }
   function t(r) { return Math.round(r.natural * 100) + '% of a page → prints at ' + Math.round(r.scale * 100) + '% (text ' + (Math.round(17 * r.scale * 0.75 * 2) / 2) + ' pt)'; }
