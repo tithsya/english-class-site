@@ -686,7 +686,7 @@
   if (isDic && window.MutationObserver) new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   /* Dark colours are worked out from the page's own styles: every light background becomes a dark grey of the same hue,
      every dark text colour becomes a light one, so lesson pages, practices and pop-ups all follow without a hand-made list. */
-  var DP = 'html.ec-dark:not(.ec-dic)';
+  var DP = 'html.ec-dark:not(.ec-dic)';   // the dark rules built below sit inside @media screen, so printing is always light (Dec 25)
   function pc(t) { t = t.trim().toLowerCase(); var m;
     if (t === 'white') return [255, 255, 255, 1]; if (t === 'black') return [0, 0, 0, 1];
     if ((m = t.match(/^#([0-9a-f]{3,8})$/))) { var h = m[1]; if (h.length < 6) h = h.split('').map(function (x) { return x + x; }).join(''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16), h.length >= 8 ? parseInt(h.substr(6, 2), 16) / 255 : 1]; }
@@ -726,7 +726,7 @@
   function buildDark() { RS = null; var css = DP + '{color-scheme:dark}' + DP + ' img{filter:brightness(.92)}';
     for (var i = 0; i < document.styleSheets.length; i++) { var sh = document.styleSheets[i]; if (sh.ownerNode === dst) continue; var rs; try { rs = sh.cssRules; } catch (e) { continue; } if (!rs) continue;
       for (var j = 0; j < rs.length; j++) { try { css += twin(rs[j]); } catch (e) {} } }
-    css += DP + ' body{background:#262624!important}' + DP + ' .lesson h2{border-left:3px solid #8ab4f8!important;padding-left:8px}' + DP + ' .lesson h1 span,' + DP + ' .lesson .kicker span{text-decoration-color:#8ab4f8!important}'; dst.textContent = css; if (!dst.parentNode) document.head.appendChild(dst); lastN = document.styleSheets.length; }
+    css += DP + ' body{background:#262624!important}' + DP + ' .lesson h2{border-left:3px solid #8ab4f8!important;padding-left:8px}' + DP + ' .lesson h1 span,' + DP + ' .lesson .kicker span{text-decoration-color:#8ab4f8!important}'; dst.textContent = '@media screen{' + css + '}'; if (!dst.parentNode) document.head.appendChild(dst); lastN = document.styleSheets.length; }
   /* colours written straight into the lesson pages (style="color:#333399") */
   function inlineDark(root) { var on = document.documentElement.classList.contains('ec-dark') && !isDic;
     var els = (root || document).querySelectorAll ? (root || document).querySelectorAll('[style]') : []; if (root && root.getAttribute && root.getAttribute('style') !== null) els = [root].concat([].slice.call(els));
@@ -1475,4 +1475,63 @@
   var tm = null; function soon() { clearTimeout(tm); tm = setTimeout(run, 150); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   if (window.MutationObserver) new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* Unit Notes: 🖨 Print (A4) button (Dec 25). Prints the notes exactly as they look on the page (light colours, white paper),
+   shrunk to fit one A4 page. It prints what the page shows: with ខ្មែរ ON the Khmer of Sentences and Grammar is printed too.
+   Works on every page that has a Unit Notes box (.un), so new units get it with no change. Add ?fit=1 to the address to see how much
+   each version is shrunk (teacher check). */
+(function () {
+  var box = document.querySelector('.wrap .un'); if (!box) return;
+  var wrap = box.closest('.wrap'), root = document.documentElement;
+  root.classList.add('ec-unp');
+  var W = 718, H = 1046;                                                  // A4 (210 x 297 mm) minus 10 mm margins, in CSS pixels
+  var css = '@page{size:A4 portrait;margin:10mm}' +
+    '.ec-prb{font:inherit;font-weight:700;cursor:pointer}' +
+    '.wrap.ec-pm{position:absolute!important;left:-99999px!important;top:0!important;max-width:none!important;margin:0!important;padding:0!important;visibility:hidden!important;zoom:1!important;font-size:17px!important;line-height:1.45!important}.wrap.ec-pm .next,.wrap.ec-pm .ec-fitx{display:none!important}' +
+    '#ec-fitx{position:fixed;left:8px;right:8px;bottom:70px;z-index:2147483000;background:#FFF7DC;border:1.5px solid #e6a23c;border-radius:10px;padding:8px 12px;font-size:15px;color:#1d2433;box-shadow:0 3px 10px rgba(0,0,0,.2)}' +
+    '@media print{html.ec-unp,html.ec-unp body{background:#fff!important;zoom:1!important;margin:0!important;padding:0!important;min-height:0!important}' +
+    'html.ec-unp body>*:not(.wrap){display:none!important}' +
+    'html.ec-unp .wrap{max-width:none!important;margin:0!important;padding:0!important;font-size:17px!important;line-height:1.45!important;zoom:var(--ecfit,1)}' +
+    'html.ec-unp .wrap .next,html.ec-unp .ec-prb,html.ec-unp #ec-fitx{display:none!important}' +
+    'html.ec-unp .wrap>h1{color:#C00000!important}html.ec-unp .wrap>p.km{color:#46506a!important}html.ec-unp .wrap>p{color:#1d2433!important}html.ec-unp .kmi{color:#1F4E8C!important}' +
+    'html.ec-unp .un{box-shadow:none!important;break-inside:auto}html.ec-unp .un .bar{break-after:avoid}' +
+    'html.ec-unp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+  var st = document.createElement('style'); st.id = 'ec-print-css'; st.textContent = css; document.head.appendChild(st);
+
+  // height of the notes when laid out at width w (CSS px), measured on a hidden copy
+  function measure(kmMode) {
+    var z0 = root.style.zoom; root.style.zoom = '';                     // the A− / A+ size is not printed
+    var c = wrap.cloneNode(true); c.classList.add('ec-pm'); c.removeAttribute('id');
+    if (kmMode) [].forEach.call(c.querySelectorAll('.kmh'), function (k) { k.classList.toggle('show', kmMode === 'show'); });
+    document.body.appendChild(c);
+    function h(w) { c.style.width = w + 'px'; return c.offsetHeight; }
+    var out = { natural: h(W) / H };
+    var lo = 0.3, hi = 1;
+    if (h(W) <= H * 0.98) lo = 1;
+    else for (var i = 0; i < 9; i++) { var z = (lo + hi) / 2; if (h(W / z) * z <= H * 0.98) lo = z; else hi = z; }
+    out.scale = Math.floor(lo * 100) / 100;
+    c.parentNode.removeChild(c); root.style.zoom = z0;
+    return out;
+  }
+  function fit() { var r = measure(); root.style.setProperty('--ecfit', String(r.scale)); return r; }
+  window.addEventListener('beforeprint', fit);                           // also when the browser menu or Ctrl+P is used
+
+  var nx = wrap.querySelector('.next');
+  if (nx) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn main ec-prb';
+    b.setAttribute('data-en', '🖨 Print (A4)'); b.setAttribute('data-km', '🖨 បោះពុម្ព (A4)');
+    b.textContent = root.classList.contains('ec-kmon') ? '🖨 បោះពុម្ព (A4)' : '🖨 Print (A4)';
+    b.onclick = function () { fit(); window.print(); };
+    nx.appendChild(b);
+  }
+  if (/[?&]fit=1/.test(location.search)) {
+    var show = function () {
+      var a = measure('hide'), k = measure('show'), d = document.getElementById('ec-fitx') || document.createElement('div');
+      function t(r) { return Math.round(r.natural * 100) + '% of a page, prints at ' + Math.round(r.scale * 100) + '%'; }
+      d.id = 'ec-fitx'; d.className = 'ec-fitx'; d.textContent = 'A4 check · Khmer OFF: ' + t(a) + ' · Khmer ON: ' + t(k);
+      if (!d.parentNode) document.body.appendChild(d);
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(show, 600); }); else setTimeout(show, 1500);
+  }
 })();

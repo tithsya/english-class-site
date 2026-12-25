@@ -161,7 +161,7 @@
     c.removeAttribute('contenteditable'); c.removeAttribute('spellcheck'); c.classList.remove('ec-editing');
     [].forEach.call(c.querySelectorAll('[data-ecl]'), function (n) { n.setAttribute('style', n.getAttribute('data-ecl')); n.removeAttribute('data-ecl'); });   // dark mode colours are not saved
     [].forEach.call(c.querySelectorAll('a.ec-gl'), function (a) { while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a); a.remove(); });   // grammar links are added on the page, not saved
-    [].forEach.call(c.querySelectorAll('.kmbar,.kmc,.kmt'), function (n) { n.remove(); }); [].forEach.call(c.querySelectorAll('.kmh'), function (n) { n.classList.remove('kmh'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
+    [].forEach.call(c.querySelectorAll('.kmbar,.kmc,.kmt,.ec-prb,#ec-fitx'), function (n) { n.remove(); }); [].forEach.call(c.querySelectorAll('.kmh'), function (n) { n.classList.remove('kmh'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
     [].forEach.call(c.querySelectorAll('.kc,.kx,.k0,.ec-cur'), function (n) { n.classList.remove('kc'); n.classList.remove('kx'); n.classList.remove('k0'); n.classList.remove('ec-cur'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
     if (!c.getAttribute('class')) c.removeAttribute('class');
     return c.outerHTML;
