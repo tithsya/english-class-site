@@ -485,7 +485,7 @@
 
   /* ---------- mini dictionary: a pop-up on lesson / practice / homework pages (the full dictionary is its own page) ---------- */
   var selWord = '';
-  var DICT_V = 182;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
+  var DICT_V = 183;                                                     // raise this (and ECDict.ver in dictionary.html) when the dictionary changes: phones then download the new one at once
   function dictSrc(q) { return ROOT + 'dictionary.html?mini=1&dv=' + DICT_V + (q ? '&q=' + encodeURIComponent(q.slice(0, 200)) : ''); }
   var gramQ = '';
   window.ecOpenGrammar = function (q) {                                  // a grammar link in a lesson: the pop-up opens on the Grammar tab with that topic
@@ -513,7 +513,8 @@
     if (t) lastSaid = String(t);
     if (!autoOn() || !t || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
     var v = ukVoice(); if (!v) { if (window.ECSpeak) window.ECSpeak.say(String(t).slice(0, 600)); return; }   // no British voice on this device: the usual voice
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(t).slice(0, 600)); u.voice = v; u.lang = v.lang; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(t).slice(0, 600)); u.voice = v; u.lang = v.lang; u.rate = .9;
+      clearTimeout(autoSay.tm); autoSay.tm = setTimeout(function () { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} }, 60); } catch (e) {}   // speaking in the same moment as cancel() can be dropped or stall in Chrome / Edge
   }   // auto voice: read aloud what the student selected (the switch is in the pop-up)
   function sizable(d) {                                                // drag the blue bar up or down to make the pop-up taller or shorter (not the side panel on wide screens)
     var mh = d.querySelector('.mh'), fr = d.querySelector('iframe'), side = function () { return window.innerWidth >= 1100; };
@@ -551,6 +552,7 @@
       setTimeout(again, 9000);
     });
     if (q && q.length > 200) fr.addEventListener('load', function () { try { fr.contentWindow.postMessage({ ecq: q.slice(0, 60), ect: q.slice(0, 1500) }, location.origin); } catch (e) {} });
+    fr.addEventListener('load', function () { if (shown && shown !== q) try { fr.contentWindow.postMessage({ ecq: shown.slice(0, 60), ect: shown.slice(0, 1500) }, location.origin); } catch (e) {} });   // a word picked while the dictionary was still loading
     function onAck(ev) { if (ev.origin === location.origin && ev.data && ev.data.ecack) acked = true; }
     window.addEventListener('message', onAck);
     function follow() {                                               // a text highlighted on the page -> the pop-up looks it up: one word in English ⇄ ខ្មែរ, two or more words in Phrases
@@ -563,7 +565,8 @@
         autoSay(curSel() || t);
         try { fr.contentWindow.postMessage({ ecq: t.slice(0, 60), ect: (curSel() || t).slice(0, 1500) }, location.origin); } catch (e) {}
         setTimeout(function () {                                      // an older saved copy of the dictionary does not answer: open it on the new text instead
-          if (!acked && document.getElementById('ec-mini') && shown === t) fr.src = dictSrc(t);
+          var v = -1; try { v = fr.contentWindow.ECDict ? (fr.contentWindow.ECDict.ver || 0) : -1; } catch (e) {}
+          if (!acked && document.getElementById('ec-mini') && shown === t && v >= 0 && v < DICT_V) fr.src = dictSrc(t);   // only a really old copy; a copy that is still loading is left alone (reloading it froze slow phones)
         }, 700);
       }, 450);
     }
