@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extra · Say and copy 7B · Grade 7</title><link rel="stylesheet" href="../assets/site.css"><style>
+.sc{--acc:#C00000;--ink2:#1F4E8C;--ln:#9db3d6;background:#fff;border:1px solid #d0d7e2;border-radius:12px;padding:18px 20px 14px;margin:10px 0 14px;color:var(--ink2);font-size:16px;line-height:1.45}
+.sc *{box-sizing:border-box}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2.5px solid var(--acc);padding-bottom:5px}
+.sc-head .t{color:var(--acc);font-weight:700;font-size:21px;letter-spacing:.04em}
+.sc-head .t span{font-size:15px;font-weight:400;letter-spacing:0;margin-left:8px}
+.sc-head .u{color:var(--ink2);font-size:14px;text-align:right}
+.sc-meta{display:flex;gap:4px 20px;margin:8px 0 2px;flex-wrap:wrap}
+.sc-meta div{flex:1 1 150px;border-bottom:1px dotted var(--ln);padding:8px 2px 2px;min-height:1.7em}
+.sc-meta div:first-child{flex:2 1 220px}
+.sc-meta b{color:var(--acc)}
+.sc-hero{margin:14px 0 6px;background:#F3F7FD;border:1px solid #d7e3f4;border-radius:14px;padding:12px 14px}
+.sc-hero h2{margin:0;color:var(--ink2);font-size:21px;text-align:center;line-height:1.3}
+.sc-hero h2 span{font-weight:400;font-size:17px;margin-left:8px}
+.sc-hero .ls{text-align:center;color:#5b6b84;font-size:13px;margin:1px 0 8px}
+.sc-talk{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc-p{display:flex;align-items:flex-end;gap:8px}
+.sc-p.r{flex-direction:row-reverse}
+.sc-p figure{margin:0;flex:none;width:104px;text-align:center}
+.sc-p figure img{width:104px;height:auto;display:block}
+.sc-p figcaption{font-size:12px;color:#5b6b84;margin-top:1px}
+.sc-b{position:relative;flex:1;background:#fff;border:2px solid var(--ink2);border-radius:16px;padding:8px 12px;margin-bottom:26px;font-weight:700;font-size:16.5px;line-height:1.35}
+.sc-b::after{content:"";position:absolute;bottom:12px;left:-9px;width:14px;height:14px;background:#fff;border-left:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg)}
+.sc-p.r .sc-b::after{left:auto;right:-9px;transform:rotate(-135deg)}
+.sc-b.ans{color:#1B7F4B;border-color:#1B7F4B}.sc-b.ans::after{border-color:#1B7F4B}
+.sc-b.no{color:#B3261E;border-color:#B3261E}.sc-b.no::after{border-color:#B3261E}
+.sc-b small{display:block;font-weight:400;font-size:14.5px;margin-top:2px}
+.sc-say{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:4px 0 0;padding:8px 4px 0;border-top:1px solid #d7e3f4}
+.sc-say div{display:flex;gap:7px;align-items:baseline;font-size:15.5px}
+.sc-say i{font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--ink2);border-radius:10px;padding:1px 8px;flex:none;line-height:1.5}
+.sc-say small{display:block;font-size:13.5px;color:#46506a;margin-top:1px}
+.sc-say i.a{background:#1B7F4B}.sc-say i.n{background:#B3261E}
+.sc-how{margin:12px 0 4px;border:1px dashed #e3c98f;background:#FFFBF1;border-radius:12px;padding:6px 10px 8px}
+.sc-how .h{font-size:12.5px;font-weight:700;color:#8a6420;letter-spacing:.3px;margin-bottom:4px}.sc-how .h span{font-weight:400;margin-left:6px}
+.sc-steps{display:flex;gap:4px;align-items:stretch}
+.sc-steps div{flex:1;display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.25;color:#5a4a26;position:relative;padding-right:12px}
+.sc-steps div:not(:last-child)::after{content:"›";position:absolute;right:0;top:50%;transform:translateY(-55%);color:#d2ae66;font-size:20px;font-weight:700}
+.sc-steps svg{flex:0 0 28px;width:28px;height:28px}
+.sc-steps span{display:block;font-size:12px;color:#8a7a56;margin-top:1px}
+.sc-key{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:13.5px;color:#46506a;margin:6px 0 2px}
+.snd{display:inline-block;border:1.5px solid #8a97ab;border-radius:6px;padding:4px 6px 1px;color:#2d3a4f;background:#fff;font-size:15px;line-height:1.7;white-space:nowrap}
+/* parts that belong together (words of a phrase, chunks of a sentence): one chip, with a small notch at the top and bottom between parts */
+.jn{display:inline-flex;white-space:nowrap;border-radius:6px}
+.jn.s{border:1.5px solid #8a97ab;background:#fff}
+.jn.m{background:#E9EEF5}
+.jn>span{border:0!important;border-radius:0!important;background:transparent!important}
+.jn>span+span{position:relative}
+.jn>span+span::before{content:"";position:absolute;left:-.75px;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#8a97ab 0 28%,transparent 28% 72%,#8a97ab 72%)}
+.jn.m>span+span::before{left:-1px;width:2px;background:linear-gradient(to bottom,#fff 0 30%,transparent 30% 70%,#fff 70%)}
+@media print{.jn>span+span::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.mng{display:inline-block;border-radius:6px;padding:4px 7px 1px;background:#E9EEF5;color:#2d3a4f;font-size:15px;line-height:1.7}
+.wl{display:inline-block;width:46px;border-bottom:1.5px solid #46506a;height:1em;vertical-align:baseline}
+.sc-part{display:flex;align-items:center;gap:8px;margin:18px 0 6px;padding:4px 2px 4px;border-bottom:2px solid var(--acc);color:var(--acc);font-weight:700;font-size:17.5px;break-after:avoid;page-break-after:avoid}
+.sc-part .n{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;flex:none}
+.sc-part .k{font-weight:400;font-size:15px;color:var(--ink2)}
+.sc-part .bx{margin-left:auto;width:18px;height:18px;border:2px solid var(--acc);border-radius:4px;flex:none}
+.sc-row{display:grid;grid-template-columns:26px 180px 1fr;gap:6px 10px;align-items:start;padding:7px 0 6px;border-bottom:1px solid #eef2f7;break-inside:avoid;page-break-inside:avoid}
+.sc-row .no{width:22px;height:22px;line-height:22px;border-radius:50%;background:#e6ecf6;color:var(--ink2);font-size:13px;font-weight:700;text-align:center;align-self:start;margin-top:5px}
+.sc-row .lab{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:30px}
+.sc-row .wr{display:flex;flex-wrap:wrap;gap:4px 14px;align-self:start;justify-content:flex-start}
+.sc-row .wr span{display:flex;align-items:flex-end;height:30px;border-bottom:1.5px solid var(--ln);flex:1 0 auto;max-width:100%;overflow:visible}
+.sc-row.p,.sc-row.s{grid-template-columns:26px 1fr}
+.sc-row.p .lab,.sc-row.s .lab{grid-column:2}
+.sc-row.p .wr,.sc-row.s .wr{grid-column:2;justify-content:flex-start}
+.sc-row.s .wr span{flex:1 0 100%}
+.sc-row.s .wr span{height:32px}
+.sc-sub{display:flex;align-items:baseline;gap:8px;margin:9px 0 1px;padding-left:36px;font-size:12.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#6b7a93}
+.sc-sub span{text-transform:none;letter-spacing:0;font-weight:400}
+.sc-sub em{font-style:normal;margin-left:auto;font-weight:700;color:#8a97ab}
+.sc-row .x{font-size:11.5px;color:#8a97ab;font-weight:700;align-self:center}
+.sc-mem{margin:8px 0 2px;background:#F7F8FA;border:1px dashed #c3ccd9;border-radius:10px;padding:6px 12px 8px;break-inside:avoid;page-break-inside:avoid}
+.sc-mem .h{font-weight:700;color:#46506a;font-size:14.5px}
+.sc-mem .h span{font-weight:400;font-size:13px;margin-left:6px}
+.sc-mem div.m{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end;padding:5px 0 0}
+.sc-mem div.m>span:last-child{height:30px;border-bottom:1.5px solid var(--ln);display:flex;align-items:flex-end}
+.sc-own .lab span{display:block;width:100%;height:30px;border-bottom:1.5px solid #46506a}
+.sc-foot{margin-top:14px;padding-top:5px;border-top:1px solid #e1e6ee;font-size:11.5px;color:#8a97ab;text-align:center}
+@media (max-width:640px){.sc{padding:12px}.sc-talk,.sc-say{grid-template-columns:1fr}.sc-steps{flex-wrap:wrap}.sc-steps div{flex:1 0 45%}.sc-steps div::after{display:none}
+ .sc-row{grid-template-columns:26px 1fr}.sc-row .lab,.sc-row .wr{grid-column:2}}
+@page{size:A4 portrait;margin:9mm 10mm}
+@media print{body>*:not(.wrap){display:none!important}.wrap>*:not(.sc){display:none!important}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}.wrap{max-width:none!important;margin:0!important;padding:0!important}
+ .sc{border:0!important;border-radius:0;padding:0!important;margin:0!important;font-size:11pt}
+ .sc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sc-part{margin-top:14px}.sc-row{padding:6px 0 5px}.sc-row .wr span,.sc-mem div.m>span:last-child{height:32px}.sc-row.s .wr span{height:34px}
+ .sc-hero{margin-top:10px}}
+@font-face{font-family:"SC Hand";src:url(../assets/fonts/patrick-hand-latin.woff2) format("woff2");font-display:swap}
+.sc .pa{display:none;font-family:"SC Hand","Comic Sans MS",cursive;font-style:normal;font-weight:400;color:#3b3b3b;font-size:22px;line-height:1;padding:0 0 0 6px;position:relative;top:calc(.135em + 1px);white-space:nowrap;letter-spacing:.2px;text-shadow:0 0 .5px rgba(60,60,60,.6)}
+.sc.show-ans .pa{display:inline-block}
+/* pencil answers: letters sit on the line (baseline touches it), only g, p, y go below */
+.sc-head .ak{display:none;margin-left:10px;font-size:13px;font-weight:700;color:#fff;background:#3b3b3b;border-radius:6px;padding:2px 8px;vertical-align:middle;letter-spacing:.3px}
+.sc.show-ans .sc-head .ak{display:inline-block}
+#sc-ans[aria-pressed="true"]{background:#3b3b3b;color:#fff;border-color:#3b3b3b}
+@media print{.sc .pa{color:#333!important}}
+</style></head><body><div class="wrap"><div class="next"><a class="btn main" href="index.html#u7">← Back</a></div><h1 style="color:#C00000;margin:8px 0 2px">Extra · Say and copy</h1><p style="margin:2px 0"><b>Unit 7B · A cold cool school</b></p><p style="margin:2px 0">Need more practice? Print this sheet, then say and copy. This is extra: it gives no points.</p><p class="km kmo kmi" style="margin:0 0 6px;color:#46506a">ត្រូវការហាត់បន្ថែមទេ? បោះពុម្ពសន្លឹកនេះ រួចនិយាយ និងចម្លង។ នេះជាការហាត់បន្ថែម៖ មិនមានពិន្ទុទេ។</p><div class="next" style="margin:6px 0 10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn main" onclick="window.print()">🖨 Print (A4)</button><button type="button" class="btn" id="sc-ans" aria-pressed="false" data-en="✎ Answers" data-km="✎ ចម្លើយ">✎ Answers</button></div>
+<article class="sc">
+<div class="sc-head"><div class="t">SAY AND COPY<span>និយាយ និងចម្លង</span><b class="ak">ANSWERS ចម្លើយ</b></div><div class="u">Grade 7 · Lesson 7B</div></div>
+<div class="sc-meta"><div><b>Name:</b> </div><div><b>Class:</b> </div><div><b>Date:</b> </div></div>
+<div class="sc-hero"><h2>Talk about Bonny’s day<span>និយាយអំពីថ្ងៃរបស់ប៊ុននី</span></h2><div class="ls">A cold cool school</div><div class="sc-talk">
+<div class="sc-p"><figure><img src="../assets/extra/chars/dara.svg" alt="Dara" width="104" height="114"><figcaption>Dara</figcaption></figure><div class="sc-b">What country is this?<small>នេះជាប្រទេសអ្វី?</small></div></div>
+<div class="sc-p r"><figure><img src="../assets/extra/chars/bopha.svg" alt="Bopha" width="104" height="114"><figcaption>Bopha</figcaption></figure><div class="sc-b ans">It’s Canada. It’s usually cold.<small>ជាប្រទេសកាណាដា។ ជាធម្មតាវាត្រជាក់។</small></div></div>
+</div><div class="sc-say">
+<div><i class="">Ask</i><span>What time does school start?<small>តើសាលាចាប់ផ្តើមម៉ោងប៉ុន្មាន?</small></span></div>
+<div><i class="a">Answer</i><span>School starts at 8.30.<small>សាលាចាប់ផ្តើមនៅម៉ោង ៨:៣០។</small></span></div>
+<div><i class="">Ask</i><span>Is it a cold country?<small>តើវាជាប្រទេសត្រជាក់ឬ?</small></span></div>
+<div><i class="a">Yes</i><span>Yes, it is.<small>បាទ ត្រូវហើយ។</small></span></div>
+</div></div>
+<div class="sc-how"><div class="h">HOW TO USE THIS SHEET<span>របៀបប្រើ</span></div><div class="sc-steps"><div><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff" stroke="#e3c98f" stroke-width="1.5"/><path d="M8 12.5h3l4-3.5v10l-4-3.5H8z" fill="none" stroke="#a7741c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 11.5c1.2 1.2 1.2 3.8 0 5M20.3 9.5c2.4 2.4 2.4 6.6 0 9" fill="none" stroke="#a7741c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="margin:0">Read aloud<span>អានឱ្យឮៗ</span></p></div><div><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff" stroke="#e3c98f" stroke-width="1.5"/><path d="M9 19l1-3.6 7.2-7.2 2.6 2.6-7.2 7.2z" fill="none" stroke="#a7741c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 21.2h12" fill="none" stroke="#a7741c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="margin:0">Write the English on the line<span>សរសេរអង់គ្លេស លើបន្ទាត់</span></p></div><div><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff" stroke="#e3c98f" stroke-width="1.5"/><text x="14" y="18.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#a7741c">×5</text></svg><p style="margin:0">Words × 5<span>ពាក្យ ៥ដង</span></p></div><div><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff" stroke="#e3c98f" stroke-width="1.5"/><text x="14" y="18.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#a7741c">×3</text></svg><p style="margin:0">Phrases and sentences × 3<span>ឃ្លា និងប្រយោគ ៣ដង</span></p></div><div><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff" stroke="#e3c98f" stroke-width="1.5"/><path d="M7.5 14c2-3 4.2-4.3 6.5-4.3s4.5 1.3 6.5 4.3" fill="none" stroke="#a7741c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 16.5l-1.2 1.6M14 17.7v2M18.5 16.5l1.2 1.6" fill="none" stroke="#a7741c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="margin:0">Write from memory<span>សរសេរដោយចាំ</span></p></div></div></div>
+<div class="sc-key"><span><span class="snd">ឈីស៍</span> = sound សំឡេង</span><span><span class="mng">ឈីស</span> = meaning អត្ថន័យ</span><span><span class="wl"></span> = write the English សរសេរអង់គ្លេស</span></div>
+<div class="sc-part"><span class="n">1</span>Key words<span class="k">ពាក្យគន្លឹះ</span><span class="bx"></span></div>
+<div class="sc-row w"><span class="no">1</span><div class="lab"><span class="snd">ឈីស៍</span><span class="mng">ឈីស</span><span class="x">× 5</span></div><div class="wr"><span style="width:96px"><i class="pa">cheese</i></span><span style="width:96px"><i class="pa">cheese</i></span><span style="width:96px"><i class="pa">cheese</i></span><span style="width:96px"><i class="pa">cheese</i></span><span style="width:96px"><i class="pa">cheese</i></span></div></div>
+<div class="sc-row w"><span class="no">2</span><div class="lab"><span class="snd">ខាន់ទ្រី</span><span class="mng">ប្រទេស</span><span class="x">× 5</span></div><div class="wr"><span style="width:108px"><i class="pa">country</i></span><span style="width:108px"><i class="pa">country</i></span><span style="width:108px"><i class="pa">country</i></span><span style="width:108px"><i class="pa">country</i></span><span style="width:108px"><i class="pa">country</i></span></div></div>
+<div class="sc-row w"><span class="no">3</span><div class="lab"><span class="snd">ហ្វីនីស</span><span class="mng">ចប់</span><span class="x">× 5</span></div><div class="wr"><span style="width:96px"><i class="pa">finish</i></span><span style="width:96px"><i class="pa">finish</i></span><span style="width:96px"><i class="pa">finish</i></span><span style="width:96px"><i class="pa">finish</i></span><span style="width:96px"><i class="pa">finish</i></span></div></div>
+<div class="sc-row w"><span class="no">4</span><div class="lab"><span class="snd">ជីអកក្រាហ្វី</span><span class="mng">ភូមិសាស្ត្រ</span><span class="x">× 5</span></div><div class="wr"><span style="width:132px"><i class="pa">geography</i></span><span style="width:132px"><i class="pa">geography</i></span><span style="width:132px"><i class="pa">geography</i></span><span style="width:132px"><i class="pa">geography</i></span><span style="width:132px"><i class="pa">geography</i></span></div></div>
+<div class="sc-row w"><span class="no">5</span><div class="lab"><span class="snd">ឡាន់ឆ៍</span><span class="mng">អាហារថ្ងៃត្រង់</span><span class="x">× 5</span></div><div class="wr"><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span></div></div>
+<div class="sc-row w"><span class="no">6</span><div class="lab"><span class="snd">យូហ្ស៊ួលលី</span><span class="mng">ជាធម្មតា</span><span class="x">× 5</span></div><div class="wr"><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span></div></div>
+<div class="sc-part"><span class="n">2</span>Bonny’s day<span class="k">ថ្ងៃរបស់ប៊ុននី</span><span class="bx"></span></div>
+<div class="sc-sub">Words<span>ពាក្យ</span><em>× 5</em></div>
+<div class="sc-row w"><span class="no">1</span><div class="lab"><span class="snd">យូហ្ស៊ួលលី</span><span class="mng">ជាធម្មតា</span><span class="x">× 5</span></div><div class="wr"><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span><span style="width:108px"><i class="pa">usually</i></span></div></div>
+<div class="sc-row w"><span class="no">2</span><div class="lab"><span class="snd">ឡាន់ឆ៍</span><span class="mng">អាហារថ្ងៃត្រង់</span><span class="x">× 5</span></div><div class="wr"><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span><span style="width:84px"><i class="pa">lunch</i></span></div></div>
+<div class="sc-sub">Phrases<span>ឃ្លា · Say each part, then pause. និយាយម្ដងមួយផ្នែក រួចឈប់បន្តិច។</span><em>× 3</em></div>
+<div class="sc-row p"><span class="no">3</span><div class="lab"><span class="jn s"><span class="snd">អុិន</span><span class="snd">ដ្សឹ</span><span class="snd">ម៉ននីង</span></span><span class="mng">នៅពេលព្រឹក</span><span class="x">× 3</span></div><div class="wr"><span style="width:192px"><i class="pa">In the morning</i></span><span style="width:192px"><i class="pa">In the morning</i></span><span style="width:192px"><i class="pa">In the morning</i></span></div></div>
+<div class="sc-row p"><span class="no">4</span><div class="lab"><span class="jn s"><span class="snd">អាយ</span><span class="snd">យូហ្ស៊ួលលី</span><span class="snd">ហ្គិត</span><span class="snd">អាប់</span><span class="snd">អ៊ែត</span><span class="snd">សេវិន ធើធី</span></span><span class="mng">ខ្ញុំជាធម្មតាក្រោកពីគេងនៅម៉ោង ៧:៣០</span><span class="x">× 3</span></div><div class="wr"><span style="width:312px"><i class="pa">I usually get up at 7.30</i></span><span style="width:312px"><i class="pa">I usually get up at 7.30</i></span><span style="width:312px"><i class="pa">I usually get up at 7.30</i></span></div></div>
+<div class="sc-row p"><span class="no">5</span><div class="lab"><span class="jn s"><span class="snd">វី</span><span class="snd">ហែវ</span><span class="snd">ឡាន់ឆ៍</span><span class="snd">ធូហ្គែដ្សឺ</span></span><span class="mng">យើងញ៉ាំអាហារថ្ងៃត្រង់ជាមួយគ្នា</span><span class="x">× 3</span></div><div class="wr"><span style="width:288px"><i class="pa">We have lunch together</i></span><span style="width:288px"><i class="pa">We have lunch together</i></span><span style="width:288px"><i class="pa">We have lunch together</i></span></div></div>
+<div class="sc-row p"><span class="no">6</span><div class="lab"><span class="jn s"><span class="snd">អ៊ែត</span><span class="snd">អុីឡេវិន</span></span><span class="mng">នៅម៉ោង ១១:០០</span><span class="x">× 3</span></div><div class="wr"><span style="width:120px"><i class="pa">at 11.00</i></span><span style="width:120px"><i class="pa">at 11.00</i></span><span style="width:120px"><i class="pa">at 11.00</i></span></div></div>
+<div class="sc-sub">Sentences<span>ប្រយោគ · Join the parts. ភ្ជាប់ផ្នែកទាំងនោះជាប្រយោគ។</span><em>× 3</em></div>
+<div class="sc-row s"><span class="no">7</span><div class="lab"><span class="jn s"><span class="snd">អុិន ដ្សឹ ម៉ននីង</span><span class="snd">អាយ យូហ្ស៊ួលលី ហ្គិត អាប់ អ៊ែត សេវិន ធើធី</span></span><span class="jn m"><span class="mng">នៅពេលព្រឹក</span><span class="mng">ខ្ញុំជាធម្មតាក្រោកពីគេងនៅម៉ោង ៧:៣០។</span></span><span class="x">× 3</span></div><div class="wr"><span><i class="pa">In the morning, I usually get up at 7.30.</i></span><span><i class="pa">In the morning, I usually get up at 7.30.</i></span><span><i class="pa">In the morning, I usually get up at 7.30.</i></span></div></div>
+<div class="sc-row s"><span class="no">8</span><div class="lab"><span class="jn s"><span class="snd">វី ហែវ ឡាន់ឆ៍ ធូហ្គែដ្សឺ</span><span class="snd">អ៊ែត អុីឡេវិន</span></span><span class="jn m"><span class="mng">យើងញ៉ាំអាហារថ្ងៃត្រង់ជាមួយគ្នា</span><span class="mng">នៅម៉ោង ១១:០០។</span></span><span class="x">× 3</span></div><div class="wr"><span><i class="pa">We have lunch together at 11.00.</i></span><span><i class="pa">We have lunch together at 11.00.</i></span><span><i class="pa">We have lunch together at 11.00.</i></span></div></div>
+<div class="sc-mem"><div class="h">Write from memory<span>សរសេរដោយចាំ ដោយមិនមើលខាងលើ</span></div><div class="m"><span class="mng">នៅពេលព្រឹក ខ្ញុំជាធម្មតាក្រោកពីគេងនៅម៉ោង ៧:៣០។</span><span><i class="pa">In the morning, I usually get up at 7.30.</i></span></div><div class="m"><span class="mng">យើងញ៉ាំអាហារថ្ងៃត្រង់ជាមួយគ្នា នៅម៉ោង ១១:០០។</span><span><i class="pa">We have lunch together at 11.00.</i></span></div></div>
+<div class="sc-part"><span class="n">3</span>After school<span class="k">ក្រោយម៉ោងសាលា</span><span class="bx"></span></div>
+<div class="sc-sub">Words<span>ពាក្យ</span><em>× 5</em></div>
+<div class="sc-row w"><span class="no">1</span><div class="lab"><span class="snd">ហូមវើក</span><span class="mng">កិច្ចការផ្ទះ</span><span class="x">× 5</span></div><div class="wr"><span style="width:120px"><i class="pa">homework</i></span><span style="width:120px"><i class="pa">homework</i></span><span style="width:120px"><i class="pa">homework</i></span><span style="width:120px"><i class="pa">homework</i></span><span style="width:120px"><i class="pa">homework</i></span></div></div>
+<div class="sc-row w"><span class="no">2</span><div class="lab"><span class="snd">ដក</span><span class="mng">ឆ្កែ</span><span class="x">× 5</span></div><div class="wr"><span style="width:70px"><i class="pa">dog</i></span><span style="width:70px"><i class="pa">dog</i></span><span style="width:70px"><i class="pa">dog</i></span><span style="width:70px"><i class="pa">dog</i></span><span style="width:70px"><i class="pa">dog</i></span></div></div>
+<div class="sc-sub">Phrases<span>ឃ្លា · Say each part, then pause. និយាយម្ដងមួយផ្នែក រួចឈប់បន្តិច។</span><em>× 3</em></div>
+<div class="sc-row p"><span class="no">3</span><div class="lab"><span class="jn s"><span class="snd">អាយ</span><span class="snd">ឌូ</span><span class="snd">ម៉ាយ</span><span class="snd">ហូមវើក</span></span><span class="mng">ខ្ញុំធ្វើកិច្ចការផ្ទះ</span><span class="x">× 3</span></div><div class="wr"><span style="width:216px"><i class="pa">I do my homework</i></span><span style="width:216px"><i class="pa">I do my homework</i></span><span style="width:216px"><i class="pa">I do my homework</i></span></div></div>
+<div class="sc-row p"><span class="no">4</span><div class="lab"><span class="jn s"><span class="snd">អែន</span><span class="snd">ដ្សែន</span><span class="snd">អាយ</span><span class="snd">វក</span><span class="snd">ដ្សឹ</span><span class="snd">ដក</span></span><span class="mng">ហើយបន្ទាប់មកខ្ញុំដើរលេងជាមួយឆ្កែ</span><span class="x">× 3</span></div><div class="wr"><span style="width:300px"><i class="pa">and then I walk the dog</i></span><span style="width:300px"><i class="pa">and then I walk the dog</i></span><span style="width:300px"><i class="pa">and then I walk the dog</i></span></div></div>
+<div class="sc-row p"><span class="no">5</span><div class="lab"><span class="jn s"><span class="snd">អាយ</span><span class="snd">ហ្គោ</span><span class="snd">ធូ</span><span class="snd">បេដ</span></span><span class="mng">ខ្ញុំចូលគេង</span><span class="x">× 3</span></div><div class="wr"><span style="width:156px"><i class="pa">I go to bed</i></span><span style="width:156px"><i class="pa">I go to bed</i></span><span style="width:156px"><i class="pa">I go to bed</i></span></div></div>
+<div class="sc-row p"><span class="no">6</span><div class="lab"><span class="jn s"><span class="snd">អ៊ែត</span><span class="snd">ណាញ ធើធី</span></span><span class="mng">នៅម៉ោង ៩:៣០</span><span class="x">× 3</span></div><div class="wr"><span style="width:108px"><i class="pa">at 9.30</i></span><span style="width:108px"><i class="pa">at 9.30</i></span><span style="width:108px"><i class="pa">at 9.30</i></span></div></div>
+<div class="sc-sub">Sentences<span>ប្រយោគ · Join the parts. ភ្ជាប់ផ្នែកទាំងនោះជាប្រយោគ។</span><em>× 3</em></div>
+<div class="sc-row s"><span class="no">7</span><div class="lab"><span class="jn s"><span class="snd">អាយ ឌូ ម៉ាយ ហូមវើក</span><span class="snd">អែន ដ្សែន អាយ វក ដ្សឹ ដក</span></span><span class="jn m"><span class="mng">ខ្ញុំធ្វើកិច្ចការផ្ទះ</span><span class="mng">ហើយបន្ទាប់មកខ្ញុំដើរលេងជាមួយឆ្កែ។</span></span><span class="x">× 3</span></div><div class="wr"><span><i class="pa">I do my homework and then I walk the dog.</i></span><span><i class="pa">I do my homework and then I walk the dog.</i></span><span><i class="pa">I do my homework and then I walk the dog.</i></span></div></div>
+<div class="sc-row s"><span class="no">8</span><div class="lab"><span class="jn s"><span class="snd">អាយ ហ្គោ ធូ បេដ</span><span class="snd">អ៊ែត ណាញ ធើធី</span></span><span class="jn m"><span class="mng">ខ្ញុំចូលគេង</span><span class="mng">នៅម៉ោង ៩:៣០។</span></span><span class="x">× 3</span></div><div class="wr"><span><i class="pa">I go to bed at 9.30.</i></span><span><i class="pa">I go to bed at 9.30.</i></span><span><i class="pa">I go to bed at 9.30.</i></span></div></div>
+<div class="sc-mem"><div class="h">Write from memory<span>សរសេរដោយចាំ ដោយមិនមើលខាងលើ</span></div><div class="m"><span class="mng">ខ្ញុំធ្វើកិច្ចការផ្ទះ ហើយបន្ទាប់មកខ្ញុំដើរលេងជាមួយឆ្កែ។</span><span><i class="pa">I do my homework and then I walk the dog.</i></span></div><div class="m"><span class="mng">ខ្ញុំចូលគេង នៅម៉ោង ៩:៣០។</span><span><i class="pa">I go to bed at 9.30.</i></span></div></div>
+<div class="sc-part"><span class="n">4</span>Choose 5 words to practise<span class="k">រើសពាក្យ ៥ ដែលអ្នកចង់ហាត់</span><span class="bx"></span></div>
+<div class="sc-row w sc-own"><span class="no">1</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">2</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">3</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">4</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-row w sc-own"><span class="no">5</span><div class="lab"><span></span></div><div class="wr"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="sc-mem"><div class="h">Write from memory<span>សរសេរដោយចាំ ដោយមិនមើលខាងលើ</span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div><div class="m"><span class="no2"></span><span></span></div></div>
+<div class="sc-foot">Grade 7 · Lesson 7B · Say and copy · TS@TL2026</div>
+</article>
+<div class="next"><a class="btn main" href="index.html#u7">← Back</a></div></div><script>(function(){var b=document.getElementById("sc-ans"),s=document.querySelector(".sc");function set(on){s.classList.toggle("show-ans",on);b.setAttribute("aria-pressed",on?"true":"false");}b.onclick=function(){set(!s.classList.contains("show-ans"));};if(/[?&]answers=1/.test(location.search))set(true);})();</script><script src="../assets/config.js"></script><script src="../assets/site.js"></script></body></html>
