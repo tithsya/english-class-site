@@ -668,16 +668,18 @@ const fverb=e=>{const s=e.s.find(s=>s.f&&s.f.k==='v');return s?s.f:null};
 const MODNOTE='ទម្រង់នៅដដែលសម្រាប់ប្រធានទាំងអស់៖ គ្មាន -s គ្មាន -ed គ្មាន -ing។ ប្រើជាមួយកិរិយាសព្ទដើម៖ I can swim · she must go។';
 D.K.forEach(k=>{k.l=(k.k.match(/[ក-អឣ-ឳ]/)||['#'])[0];k.g=new Set();
   k.e.forEach(([ei])=>D.E[ei].g.forEach(g=>k.g.add(g)));k.en=k.e.map(([ei])=>D.E[ei].n).join(' | ')});
-D.P.forEach(p=>{p.n=norm(p.e);p.wb=' '+p.n.replace(/[^a-z0-9' -]/g,' ');p.l=(p.n.match(/[a-z]/)||['#'])[0].toUpperCase();p.g=p.r.length?new Set(p.r.map(r=>D.L[r].g)):new Set(typeof p.lv==='number'?[p.lv]:[])});
+function idxP(p){p.n=norm(p.e);p.wb=' '+p.n.replace(/[^a-z0-9' -]/g,' ');p.l=(p.n.match(/[a-z]/)||['#'])[0].toUpperCase();p.g=p.r.length?new Set(p.r.map(r=>D.L[r].g)):new Set(typeof p.lv==='number'?[p.lv]:[])}
+D.P.forEach(idxP);
 const PV=D.P.slice().sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
 const txtOf=v=>typeof v==='string'?v:(v&&(v.en||v.t||v.text)||'');
 const kmOf=(v,arr,i)=>typeof v==='object'&&v&&v.km?v.km:(Array.isArray(arr)&&arr[i]?arr[i]:'');
-D.G.forEach(g=>{const xk=Array.isArray(g.xk)?g.xk.join(' '):'';const xm=g.x.map((v,i)=>kmOf(v,g.xk,i)).join(' ');
-  g.n=norm(g.h+' '+g.x.map(txtOf).join(' '))+' | '+(g.hk||g.km||'')+' '+xk+' '+xm});
-D.T.forEach(tp=>{const parts=[tp.n,tp.k,tp.lv,tp.u,tp.ctx[0],tp.ctx[1],tp.cu[0],tp.cu[1],tp.tip[0],tp.tip[1],tp.qz.q,tp.qz.x,tp.qz.xk||'',...(tp.c||[]),
+function idxG(g){const xk=Array.isArray(g.xk)?g.xk.join(' '):'';const xm=g.x.map((v,i)=>kmOf(v,g.xk,i)).join(' ');
+  g.n=norm(g.h+' '+g.x.map(txtOf).join(' '))+' | '+(g.hk||g.km||'')+' '+xk+' '+xm}
+D.G.forEach(idxG);
+function idxT(tp){const parts=[tp.n,tp.k,tp.lv,tp.u,tp.ctx[0],tp.ctx[1],tp.cu[0],tp.cu[1],tp.tip[0],tp.tip[1],tp.qz.q,tp.qz.x,tp.qz.xk||'',...(tp.c||[]),
   ...tp.f.map(x=>x[2]+' '+x[3]),...tp.uses.map(x=>x[0]+' '+x[1]),...tp.e.map(x=>x[0]+' '+x[1]),...tp.m.map(x=>x[0]+' '+x[1]+' '+x[2]),...(tp.x2||[]).map(x=>x[0]+' '+x[1]),...(tp.nt||[]).map(x=>x[0]+' '+x[1]),...(tp.m2||[]).map(x=>x[0]+' '+x[1]+' '+x[2]),...(tp.qx||[]).map(x=>x.q+' '+x.x)];
-  tp.s=norm(parts.map(bare).join(' | '));tp.nb=0});
-D.T.forEach(tp=>{tp.gs=new Set();tp.nn=norm(tp.n);tp.cn=norm((tp.c||[]).map(bare).join(' '))});
+  tp.s=norm(parts.map(bare).join(' | '));tp.nn=norm(tp.n);tp.cn=norm((tp.c||[]).map(bare).join(' '))}
+D.T.forEach(tp=>{idxT(tp);tp.nb=0;tp.gs=new Set()});
 D.G.forEach(g=>g.t.forEach(i=>{D.T[i].nb++;D.T[i].gs.add(D.L[g.l].g)}));
 // units that have grammar notes -> topics
 const UT=new Map();D.G.forEach(g=>{if(D.L[g.l].k==='All')return;if(!UT.has(g.l))UT.set(g.l,new Set());g.t.forEach(i=>UT.get(g.l).add(i))});
@@ -758,7 +760,7 @@ function senseMore(s,e){
 }
 function stems(q){const o=[];const t=[['ies','y'],['ied','y'],['ier','y'],['iest','y'],['ing',''],['ing','e'],['ed',''],['ed','e'],['es',''],['s',''],['er',''],['er','e'],['est',''],['ly',''],['ily','y']];
   for(const [a,b] of t)if(q.length>a.length+2&&q.endsWith(a)){let st=q.slice(0,-a.length);o.push(st+b);if(st.length>2&&st[st.length-1]===st[st.length-2])o.push(st.slice(0,-1))}return o}
-function mkq(e,q){if(e.includes('[['))return mk(e);const t=norm(q||'');if(!t)return esc(e);
+function mkq(e,q){e=plain(String(e));const t=norm(q||'');if(!t)return esc(e);
   const re=new RegExp('(^|[^a-z])('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z]*)','i');return esc(e).replace(re,(m,a,b)=>a+'<mark>'+b+'</mark>')}
 function splitPh(en,km){const es=String(en).split(' · ');if(es.length<2)return [[[en],km]];
   const ks=String(km||'').split(/\s*[·•]\s*/);
@@ -1021,7 +1023,7 @@ function filtered(){
     if(q)items=rank(items,q,[p=>p.n,p=>p.wb.includes(' '+q)?q+'~':'',p=>p.k]);
   }else{
     if(S.topic===-2){const ps=D.G.filter(x=>x.l===S.unit),ids=[...(UT.get(S.unit)||[])];
-      items=ids.map(i=>({tp:D.T[i],i,pts:ps.filter(x=>x.t.includes(i))})).filter(o=>(!S.level||o.tp.lv===S.level)&&(!q||o.tp.s.includes(q)||o.pts.some(x=>x.n.includes(q))));
+      items=ids.map(i=>({tp:D.T[i],i,pts:ps.filter(x=>x.t.includes(i))})).filter(o=>(!q||o.tp.s.includes(q)||o.pts.some(x=>x.n.includes(q))));
       items.sort((a,b)=>(LVI[a.tp.lv]-LVI[b.tp.lv])||(a.i-b.i));}
     else{items=D.T.map((tp,i)=>({tp,i,pts:D.G.filter(x=>x.t.includes(i)&&(!g||D.L[x.l].g===g))}))
       .filter(o=>{const inB=g?o.pts.length>0:o.tp.nb>0;
@@ -1105,10 +1107,10 @@ function render(){if(document.documentElement.classList.contains('mini'))try{ses
   else{unit=n===1?'grammar topic':'grammar topics';$('more').hidden=true;
     if(S.topic===-2){const l=D.L[S.unit],ps=D.G.filter(x=>x.l===S.unit),rest=ps.filter(x=>!x.t.length&&!/^(this unit revises|review unit)/i.test(x.h));
       h='<div class="uhead"><h3>'+esc(l.t||('Unit '+l.k))+'</h3><div class="where">GRADE '+l.g+' · UNIT '+esc(l.k)+'</div>'+(l.p&&l.p.length?'<ul class="aims">'+l.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>'+
-        items.map(o=>topicHTML(o,items.length<=2||(q&&n<=3))).join('')+
+        items.map(o=>topicHTML(o,false)).join('')+
         (rest.length&&!q?'<details class="sub2"><summary style="cursor:pointer;font-weight:600">Other notes from this unit ('+rest.length+')</summary>'+rest.map(gpHTML).join('')+'</details>':'');
       if(!n&&!rest.length)h+='<div class="empty">No grammar notes are listed for this unit.</div>';
-    }else h=items.map((o,i)=>topicHTML(o,open||(q&&n<=2)||(S.gopen&&i===0))).join('');
+    }else h=items.map(o=>topicHTML(o,false)).join('');   // every topic starts closed, also after a search: the list first (Dec 27)
   }
   if(!n&&m==='grammar'&&S.topic!==-2&&(S.level||S.src||S.grade))h='<div class="empty">No grammar topics match these filters. Try All grades, All levels or All topics.</div>';
   else if(!n&&m==='phrases'&&q)h=phraseMiss(q);
@@ -1146,7 +1148,7 @@ function bars(){
   if(m==='dictionary'||m==='phrases')ls='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(c=>(m==='phrases'?D.P:EV).some(e=>e.l===c));
   $('letters').hidden=!ls.length||(m==='dictionary'&&!S.browse);
   $('letters').innerHTML=ls.length?'<button class="ltr" data-l="" aria-pressed="'+(S.letter==='')+'" style="padding:0 8px">All</button>'+ls.map(c=>'<button class="ltr" data-l="'+c+'" aria-pressed="'+(S.letter===c)+'">'+c+'</button>').join(''):'';
-  const lvEl=$('levels');lvEl.hidden=m!=='grammar'&&!(m==='dictionary'&&S.browse);
+  const lvEl=$('levels');lvEl.hidden=(m!=='grammar'||S.topic===-2)&&!(m==='dictionary'&&S.browse);   // By unit: every topic of the unit, no level filter (Dec 28)
   if(m==='dictionary'){const c={};EV.forEach(x=>{if(x.lv)c[x.lv]=(c[x.lv]||0)+1});const nb=EV.filter(x=>x.s.some(y=>y.r.length)).length;
     lvEl.innerHTML='<button class="chip" data-lv="" aria-pressed="'+(S.level==='')+'">All levels</button>'+LV.map(l=>'<button class="chip" data-lv="'+l+'" aria-pressed="'+(S.level===l)+'">'+l+' <small>'+(c[l]||0)+'</small></button>').join('')+
       '<span class="vsep" aria-hidden="true"></span>'+
@@ -1175,7 +1177,7 @@ function setMode(m,push){
 }
 $('topic').innerHTML='<option value="-1">By level (A1 → B2)</option><option value="-2">By unit (Grade 7 → 12)</option>';
 function clearQ(){S.q='';try{$('q').value=''}catch(e){}}   // a word left in the search box must not hide the unit's grammar (Dec 25)
-$('topic').onchange=e=>{S.topic=+e.target.value;S.limit=60;if(S.topic===-2){clearQ();if(!ULI.includes(S.unit))S.unit=ULI[0]}bars();render()};
+$('topic').onchange=e=>{S.topic=+e.target.value;S.limit=60;if(S.topic===-2){clearQ();S.level='';S.src='';if(!ULI.includes(S.unit))S.unit=ULI[0]}bars();render()};
 $('unit').onchange=e=>{S.unit=+e.target.value;S.limit=60;clearQ();render()};
 function stepUnit(d){const opts=[...$('unit').options].map(o=>+o.value),i=opts.indexOf(S.unit),j=Math.max(0,Math.min(opts.length-1,i+d));S.unit=opts[j];$('unit').value=S.unit;clearQ();render();window.scrollTo({top:0})}
 {const av=$('avbtn');let on=true;try{on=localStorage.getItem('dict.auto')!=='0'}catch(e){}   // auto voice (pop-up beside a lesson): the lesson page reads aloud what the student selects
@@ -1240,9 +1242,9 @@ function showPop(c){gpop.innerHTML=c.dataset.pop.split('|').map(x=>{const i=x.in
 const POSTIP={noun:[0,'a book, Phnom Penh'],verb:[1,'run, be'],adjective:[2,'a big house'],adverb:[3,'quickly, very'],preposition:[4,'in the box, at six'],conjunction:[5,'and, but, because'],pronoun:[6,'he, they, mine'],determiner:[7,'a, the, this, some'],'modal verb':[8,'can, must, should'],interjection:[9,'oh! hello! wow!'],number:[10,'three, third'],'phrasal verb':[11,'give up, look after']};
 function posTip(el){const n=el.textContent.trim().toLowerCase(),k=POSTIP[n]||POSTIP[n.split(' ')[0]];if(!k)return '';const g=(D.GK||{})['guide|pos.'+k[0]]||'';return g+' ('+k[1]+')'}
 // key grammar words in the Form cards (base verb, V1, subject, noun ...): tap for a short explanation, like the countable tag
-const KT={"bv": ["The verb in its simple dictionary form, with no -s, -ed or -ing: go, eat, study.", "កិរិយាសព្ទដើម (V1) គឺជាទម្រង់ក្នុងវចនានុក្រម ដោយគ្មាន -s, -ed ឬ -ing (go, eat, study)។"], "v2": ["V2 is the past simple form: went, ate, played. Regular verbs add -ed.", "V2 គឺជាទម្រង់អតីតកាលសាមញ្ញ (went, ate, played)។ កិរិយាសព្ទទៀងទាត់ថែម -ed។"], "v3": ["V3 is the past participle. Use it after have / has / had and in passive sentences: gone, eaten, played.", "V3 គឺជាអតីតភាគ។ ប្រើវាបន្ទាប់ពី have / has / had និងក្នុងប្រយោគកម្មវាច្យ (gone, eaten, played)។"], "ing": ["The verb + -ing: going, eating, swimming.", "កិរិយាសព្ទ + -ing (going, eating, swimming)។"], "all": ["Any subject can go here: I, you, he, she, it, we, they, or a name.", "ប្រធានណាក៏បាន៖ I, you, he, she, it, we, they ឬឈ្មោះមនុស្ស។"], "subj": ["The person or thing that does the action. It comes before the verb: I, she, Dara, my dog.", "ប្រធាន គឺជាអ្នក ឬរបស់ដែលធ្វើសកម្មភាព។ វានៅមុខកិរិយាសព្ទ (I, she, Dara, my dog)។"], "obj": ["The person or thing that gets the action. It comes after the verb: me, him, the ball.", "កម្មបទ គឺជាអ្នក ឬរបស់ដែលទទួលសកម្មភាព។ វានៅក្រោយកិរិយាសព្ទ (me, him, the ball)។"], "n": ["A word for a person, place or thing: teacher, school, book.", "នាម គឺជាឈ្មោះរបស់មនុស្ស ទីកន្លែង ឬវត្ថុ (teacher, school, book)។"], "pl": ["A noun for more than one: books, children, people.", "នាមពហុវចនៈ គឺជានាមសម្រាប់ច្រើនជាងមួយ (books, children, people)។"], "sg": ["A noun for only one: a book, a child.", "នាមឯកវចនៈ គឺជានាមសម្រាប់តែមួយ (a book, a child)។"], "cn": ["One thing that you can count. Use a / an: a book, an apple.", "នាមរាប់បានមួយ។ ប្រើជាមួយ a / an (a book, an apple)។"], "un": ["A noun that you cannot count: no a / an and no plural (water, rice, advice).", "នាមរាប់មិនបាន៖ គ្មាន a / an និងគ្មានពហុវចនៈ (water, rice, advice)។"], "v": ["A word for an action or a state: run, eat, be.", "កិរិយាសព្ទ គឺជាពាក្យសកម្មភាព ឬសភាព (run, eat, be)។"], "adj": ["A word that describes a noun: big, happy, red.", "គុណនាម គឺជាពាក្យពណ៌នាអំពីនាម (big, happy, red)។"], "adv": ["A word that tells how, when or how often: quickly, well, always.", "គុណកិរិយា ប្រាប់ពីរបៀប ពេលវេលា ឬភាពញឹកញាប់ (quickly, well, always)។"], "pron": ["A word used instead of a noun: he, them, mine.", "សព្វនាម គឺជាពាក្យប្រើជំនួសនាម (he, them, mine)។"], "aux": ["A small verb that helps the main verb: do, does, did, am, is, are, have, will, can.", "កិរិយាសព្ទជំនួយ ជួយកិរិយាសព្ទសំខាន់ (do, does, did, am, is, are, have, will, can)។"], "wh": ["A question word: what, where, when, who, why, how.", "ពាក្យសួរ (what, where, when, who, why, how)។"], "cl": ["A group of words with its own subject and verb: she is late, because it rained.", "អនុប្រយោគ គឺជាក្រុមពាក្យដែលមានប្រធាន និងកិរិយាសព្ទរបស់វា (she is late, because it rained)។"], "comp": ["The form for comparing two things: taller, bigger, more beautiful.", "ទម្រង់សម្រាប់ប្រៀបធៀបរបស់ពីរ (taller, bigger, more beautiful)។"]};
-const KTRE=/(base verb \(V1\)|base verb|verb-ing|\bV-ing\b|\bV[123]\b|all subjects|singular countable nouns?|uncountable nouns?|plural nouns?|singular nouns?|helping verbs?|auxiliary verbs?|\bwh-words?\b|\bsubjects?\b|\bobjects?\b|\bnouns?\b|\bverbs?\b|\badjectives?\b|\badverbs?\b|\bpronouns?\b|\bclauses?\b|\bcomparatives?\b)/gi;
-function ktKey(m){const x=m.toLowerCase().replace(/s$/,'');if(x.startsWith('base verb')||x==='v1')return 'bv';if(x==='v2'||x==='v3')return x;if(x==='verb-ing'||x==='v-ing')return 'ing';if(x==='all subject')return 'all';if(x.startsWith('singular countable'))return 'cn';if(x.startsWith('uncountable'))return 'un';if(x.startsWith('plural'))return 'pl';if(x.startsWith('singular'))return 'sg';if(x.startsWith('helping')||x.startsWith('auxiliary'))return 'aux';if(x==='wh-word')return 'wh';return {subject:'subj',object:'obj',noun:'n',verb:'v',adjective:'adj',adverb:'adv',pronoun:'pron',clause:'cl',comparative:'comp'}[x]||''}
+const KT={"bv": ["The verb in its simple dictionary form, with no -s, -ed or -ing: go, eat, study.", "កិរិយាសព្ទដើម (V1) គឺជាទម្រង់ក្នុងវចនានុក្រម ដោយគ្មាន -s, -ed ឬ -ing (go, eat, study)។"], "v2": ["V2 is the past simple form: went, ate, played. Regular verbs add -ed.", "V2 គឺជាទម្រង់អតីតកាលសាមញ្ញ (went, ate, played)។ កិរិយាសព្ទទៀងទាត់ថែម -ed។"], "v3": ["V3 is the past participle. Use it after have / has / had and in passive sentences: gone, eaten, played.", "V3 គឺជាអតីតភាគ។ ប្រើវាបន្ទាប់ពី have / has / had និងក្នុងប្រយោគកម្មវាច្យ (gone, eaten, played)។"], "ing": ["The verb + -ing: going, eating, swimming.", "កិរិយាសព្ទ + -ing (going, eating, swimming)។"], "all": ["Any subject can go here: I, you, he, she, it, we, they, or a name.", "ប្រធានណាក៏បាន៖ I, you, he, she, it, we, they ឬឈ្មោះមនុស្ស។"], "subj": ["The person or thing that does the action. It comes before the verb: I, she, Dara, my dog.", "ប្រធាន គឺជាអ្នក ឬរបស់ដែលធ្វើសកម្មភាព។ វានៅមុខកិរិយាសព្ទ (I, she, Dara, my dog)។"], "obj": ["The person or thing that gets the action. It comes after the verb: me, him, the ball.", "កម្មបទ គឺជាអ្នក ឬរបស់ដែលទទួលសកម្មភាព។ វានៅក្រោយកិរិយាសព្ទ (me, him, the ball)។"], "n": ["A word for a person, place or thing: teacher, school, book.", "នាម គឺជាឈ្មោះរបស់មនុស្ស ទីកន្លែង ឬវត្ថុ (teacher, school, book)។"], "pl": ["A noun for more than one: books, children, people.", "នាមពហុវចនៈ គឺជានាមសម្រាប់ច្រើនជាងមួយ (books, children, people)។"], "sg": ["A noun for only one: a book, a child.", "នាមឯកវចនៈ គឺជានាមសម្រាប់តែមួយ (a book, a child)។"], "sv": ["A verb for one person or thing (or an uncountable noun): is, has, goes. Water is cold.", "កិរិយាសព្ទឯកវចនៈ គឺជាកិរិយាសព្ទសម្រាប់មនុស្ស ឬរបស់តែមួយ (ឬនាមរាប់មិនបាន)៖ is, has, goes។ Water is cold។"], "cn": ["One thing that you can count. Use a / an: a book, an apple.", "នាមរាប់បានមួយ។ ប្រើជាមួយ a / an (a book, an apple)។"], "un": ["A noun that you cannot count: no a / an and no plural (water, rice, advice).", "នាមរាប់មិនបាន៖ គ្មាន a / an និងគ្មានពហុវចនៈ (water, rice, advice)។"], "v": ["A word for an action or a state: run, eat, be.", "កិរិយាសព្ទ គឺជាពាក្យសកម្មភាព ឬសភាព (run, eat, be)។"], "adj": ["A word that describes a noun: big, happy, red.", "គុណនាម គឺជាពាក្យពណ៌នាអំពីនាម (big, happy, red)។"], "adv": ["A word that tells how, when or how often: quickly, well, always.", "គុណកិរិយា ប្រាប់ពីរបៀប ពេលវេលា ឬភាពញឹកញាប់ (quickly, well, always)។"], "pron": ["A word used instead of a noun: he, them, mine.", "សព្វនាម គឺជាពាក្យប្រើជំនួសនាម (he, them, mine)។"], "aux": ["A small verb that helps the main verb: do, does, did, am, is, are, have, will, can.", "កិរិយាសព្ទជំនួយ ជួយកិរិយាសព្ទសំខាន់ (do, does, did, am, is, are, have, will, can)។"], "wh": ["A question word: what, where, when, who, why, how.", "ពាក្យសួរ (what, where, when, who, why, how)។"], "cl": ["A group of words with its own subject and verb: she is late, because it rained.", "អនុប្រយោគ គឺជាក្រុមពាក្យដែលមានប្រធាន និងកិរិយាសព្ទរបស់វា (she is late, because it rained)។"], "comp": ["The form for comparing two things: taller, bigger, more beautiful.", "ទម្រង់សម្រាប់ប្រៀបធៀបរបស់ពីរ (taller, bigger, more beautiful)។"]};
+const KTRE=/(base verb \(V1\)|base verb|verb-ing|\bV-ing\b|\bV[123]\b|all subjects|singular countable nouns?|uncountable nouns?|plural nouns?|singular nouns?|singular verbs?|\bsingular\b|\bplural\b|\buncountable\b|\bcountable\b|helping verbs?|auxiliary verbs?|\bwh-words?\b|\bsubjects?\b|\bobjects?\b|\bnouns?\b|\bverbs?\b|\badjectives?\b|\badverbs?\b|\bpronouns?\b|\bclauses?\b|\bcomparatives?\b)/gi;
+function ktKey(m){const x=m.toLowerCase().replace(/s$/,'');if(x.startsWith('base verb')||x==='v1')return 'bv';if(x==='v2'||x==='v3')return x;if(x==='verb-ing'||x==='v-ing')return 'ing';if(x==='all subject')return 'all';if(x.startsWith('singular countable'))return 'cn';if(x.startsWith('singular verb'))return 'sv';if(x==='countable')return 'cn';if(x.startsWith('uncountable'))return 'un';if(x.startsWith('plural'))return 'pl';if(x.startsWith('singular'))return 'sg';if(x.startsWith('helping')||x.startsWith('auxiliary'))return 'aux';if(x==='wh-word')return 'wh';return {subject:'subj',object:'obj',noun:'n',verb:'v',adjective:'adj',adverb:'adv',pronoun:'pron',clause:'cl',comparative:'comp'}[x]||''}
 const ktHTML=h=>String(h).split(/(<[^>]*>)/).map(p=>p[0]==='<'?p:p.replace(KTRE,m=>{const k=KT[ktKey(m)];return k?'<span class="kt" data-tip="'+esc(k[0])+'" data-km="'+esc(k[1])+'">'+m+'</span>':m})).join('');
 function showTip(t){const tx=t.dataset.tip||(t.classList.contains('pos')?posTip(t):'');gpop.innerHTML='<div>'+(t.classList.contains('pos')?'':'<b>'+esc(t.textContent)+'</b>: ')+esc(tx)+'</div>'+(t.dataset.km?'<div class="km">'+esc(t.dataset.km)+'</div>':'');gpop.classList.add('on');const r=t.getBoundingClientRect(),w=gpop.offsetWidth,h=gpop.offsetHeight;
   let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.bottom+6;if(y+h>innerHeight-8&&r.top>h+14)y=r.top-h-6;gpop.style.left=x+'px';gpop.style.top=y+'px'}
@@ -1333,6 +1335,40 @@ function applyEdits(ed){D.E.forEach(x=>{x.php=x.ppr=null});
   for(const k in (ed.p||{})){const p=pm.get(k);if(p&&ed.p[k].k!=null)p.k=ed.p[k].k}
   reindexK(touched);
 }
+/* Fix words (Dec 28): the teacher's word fixes from the "✏ Fix words" tool (assets/dictfix.js), kept in dict-edits.json "f",
+   so they stay when the dictionary page is made again. A data fix {p:[path in D], a:anchor (the word, topic, phrase or unit), o:old, n:new}
+   changes one text in the data; a screen fix {d:1, o, n} changes words that the program writes (Guide notes, labels). */
+const FXA={E:x=>x.w,T:x=>x.n,P:x=>x.e,L:x=>x.g+'|'+x.k,G:x=>x.l+'|'+x.h};
+function fxScan(o,path,out){if(typeof o==='string'){out.push([path,o]);return}if(!o||typeof o!=='object'||o instanceof Set)return;
+  for(const k of Object.keys(o))fxScan(o[k],path.concat(Array.isArray(o)?+k:k),out)}
+function fxAt(p,a,o){if(!Array.isArray(p)||!p.length||!(p[0] in D))return null;let path=p.slice();const top=path[0],arr=D[top];
+  if(FXA[top]&&a!=null&&Array.isArray(arr)){let i=path[1];if(!(arr[i]&&!arr[i].ex&&FXA[top](arr[i])===a)){i=arr.findIndex(x=>x&&!x.ex&&FXA[top](x)===a);if(i<0)return null}path[1]=i}
+  let c=D;for(let j=0;j<path.length-1;j++){c=c[path[j]];if(c==null||typeof c!=='object')break}
+  if(c&&typeof c==='object'&&c[path[path.length-1]]===o)return {c,k:path[path.length-1],path};
+  if(FXA[top]&&Array.isArray(arr)&&arr[path[1]]){const out=[];fxScan(arr[path[1]],[top,path[1]],out);const hit=out.filter(x=>x[1]===o);   // the dictionary was made again and the words moved inside the entry
+    if(hit.length===1){path=hit[0][0];c=D;for(let j=0;j<path.length-1;j++)c=c[path[j]];return {c,k:path[path.length-1],path}}}
+  return null}
+const DOMFX=[];let fxObs=null;
+function domFix(n){if(!DOMFX.length||!n)return;
+  const fixT=t=>{if(t.parentNode&&t.parentNode.closest&&t.parentNode.closest('script,style,textarea,#ec-fxm'))return;let v=t.nodeValue,w=v;
+    for(const fx of DOMFX){if(w.includes(fx.o))w=w.split(fx.o).join(fx.n);else{const z=w.replace(/\s+/g,' ');if(z.includes(fx.o))w=z.split(fx.o).join(fx.n)}}if(w!==v)t.nodeValue=w};
+  if(n.nodeType===3){fixT(n);return}if(n.nodeType!==1)return;
+  const tw=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null);let t;const all=[];while((t=tw.nextNode()))all.push(t);all.forEach(fixT)}
+function applyFixes(list){if(!Array.isArray(list)||!list.length)return 0;
+  const tE=new Set(),tK=[];let tP=false,nd=0,n=0;
+  for(const fx of list){if(!fx||typeof fx.o!=='string'||typeof fx.n!=='string')continue;
+    if(fx.d){if(!DOMFX.some(x=>x.o===fx.o)){DOMFX.push({o:fx.o,n:fx.n});nd++}else DOMFX.find(x=>x.o===fx.o).n=fx.n;continue}
+    const r=fxAt(fx.p,fx.a,fx.o);if(!r)continue;
+    const old=r.c[r.k];r.c[r.k]=fx.n;n++;const p=r.path;
+    if(p[0]==='E'){const e=D.E[p[1]];if(!e)continue;tE.add(e);if(p[2]==='s')tK.push([p[1],p[3]]);
+      if(p[4]==='ph'){const pair=e.s[p[3]].ph[p[5]],oldEn=p[6]===0?old:pair[0],q=D.P.find(x=>x.ex&&x.n===norm(oldEn));
+        if(q){q.e=plain(String(pair[0]));q.k=pair[1]||'';idxP(q);tP=true}}}
+    else if(p[0]==='P'){const q=D.P[p[1]];if(q){idxP(q);tP=true}}
+    else if(p[0]==='T'){const tp=D.T[p[1]];if(tp)idxT(tp)}
+    else if(p[0]==='G'){const g=D.G[p[1]];if(g)idxG(g)}}
+  tE.forEach(e=>indexEntry(e));if(tK.length)reindexK(tK);if(tP)PV.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);if(tE.size)EIX=null;
+  if(DOMFX.length){domFix(document.body);if(!fxObs&&window.MutationObserver){fxObs=new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(domFix)});fxObs.observe(document.body,{childList:true,subtree:true})}}
+  return n+nd}
 // the lesson page tells the small pop-up which word was highlighted
 window.addEventListener('message',ev=>{
   if(ev.origin!==location.origin)return;const d=ev.data||{};const q=d.ecq;if(typeof q!=='string'||!q.trim())return;
@@ -1344,8 +1380,9 @@ window.addEventListener('message',ev=>{
   S.gopen=d.ecm==='grammar'?1:0;if(want==='grammar')S.topic=-1;
   if(S.mode!==want)setMode(want,true);else{bars();render()}
   hPush();window.scrollTo(0,0)});
-window.ECDict={ver:184,D,admin:ADMIN,render,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
-fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length)){applyEdits(ed);render()}}).catch(()=>{});
+window.ECDict={ver:185,D,admin:ADMIN,mini:MINI,render,fixes:list=>{const n=applyFixes(list);render();return n},FXA,state:()=>({q:S.q,m:S.mode}),apply:ed=>{applyEdits(ed);render()},find:w=>{S.q=w;$('q').value=w;S.limit=60;S.letter='';if(S.mode==='dictionary')render();else setMode('dictionary');hPush()}};
+fetch('dict-edits.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ed=>{if(ed&&(Object.keys(ed.e||{}).length||Object.keys(ed.p||{}).length||Object.keys(ed.n||{}).length||(ed.f||[]).length)){applyEdits(ed);applyFixes(ed.f);render()}}).catch(()=>{});
+//FIXLOAD if(ADMIN){const sc=document.createElement('script');sc.src='assets/dictfix.js?v=185';document.head.appendChild(sc)}   // ✏ Fix words: the teacher check-in only, in the full page, pop-up and side panel
 if(ADMIN&&!MINI){const sc=document.createElement('script');sc.src='assets/dictedit.js';document.head.appendChild(sc)}
 
 // ---- word pop-up: tap a word in an opened entry (or select any word) to see its meaning without leaving the page ----
