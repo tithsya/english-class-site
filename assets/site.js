@@ -67,6 +67,7 @@
   function flush() {
     if (!configured || flushing) return Promise.resolve();
     var q = queue();
+    if (q.some(isAdminItem)) { q = q.filter(function (it) { return !isAdminItem(it); }); saveQueue(q); }   // drop test rows queued before this change
     if (!q.length) return Promise.resolve();
     flushing = true;
     var chain = Promise.resolve();
@@ -79,9 +80,14 @@
     });
     return chain.catch(function () {}).then(function () { flushing = false; });
   }
+  function isAdminItem(o) {                                        // the teacher's test check-in (config.js ADMIN): never written to the Log tab
+    var A = S.ADMIN;
+    return !!(A && o && String(o.id) === String(A.id) && String(o.cls) === String(A.cls));
+  }
   function send(type, extra) {
     if (!profile) return Promise.resolve('nobody');
     if (profile.guest) return Promise.resolve('guest');
+    if (isAdminItem(profile)) return Promise.resolve('admin');
     var item = { key: S.KEY, id: profile.id, name: profile.name, cls: profile.cls, type: type, page: page,
                  rid: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) };
     for (var k in (extra || {})) item[k] = extra[k];
@@ -96,7 +102,7 @@
     if (!tracked()) return;
     var k = 'ec_v|' + page + '|' + today();
     if (lsGet(k)) { setStatus(true); return; }
-    send('visit').then(function (r) { if (r === 'sent' || r === 'demo' || r === 'queued') lsSet(k, '1'); setStatus(true, r); });
+    send('visit').then(function (r) { if (r === 'sent' || r === 'demo' || r === 'queued' || r === 'admin') lsSet(k, '1'); setStatus(true, r); });
   }
 
   /* ---------- study time: counts only while the page is visible AND the student is touching / typing / scrolling ---------- */
@@ -804,6 +810,7 @@
       return;
     }
     var note = !configured ? '<span class="warn">Demo</span>'
+      : isAdminItem(profile) ? '<span class="warn" title="Teacher test check-in: nothing is written to the Log tab">Test<span class="t"> · not logged</span></span>'
       : (state === 'queued' ? '<span class="warn" title="Saved on your phone; it will be sent when you are online">⏳<span class="t"> Will send</span></span>' : '<span class="ok" title="Visit recorded today">✓<span class="t"> Recorded</span></span>');
     if (!bar) { bar = document.createElement('div'); bar.id = 'ec-bar'; document.body.insertBefore(bar, document.body.firstChild); }
     html = '<div class="r1"><span class="nv">' + navLinks() + '</span><span>' + thBtn() + '<button type="button" class="z" id="ec-zm" title="Smaller text">A−</button><button type="button" class="z" id="ec-zp" title="Bigger text">A+</button></span></div>' +
@@ -919,6 +926,7 @@
           box.textContent = r === 'sent' ? '✓ Score sent to your teacher'
             : r === 'queued' ? 'Score saved on your phone. It will be sent when you are online.'
             : r === 'demo' ? 'Demo mode: score not saved (teacher has not finished setup).'
+            : r === 'admin' ? 'Teacher test check-in: score not sent to the sheet.'
             : r === 'guest' ? 'Guest: your score is not sent to a teacher. Check in (top of the page) to earn points.' : 'Please check in first.';
         });
       }, 0);
